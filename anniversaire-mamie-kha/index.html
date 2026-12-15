@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joyeux anniversaire Mamie Kha</title>
+<meta name="claude:search" content="Une page d'anniversaire festive pour une grand-mère, faite par ses petits-enfants. On y souffle des bougies sur un gâteau en touchant l'écran, puis on parcourt un calendrier de toute l'année 2027, un mois par carte, chacun illustré d'une photo des enfants. Couleurs framboise, soleil et turquoise, confettis et écriture joyeuse, comme une carte d'anniversaire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--rasp:#c8174f;--sun:#ffc233;--teal:#0b7a75;--bg:light-dark(#fff8ef,#1a0a12);--ink:light-dark(#2a0d18,#fbeef2);--card:light-dark(#ffffff,#2a1420);--mute:light-dark(#8a6b75,#c9a9b4);--line:light-dark(#f1dfe4,#43252f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Grandstander,Nunito,cursive;line-height:1.05;margin:0}
+img{display:block;max-width:100%}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* Haut de page */
+.hero{position:relative;background:var(--rasp);color:#fff;overflow:hidden;padding:48px 20px 64px}
+.hero .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;position:relative;z-index:1}
+.hero h1{font-size:clamp(40px,7vw,76px);font-weight:900}
+.hero h1 span{display:block;color:var(--sun)}
+.hero p{font-size:19px;max-width:32ch;margin:18px 0 0}
+.pics{position:relative;height:clamp(300px,42vw,460px)}
+.pol{position:absolute;width:56%;background:#fff;padding:10px 10px 44px;border-radius:6px;box-shadow:0 18px 40px #0005}
+.pol b{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#2a0d18;font:900 22px Grandstander,cursive}
+.pol.a{left:0;top:4%;transform:rotate(-7deg)}
+.pol.b{right:0;bottom:0;transform:rotate(6deg)}
+#conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* Gâteau */
+.cake{background:var(--sun);color:#2a0d18;padding:40px 20px;text-align:center}
+.cake h2{font-size:clamp(30px,4.5vw,44px)}
+.cake p{margin:8px auto 18px;max-width:46ch}
+#gateau{width:min(340px,90%);height:auto;margin:0 auto;cursor:pointer;touch-action:manipulation}
+.flame{transform-origin:50% 100%;animation:fl .5s ease-in-out infinite alternate}
+.out .flame{opacity:0;transition:opacity .4s}
+@keyframes fl{to{transform:scale(.85,1.12)}}
+.btn{background:var(--rasp);color:#fff;border:0;border-radius:999px;padding:12px 26px;min-height:44px;font-weight:800;font-size:17px}
+#msg{min-height:1.6em;font:900 22px Grandstander,cursive;margin-top:14px}
+
+/* Calendrier */
+.cal{max-width:1240px;margin:0 auto;padding:48px 16px 56px}
+.cal header{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.cal h2{font-size:clamp(32px,5vw,52px);color:var(--rasp)}
+.cal header p{margin:0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px}
+.m{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 2px 0 var(--line),0 8px 24px #c8174f14;display:flex;flex-direction:column}
+.m figure{margin:0;position:relative;aspect-ratio:4/3;overflow:hidden}
+.m figure img{width:100%;height:100%;object-fit:cover}
+.m figcaption{position:absolute;left:12px;bottom:10px;background:#fff;color:#2a0d18;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px}
+.m h3{font-size:26px;padding:14px 16px 4px;color:var(--c)}
+.m .mot{margin:0 16px 8px;font-size:14px;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:0 12px 16px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.days i{font-style:normal;font-weight:800;color:var(--mute);font-size:13px;padding:4px 0}
+.days span{padding:5px 0;border-radius:8px}
+.days .we{color:var(--c)}
+.days .today{background:var(--c);color:#fff;font-weight:800}
+
+footer{background:var(--teal);color:#fff;text-align:center;padding:36px 20px;font-size:18px}
+footer b{font:900 28px Grandstander,cursive;display:block;margin-bottom:6px}
+
+@media(max-width:720px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero{padding-top:36px}}
+@media(prefers-reduced-motion:reduce){.flame{animation:none}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <canvas id="conf" aria-hidden="true"></canvas>
+  <div class="in">
+    <div>
+      <h1>Joyeux anniversaire <span>Mamie Kha !</span></h1>
+      <p>Plein de bisous, de câlins et une année entière de bonheur, de la part d'Elior et Niels.</p>
+    </div>
+    <div class="pics">
+      <div class="pol a"><img src="elior.jpg" alt="Elior"><b>Elior</b></div>
+      <div class="pol b"><img src="niels.jpg" alt="Niels"><b>Niels</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="cake">
+  <h2>Fais un vœu, Mamie !</h2>
+  <p>Touche le gâteau pour souffler les bougies.</p>
+  <svg id="gateau" viewBox="0 0 300 250" role="img" aria-label="Gâteau d'anniversaire avec des bougies">
+    <ellipse cx="150" cy="232" rx="130" ry="12" fill="#0002"/>
+    <rect x="40" y="150" width="220" height="80" rx="14" fill="#c8174f"/>
+    <path d="M40 168q18 18 36 0t37 0 37 0 37 0 37 0 36 0v-6a14 14 0 0 0-14-12H54a14 14 0 0 0-14 12z" fill="#fff"/>
+    <rect x="65" y="100" width="170" height="56" rx="12" fill="#0b7a75"/>
+    <path d="M65 116q14 14 28 0t28 0 29 0 28 0 28 0 29 0v-4a12 12 0 0 0-12-12H77a12 12 0 0 0-12 12z" fill="#fff"/>
+    <g id="bougies"></g>
+  </svg>
+  <div><button class="btn" id="souffle">Souffler les bougies</button></div>
+  <div id="msg" aria-live="polite"></div>
+</section>
+
+<section class="cal">
+  <header>
+    <h2>Le calendrier 2027 de Mamie Kha</h2>
+    <p>Un mois, une photo de ses petits-fils.</p>
+  </header>
+  <div class="grid" id="grid"></div>
+</section>
+
+<footer>
+  <b>On t'aime Mamie Kha !</b>
+  Elior et Niels
+</footer>
+
+<script>
+{
+const Y=2027;
+const mois=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const couleurs=['#1f6fd1','#c8174f','#0b7a75','#e0559b','#d98a00','#e8452c','#0090c8','#c26a00','#8a3fd1','#b2432a','#5b6b1e','#c8174f'];
+const mots=['Une nouvelle année avec toi !','Des crêpes chez Mamie ?','Le printemps arrive, comme tes câlins.','Poisson d\'avril, Mamie !','Plein de fleurs pour toi.','Vive les vacances qui approchent !','Soleil, glaces et rigolades.','On joue ensemble tout l\'été.','C\'est la rentrée, on pense à toi.','Les feuilles tombent, pas nos bisous.','On se blottit au chaud.','Les fêtes avec Mamie Kha !'];
+const photos=[['elior.jpg','Elior','50% 35%'],['niels.jpg','Niels','50% 45%']];
+const jours=['L','M','M','J','V','S','D'];
+const now=new Date();
+
+document.getElementById('grid').innerHTML=mois.map((nom,m)=>{
+  const [src,qui,pos]=photos[m%2];
+  const debut=(new Date(Y,m,1).getDay()+6)%7;
+  const n=new Date(Y,m+1,0).getDate();
+  let cases=jours.map(j=>`<i>${j}</i>`).join('')+'<span></span>'.repeat(debut);
+  for(let d=1;d<=n;d++){
+    const w=(debut+d-1)%7>=5;
+    const t=now.getFullYear()===Y&&now.getMonth()===m&&now.getDate()===d;
+    cases+=`<span class="${w?'we':''}${t?' today':''}">${d}</span>`;
+  }
+  return `<article class="m" style="--c:${couleurs[m]}">
+    <figure><img src="${src}" alt="${qui}" loading="lazy" style="object-position:${pos}"><figcaption>${qui}</figcaption></figure>
+    <h3>${nom}</h3><p class="mot">${mots[m]}</p>
+    <div class="days">${cases}</div></article>`;
+}).join('');
+
+/* Bougies */
+const g=document.getElementById('bougies');
+const cols=['#ffc233','#fff','#ff7aa8','#7fd6d0','#ffc233'];
+g.innerHTML=cols.map((c,i)=>{const x=88+i*31;return `<rect x="${x}" y="58" width="12" height="44" rx="3" fill="${c}" stroke="#2a0d18" stroke-opacity=".15"/><path class="flame" d="M${x+6} 30c8 10 9 18 0 24c-9-6-8-14 0-24z" fill="#ff8a00"/><path class="flame" d="M${x+6} 40c4 6 4 10 0 13c-4-3-4-7 0-13z" fill="#ffe27a"/>`}).join('');
+const cake=document.getElementById('gateau'),msg=document.getElementById('msg'),btn=document.getElementById('souffle');
+let eteint=false;
+function souffler(){
+  eteint=!eteint;
+  cake.classList.toggle('out',eteint);
+  msg.textContent=eteint?'Bravo Mamie Kha ! Ton vœu va se réaliser.':'';
+  btn.textContent=eteint?'Rallumer les bougies':'Souffler les bougies';
+  if(eteint)burst();
+}
+cake.addEventListener('click',souffler);
+btn.addEventListener('click',souffler);
+
+/* Confettis */
+const cv=document.getElementById('conf'),cx=cv.getContext('2d');
+const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tons=['#ffc233','#ffffff','#7fd6d0','#ff9ec0','#ffe27a'];
+let P=[];
+function taille(){cv.width=cv.clientWidth;cv.height=cv.clientHeight}
+const ro=new ResizeObserver(taille);ro.observe(cv);
+function ajoute(k,haut){for(let i=0;i<k;i++)P.push({x:Math.random()*cv.width,y:haut?-20-Math.random()*cv.height:Math.random()*cv.height,v:1+Math.random()*2,r:Math.random()*6.28,s:5+Math.random()*7,c:tons[i%tons.length],w:Math.random()*.1-.05})}
+function dessine(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  for(const p of P){
+    if(!calme){p.y+=p.v;p.r+=p.w;p.x+=Math.sin(p.r)*.6}
+    if(p.y>cv.height+20){p.y=-20;p.x=Math.random()*cv.width}
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore();
+  }
+  if(!calme)requestAnimationFrame(dessine);
+}
+function burst(){ajoute(60,true);if(P.length>260)P.splice(0,P.length-260);if(calme)dessine()}
+taille();ajoute(70,false);dessine();
+}
+</script>
+</body>
+</html>
