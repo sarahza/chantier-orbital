@@ -74,6 +74,8 @@ blip "Et voilà !"
 - 🌀 **L'univers parallèle** : la théorie du néant te permet de construire la **Machine du vortex**. Elle ouvre un passage vers un univers miroir, où Balis s'appelle Silab et où les ciels ont des couleurs inversées.
 - 🔵 **Des trous de ver** : des tunnels qui traversent l'espace en un instant et te déposent dans une autre galaxie, sans dépenser une goutte de carburant.
 - ⚪ **Des trous blancs** : ils rejettent tout ce qui s'approche. Approche-toi si tu oses, et ils te projetteront à l'autre bout de l'univers !
+- 🕷️ **Les profondeurs** : près de ta fusée, un ascenseur descend loin sous la planète. Chaque planète a ses propres grottes, avec des araignées extraterrestres, des cracheurs de cristal, des croque-roches… et leur Reine, tout au fond !
+- 💎 **Le thorix et cinq autres cristaux** : pyrix, givrix, sonix, solarix et ombrix. Avec le thorix, fabrique l'**antimatiérateur**, le réacteur à antimatière, le champ de force, le duplicateur et la foreuse à thorix.
 - ☀️ **Plonge au cœur des étoiles** avec le Bouclier solaire, et crée tes propres planètes, systèmes solaires et galaxies.
 
 ## 🏙️ Balisland, la ville des Ballis

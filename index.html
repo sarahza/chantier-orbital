@@ -780,6 +780,21 @@ blk('fete','Machine à fête',{hard:.5,color:'#ff4fd8',glow:true});
 blk('propulseur','Propulseur',{hard:.5,color:'#63f3ff',glow:true});
 blk('plaque','Plaque de téléportation',{hard:.5,color:'#a66bff',glow:true});
 blk('batterie','Batterie géante',{hard:.5,color:'#ffd23a'});
+blk('thorix','Thorix',{hard:.5,color:'#3affb0',glow:true,raw:true,tier:2,hard:1});
+blk('pyrix','Pyrix',{hard:.5,color:'#ff6a2a',glow:true,raw:true,hard:.9});
+blk('givrix','Givrix',{hard:.5,color:'#9ae8ff',glow:true,raw:true,hard:.9});
+blk('sonix','Sonix',{hard:.5,color:'#ff7ad8',glow:true,raw:true,hard:.9});
+blk('solarix','Solarix',{hard:.5,color:'#ffe14d',glow:true,raw:true,hard:.9});
+blk('ombrix','Ombrix',{hard:.5,color:'#7a3aff',glow:true,raw:true,tier:2,hard:1.2});
+blk('rocheProf','Roche des profondeurs',{hard:.5,color:'#3a4458',raw:true});
+blk('rocheAbysse','Roche des abysses',{hard:.5,color:'#2c2440',raw:true,hard:.6});
+blk('puits','Ascenseur des profondeurs',{hard:.5,color:'#ffb040',glow:true});
+blk('antimatiere','Antimatière',{hard:.5,color:'#c86bff',glow:true});
+blk('antimat','Antimatiérateur',{hard:.5,color:'#3affb0',glow:true});
+blk('reacteur','Réacteur à antimatière',{hard:.5,color:'#c86bff',glow:true});
+blk('duplic','Duplicateur',{hard:.5,color:'#7a3aff',glow:true});
+blk('champ','Champ de force',{hard:.5,color:'#3affb0',glow:true});
+blk('foreuseT','Foreuse à thorix',{hard:.5,color:'#3affb0'});
 const OPAQ=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)OPAQ[i]=BLOCKS[i].cat===0?1:0;
 const SOLID=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)SOLID[i]=BLOCKS[i].liq||BLOCKS[i].pass?0:1;
 const GONE=new Set(['moquette','papierPeint','plafond','neonBR','caisse','sortie','moquetteBleue','papierFete','lampeRouge','amande','tuyau','carrelage','murBlanc',
@@ -1149,6 +1164,17 @@ const atlas=document.createElement('canvas');atlas.width=TS*ACOLS;atlas.height=T
   T('fete',mc('#4a1a6a',(x,y)=>(x*7+y*11)%9===0?['#ff4fd8','#ffd23a','#63f3ff','#5adf6a'][(x+y)%4]:Math.hypot(x-7.5,y-7.5)<3.2?((x+y)%2?'#ffffff':'#c8c8e0'):null));
   T('propulseur',mc('#1a4a6a',(x,y)=>{const k=y+Math.abs(x-7.5)*-1+7;return Math.abs(x-7.5)<6&&((k|0)%5<2)?'#63f3ff':null;}));
   T('plaque',mc('#2a1a4a',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<1.6?'#ffffff':(d|0)%2?'#a66bff':null;}));
+  // version 73 : les cristaux et les machines des profondeurs
+  const cx73=(a,b,c)=>(x,y)=>{const k=(x*3+y*5+((x>>2)*7^(y>>2)*3))%11,f=(x+y*2)%8;return f<2?c:k<4?a:k<9?b:'#ffffff';};
+  T('thorix',cx73('#3affb0','#1ad088','#0a8a5a'));T('pyrix',cx73('#ff8a3a','#ff5a1a','#b02a08'));T('givrix',cx73('#c8f6ff','#8ae0ff','#4aa8d8'));T('sonix',cx73('#ff9ae4','#ff5ac8','#b02a8a'));T('solarix',cx73('#fff27a','#ffd23a','#d89a10'));T('ombrix',cx73('#9a5aff','#5a1ae0','#2a0a7a'));
+  T('rocheProf',(x,y)=>['#38425a','#323b50','#3f4a62','#2c3446'][(x*5+y*3+((x*y)>>2))%4]);T('rocheAbysse',(x,y)=>['#2a223e','#231c34','#322a4a','#1d172c'][(x*3+y*7+((x*y)>>2))%4]);
+  T('puits',mc('#4a3a1a',(x,y)=>Math.abs(x-7.5)<(y%8)*.8+.6&&y%8<5?'#ffd23a':null));
+  T('antimatiere',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<2?'#ffffff':d<4?'#f0b8ff':(((d*2+Math.atan2(y-7.5,x-7.5)*2.5)|0)+30)%3===0?'#c86bff':'#1a0830';});
+  T('antimat',mc('#0c3a2c',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<2?'#ffffff':d<3.4?'#c86bff':d>4.8&&d<6.2?'#3affb0':null;}));
+  T('reacteur',mc('#2a1040',(x,y)=>Math.abs(x-7.5)<3&&y>1&&y<14?(y%3?'#c86bff':'#ffffff'):x%4===1?'#5a2a8a':null));
+  T('duplic',mc('#1c1040',(x,y)=>(x>2&&x<7||x>8&&x<13)&&y>4&&y<11?(x<8?'#ffe14d':'#9a5aff'):y===13?'#ffffff':null));
+  T('champ',mc('#0c3a3a',(x,y)=>{const d=Math.hypot(x-7.5,y-10);return y<11&&(d>5&&d<6.4||d<2)?'#3affb0':null;}));
+  T('foreuseT',mc('#1a5a44',(x,y)=>y<4?((x+y)%4<2?'#12201c':'#3affb0'):y>5&&Math.abs(x-7.5)<(14-y)*.55?(y%2?'#c8ffe8':'#3affb0'):null));
   T('batterie',mc('#2a3038',(x,y)=>y>=2&&y<=13&&x>=3&&x<=12?(y%3===1?'#2a3038':y<5?'#5adf6a':'#ffd23a'):null));
 })();
 
@@ -1179,7 +1205,7 @@ function get(x,y,z){if(x<0||y<0||z<0||x>=W||y>=H||z>=D)return 0;return world[x+W
 const STATION={x:104,y:90,z:58};
 const BASE={x:80,y:20,z:80};
 // Gravité : pleine au sol, nulle au-dessus de GTOP (G dépend de la planète)
-let G=14;const GBOT=38,GTOP=52;
+let G=14;let GBOT=38,GTOP=52;
 function gravAt(y){return G*Math.max(0,Math.min(1,(GTOP-y)/(GTOP-GBOT)));}
 
 /* ================= Galaxie : planètes réelles et imaginaires ================= */
@@ -1448,8 +1474,8 @@ function planetSeed(i,seed){return i===0?seed:(seed^Math.imul(i+1,-1640531535))|
 
 function generate(seed){generateWorld(0,seed);}
 function generateWorld(pi,seed){
-  world.fill(0);SEEDH=seed|0;const R=mulberry32(seed);
-  const Pl=PLANETS[pi];PI_CUR=pi;P=Pl;G=pi===0?14:Math.max(3,14*Math.pow(Math.max(.05,Pl.g)/.38,.55));
+  const Pl=PLANETS[pi];world.fill(0);SEEDH=seed|0;const R=mulberry32(seed);GBOT=Pl.prof?130:38;GTOP=Pl.prof?140:52;
+  PI_CUR=pi;P=Pl;G=pi===0?14:Math.max(3,14*Math.pow(Math.max(.05,Pl.g)/.38,.55));
   Pl.pois=[];Pl.explore=false;
   if(S&&canExplore(Pl)){S.pgen=S.pgen||{};if(!S.pgen[pi])S.pgen[pi]=S.pedits[pi]&&S.pedits[pi].length?1:2;Pl.explore=S.pgen[pi]>=2;}
   if(pi===0)genBalis(R);else if(Pl.dream)genDream(Pl,R);else genPlanet(Pl,R);
@@ -1993,6 +2019,7 @@ function genJouets(Pl,R){const y0=19;BASE.y=y0+1;const TOY=[ID.jouetRouge,ID.jou
 const DIMGEN={damier:genDamier,foret:genForet,escal:genEscal,bulles:genBulles,temps:genTemps,envers:genEnvers,jouets:genJouets};
 const QGEN={noyau:genNoyau,cordes:genCordes,orbit:genOrbit};
 function genPlanet(Pl,R){
+  if(Pl.prof){genProf(Pl);return;}
   if(Pl.vide){genVide(Pl,R);return;}
   if(Pl.quant){(QGEN[Pl.qw]||genQuant)(Pl,R);return;}if(Pl.laby){genLaby(Pl,R);return;}if(Pl.oce){genOcean(Pl,R);return;}if(Pl.dim&&DIMGEN[Pl.dim]){DIMGEN[Pl.dim](Pl,R);return;}
   if(Pl.gas){genGas(Pl,R);return;}
@@ -3038,6 +3065,7 @@ function updateSky(dt){
   scene.fog.color.copy(skyCol);scene.fog.near=(40+sf*1500)*(1-.88*LIT.storm);scene.fog.far=(130+sf*3000)*(1-.72*LIT.storm);
   // sous le dôme de la planète oubliée : une brume verte et épaisse, on s'y perd vite
   if(P.oubliee&&inDome(camera.position.x,camera.position.y,camera.position.z)){skyCol.lerp(_c2.set('#5a9a68'),.7);renderer.setClearColor(skyCol,1);scene.fog.color.copy(skyCol);scene.fog.near=4;scene.fog.far=34;}
+  if(P.prof)profFog();
   // dans une étoile : tout brille, et un brouillard de feu cache l'horizon
   if(P.sun){SKYO.sun.visible=false;SKYO.sun2.visible=false;_c1.set('#fff4e0').multiplyScalar(1.1);for(let k=0;k<3;k++)MATS[k].color.copy(_c1);LIT.L=1.1;sunLight.intensity=.9;amb.intensity=.75;
     skyCol.set(STARS[P.star].col).lerp(_c2.set('#ff6a1a'),.4);renderer.setClearColor(skyCol,1);scene.fog.color.copy(skyCol);scene.fog.near=10;scene.fog.far=80;}
@@ -3170,7 +3198,7 @@ function faint(){
   S.sv.hp=100;S.sv.o2=S.o2max;S.sv.food=Math.max(S.sv.food,50);S.stats.faints=(S.stats.faints||0)+1;
   if(inShip)inShip=false;if(ride){ride.rider=false;ride=null;}
   spawnHome();clearMining();
-  bigText('Ballis s’évanouit…',2.4);toast('Ballis se réveille sur l’aire de lancement. '+'Il a perdu '+lost+' matières premières.',6000);
+  bigText('Ballis s’évanouit…',2.4);toast((P.prof?'Ballis se réveille près de l’ascenseur des profondeurs. ':'Ballis se réveille sur l’aire de lancement. ')+'Il a perdu '+lost+' matières premières.',6000);
   tone(300,.6,'sine',.06,.3);renderHotbar();
 }
 function updateSurvival(dt){
@@ -4884,6 +4912,8 @@ const GAL_TRI=X68.g0,GAL_PNM=X68.g0+1,GAL_SOM=X68.g0+2,GAL_ROU=X68.g0+3,GAL_BON=
   for(const gal of [GAL_ROU,GAL_BON,GAL_GIV])hole(gal,'Trou blanc '+nm(),'trouBlanc');
 })();
 X68.np=PLANETS.length-X68.p0;X68.ns=SYSTEMS.length-X68.s0;X68.ng=GALAXIES.length-X68.g0;
+// version 73 : un seul monde caché pour les profondeurs ; son contenu dépend de la planète au-dessus (S.stats.profH)
+const PROFP=addSpecial({name:'Les profondeurs',prof:true,label:'Monde souterrain',g:.38,sky:'#120c1e',light:'#dfe6ff',dayLit:true,bright:.7,role:'Loin sous la surface',mapCol:'#3affb0',res:['thorix','ombrix'],desc:'Des grottes immenses, très loin sous la surface.'});
 
 const BASE_NP=PLANETS.length,BASE_NS=SYSTEMS.length,BASE_NG=GALAXIES.length,BASE_BODIES=SYSTEMS.map(s=>s.bodies.length);
 function setSunTarget(si){const s=SYSTEMS[si],p=PLANETS[SUNP],st=STARS[s.star];p.sys=si;p.gal=s.gal;p.star=s.star;p.sky=st.col;p.mapCol=st.col;
@@ -11913,7 +11943,7 @@ function netOnMsg(m){if(!m||typeof m.t!=='string')return;
   if(m.t==='monde'&&NET.role==='ami'){if(!NET.parts||NET.parts.n!==m.n)NET.parts={n:m.n,a:[]};NET.parts.a[m.i|0]=String(m.d||'');
     const got=NET.parts.a.filter(x=>x!=null).length;netStatus('Le monde de ton ami arrive : '+Math.round(got/m.n*100)+' %');if(got===m.n){const s=NET.parts.a.join('');NET.parts=null;netVisit(s);}return;}
   if(m.t==='pos'){NET.tp={x:+m.x||0,y:+m.y||0,z:+m.z||0,yaw:+m.yaw||0,pl:m.pl|0,ship:!!m.ship};if(!NET.rp)NET.rp=Object.assign({},NET.tp);return;}
-  if(m.t==='bloc'){const x=m.x|0,y=m.y|0,z=m.z|0,id=m.id|0;if((m.pl|0)!==PI_CUR||x<0||y<0||z<0||x>=W||y>=H||z>=D||(id&&!BLOCKS[id]))return;
+  if(m.t==='bloc'){const x=m.x|0,y=m.y|0,z=m.z|0,id=m.id|0;if((m.pl|0)!==mqPl()||x<0||y<0||z<0||x>=W||y>=H||z>=D||(id&&!BLOCKS[id]))return;
     if(id&&BLOCKS[id].core)return;NET.rx=1;try{setBlock(x,y,z,id);}finally{NET.rx=0;}return;}}
 function netVisit(s){let d=null;try{d=JSON.parse(s);}catch(e){netStatus('Le monde de ton ami est abîmé. Recommencez.',true);return;}
   if(!d||typeof d.seed!=='number'){netStatus('Le monde de ton ami est abîmé. Recommencez.',true);return;}
@@ -11922,16 +11952,16 @@ function netVisit(s){let d=null;try{d=JSON.parse(s);}catch(e){netStatus('Le mond
 /* --- pendant la visite, on ne sauvegarde pas dans le monde de l'ami --- */
 const _sv61=save;save=function(){if(NET.visit)return;return _sv61.apply(this,arguments);};
 /* --- les blocs forés et posés vont chez l'autre --- */
-const _bb61=breakBlock;breakBlock=function(t){const r=_bb61.apply(this,arguments);if(NET.ok&&!NET.rx&&t)netSend({t:'bloc',pl:PI_CUR,x:t.x,y:t.y,z:t.z,id:0});return r;};
-const _tp61=tryPlace;tryPlace=function(){const t=target;const r=_tp61.apply(this,arguments);if(r&&NET.ok&&t)netSend({t:'bloc',pl:PI_CUR,x:t.px,y:t.py,z:t.pz,id:get(t.px,t.py,t.pz)});return r;};
-if(typeof p2Place==='function'){const _p2p61=p2Place;p2Place=function(t){const b=t&&get(t.px,t.py,t.pz);const r=_p2p61.apply(this,arguments);if(NET.ok&&t&&get(t.px,t.py,t.pz)!==b)netSend({t:'bloc',pl:PI_CUR,x:t.px,y:t.py,z:t.pz,id:get(t.px,t.py,t.pz)});return r;};}
+const _bb61=breakBlock;breakBlock=function(t){const r=_bb61.apply(this,arguments);if(NET.ok&&!NET.rx&&t)netSend({t:'bloc',pl:mqPl(),x:t.x,y:t.y,z:t.z,id:0});return r;};
+const _tp61=tryPlace;tryPlace=function(){const t=target;const r=_tp61.apply(this,arguments);if(r&&NET.ok&&t)netSend({t:'bloc',pl:mqPl(),x:t.px,y:t.py,z:t.pz,id:get(t.px,t.py,t.pz)});return r;};
+if(typeof p2Place==='function'){const _p2p61=p2Place;p2Place=function(t){const b=t&&get(t.px,t.py,t.pz);const r=_p2p61.apply(this,arguments);if(NET.ok&&t&&get(t.px,t.py,t.pz)!==b)netSend({t:'bloc',pl:mqPl(),x:t.px,y:t.py,z:t.pz,id:get(t.px,t.py,t.pz)});return r;};}
 /* --- le Ballis de l'ami, en vert --- */
 function netMake(){if(NET.m)return;const m=makeBallis();const tint=mt=>{if(!mt||!mt.color)return mt;mt=mt.clone();const c=mt.color,h={};c.getHSL(h);
     if(mt.map){const im=mt.map.image;if(im&&im.width){const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const g=cv.getContext('2d');g.filter='hue-rotate(95deg) saturate(1.2)';g.drawImage(im,0,0);const tx=mt.map.clone();tx.image=cv;tx.needsUpdate=true;mt.map=tx;}}
     else if(h.s>.15)c.setHSL((h.h+.27)%1,h.s,h.l);return mt;};
   m.traverse(o=>{if(o.isMesh&&o.material)o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material);});if(m.userData&&m.userData.flame)m.userData.flame.visible=false;m.visible=false;scene.add(m);NET.m=m;}
 let n61last=performance.now();
-function netTick(dt){if(!NET.ok)return;NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=.1;netSend({t:'pos',x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),yaw:+yaw.toFixed(2),pl:PI_CUR,ship:!!inShip});}
+function netTick(dt){if(!NET.ok)return;NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=.1;netSend({t:'pos',x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),yaw:+yaw.toFixed(2),pl:mqPl(),ship:!!inShip});}
   netMake();const T=NET.tp,R=NET.rp;if(!T||!R){NET.m.visible=false;return;}const k=Math.min(1,dt*12);R.x+=(T.x-R.x)*k;R.y+=(T.y-R.y)*k;R.z+=(T.z-R.z)*k;
   let dy=T.yaw-R.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;R.yaw+=dy*k;
   NET.m.visible=T.pl===PI_CUR&&!T.ship&&!DRM;NET.m.position.set(R.x,R.y,R.z);NET.m.rotation.y=R.yaw;}
@@ -12346,7 +12376,7 @@ try{camera.fov=regFov();camera.updateProjectionMatrix();}catch(e){}
 /* ================= Version 68 : sept nouvelles galaxies (suite) ================= */
 /* --- les vieilles sauvegardes : les planètes, systèmes et galaxies créés à la table d'ADNisation ont changé de numéro --- */
 function migBase(d){if(!d||typeof d!=='object')return d;
-  const oP=typeof d.bnp==='number'?d.bnp:BASE_NP-X68.np,oS=typeof d.bns==='number'?d.bns:BASE_NS-X68.ns,oG=typeof d.bng==='number'?d.bng:BASE_NG-X68.ng;
+  const oP=typeof d.bnp==='number'?d.bnp:X68.p0,oS=typeof d.bns==='number'?d.bns:X68.s0,oG=typeof d.bng==='number'?d.bng:X68.g0;
   const dP=BASE_NP-oP,dS=BASE_NS-oS,dG=BASE_NG-oG;d.bnp=BASE_NP;d.bns=BASE_NS;d.bng=BASE_NG;
   if(!dP&&!dS&&!dG)return d;
   const fp=i=>typeof i==='number'&&i>=oP?i+dP:i,fs=i=>typeof i==='number'&&i>=oS?i+dS:i,fg=i=>typeof i==='number'&&i>=oG?i+dG:i;
@@ -13726,8 +13756,10 @@ SHOPS.elec.titre='Centrale de Volta · électricité et machines';
 function elecMax(){return ELEC_MAX+500*Object.values(machS()).filter(m=>m.k==='batterie').length;}
 // toutes les machines posées : « planète:x,y,z » → {k:sorte, on, o:{chose:nombre}, r:choix, p:avancement, s:état}
 function machS(){const t=S.stats;if(!t.mach||typeof t.mach!=='object')t.mach={};
-  if(t.machNP!==BASE_NP){if(t.machNP){const d=BASE_NP-t.machNP,o={};for(const k in t.mach){const i=k.indexOf(':'),pi=+k.slice(0,i);o[(pi>=t.machNP?pi+d:pi)+k.slice(i)]=t.mach[k];}t.mach=o;}t.machNP=BASE_NP;}return t.mach;}
-const mqKey=(x,y,z)=>PI_CUR+':'+x+','+y+','+z,mqPi=k=>+k.split(':')[0],mqXyz=k=>k.split(':')[1].split(',').map(Number),mqSac=m=>{let n=0;for(const k in m.o)n+=m.o[k];return n;};
+  if(t.machNP!==BASE_NP){if(t.machNP){const d=BASE_NP-t.machNP,o={};for(const k in t.mach){const i=k.indexOf(':'),pi=+k.slice(0,i);o[((pi>=1e5?pi-1e5:pi)>=t.machNP?pi+d:pi)+k.slice(i)]=t.mach[k];}t.mach=o;}t.machNP=BASE_NP;}return t.mach;}
+// sous terre, chaque planète a ses propres machines : 100000 + le numéro de la planète
+const mqPl=()=>PI_CUR===PROFP?1e5+profH():PI_CUR,mqLieu=pi=>pi>=1e5?'Profondeurs de '+(PLANETS[pi-1e5]||P).name:PLANETS[pi]?PLANETS[pi].name:'?';
+const mqKey=(x,y,z)=>mqPl()+':'+x+','+y+','+z,mqPi=k=>+k.split(':')[0],mqXyz=k=>k.split(':')[1].split(',').map(Number),mqSac=m=>{let n=0;for(const k in m.o)n+=m.o[k];return n;};
 const mqNom=(k,n)=>k==='dollars'?n+' $B':n+' '+BLOCKS[ID[k]].name.toLowerCase();
 function mqNew(x,y,z,k){const M=machS();if(Object.keys(M).length>=MQ_MAX){warn('mkmax','Tu as déjà '+MQ_MAX+' machines : celle-ci ne marchera pas. Enlèves-en une autre d’abord !');return null;}
   const D=MQ[k],m=M[mqKey(x,y,z)]={k,on:1,o:{},p:0,s:''};if(D.opts){const o=D.opts();m.r=k==='fabri'?null:o[0];}return m;}
@@ -13737,7 +13769,7 @@ function mqPrend(m){let n=0;const L=[];for(const k in m.o){const c=m.o[k];if(!c)
     if(M[k]&&MQ_ID[id]!==M[k].k){const n=mqPrend(M[k]);if(n)toast('Dans la machine, il y avait : '+mqPrend.t+'.',3500,true);delete M[k];}
     if(MQ_ID[id]&&!M[k]){const m=mqNew(x,y,z,MQ_ID[id]);if(m&&!S.stats['mkv_'+m.k]){S.stats['mkv_'+m.k]=1;toast(MQ[m.k].n+' : '+MQ[m.k].d+(m.k==='propulseur'?'':' '+(isTouch?'Touche « Agir »':'Appuie sur U')+' devant elle pour la régler.'),6500,true);}}return r;};}
 // ce qu'il y a sous la foreuse
-function mqSous(x,y,z){const L={};for(let dy=1;y-dy>0;dy++)for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const id=get(x+dx,y-dy,z+dz);if(!id)continue;const b=BLOCKS[id];if(!b.raw||b.liq||b.food||b.loot||b.core||!isFinite(b.hard)||HIDDEN.has(id)||b.tier>S.tier)continue;L[b.key]=(L[b.key]||0)+(b.hard>=.55?6:1);}
+function mqSous(x,y,z,r){const L={};for(let dy=1;y-dy>0;dy++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const id=get(x+dx,y-dy,z+dz);if(!id)continue;const b=BLOCKS[id];if(!b.raw||b.liq||b.food||b.loot||b.core||!isFinite(b.hard)||HIDDEN.has(id)||b.tier>S.tier)continue;L[b.key]=(L[b.key]||0)+(b.hard>=.55?6:1);}
   return Object.fromEntries(Object.entries(L).sort((a,b)=>b[1]-a[1]).slice(0,14));}
 const mqAdd=(m,k,n)=>{m.o[k]=(m.o[k]||0)+n;S.stats.machN=(S.stats.machN||0)+n;};
 // prendre des ingrédients : d'abord la soute, puis les sacs des autres machines
@@ -13747,11 +13779,12 @@ const mqPanne=k=>{if(!S.panne||mqPi(k)!==0)return false;const [x,,z]=mqXyz(k);re
 function machTick(dt){const M=machS(),lib=S.mode==='libre';elecS();mqIngr.d=0;
   for(const key in M){const m=M[key],D=MQ[m.k];if(!D||D.pas||!D.t)continue;if(!m.on){m.s='Arrêtée';continue;}
     if(mqPanne(key)){m.s='Panne de courant';continue;}if(D.cap&&mqSac(m)>=D.cap){m.s='Sac plein';continue;}
-    if(m.k==='foreuse'){const [x,y,z]=mqXyz(key);if(!m.l&&mqPi(key)===PI_CUR&&!DRM)m.l=mqSous(x,y,z);if(!m.l||!Object.keys(m.l).length){m.s='Rien à forer ici';continue;}}
-    if(m.k==='fete'){const [x,y,z]=mqXyz(key);if(mqPi(key)!==PI_CUR||DRM||Math.hypot(x-pos.x,y-pos.y,z-pos.z)>14){m.s='Attend du monde';continue;}}
+    if(m.k==='foreuse'||m.k==='foreuseT'){const [x,y,z]=mqXyz(key);if(!m.l&&mqPi(key)===mqPl()&&!DRM){m.l=mqSous(x,y,z,m.k==='foreuse'?3:6);if(m.k==='foreuseT')for(const k in m.l)if(k!=='thorix'&&k!=='ombrix'&&!CRISTAUX.includes(k))delete m.l[k];}if(!m.l||!Object.keys(m.l).length){m.s='Rien à forer ici';continue;}}
+    if(m.k==='fete'){const [x,y,z]=mqXyz(key);if(mqPi(key)!==mqPl()||DRM||Math.hypot(x-pos.x,y-pos.y,z-pos.z)>14){m.s='Attend du monde';continue;}}
     if(D.opts&&!m.r){m.s='Choisis quoi faire';continue;}if(!lib&&S.elec<D.el){m.s='Plus d’électricité';continue;}
     m.s='En marche';m.p+=dt;let tour=0;while(m.p>=D.t&&tour++<5){m.p-=D.t;if(!lib&&S.elec<D.el)break;
-      if(m.k==='foreuse'){let t=0;for(const k in m.l)t+=m.l[k];t*=Math.random();for(const k in m.l){t-=m.l[k];if(t<=0){mqAdd(m,k,1);break;}}}
+      if(D.run){const e=D.run(m,key);if(e){m.s=e;m.p=0;break;}}
+      else if(m.k==='foreuse'||m.k==='foreuseT'){let t=0;for(const k in m.l)t+=m.l[k];t*=Math.random();for(const k in m.l){t-=m.l[k];if(t<=0){mqAdd(m,k,1);break;}}}
       else if(m.k==='fabri'){const r=RECIPES.find(r=>r.out===m.r);if(!r||!mqIngr(r.in,m)){m.s='Il manque : '+(r?Object.keys(r.in).map(k=>mqNom(k,r.in[k])).join(', '):'la recette');m.p=0;break;}mqAdd(m,m.r,r.n);S.stats.crafted[ID[m.r]]=(S.stats.crafted[ID[m.r]]||0)+r.n;}
       else if(m.k==='recycleur'){if(!mqIngr({[m.r]:5},m)){m.s='Il manque : '+mqNom(m.r,5);m.p=0;break;}mqAdd(m,'dollars',1);}
       else if(m.k==='serre'||m.k==='distri')mqAdd(m,m.r,1);
@@ -13760,7 +13793,7 @@ function machTick(dt){const M=machS(),lib=S.mode==='libre';elecS();mqIngr.d=0;
 /* --- les roues qui tournent au-dessus des machines : vert, ça marche ; orange, elle attend ; rouge, arrêtée --- */
 const MG={g:null,key:'',L:[]},MGG=new THREE.BoxGeometry(.3,.1,.3),MGM={v:new THREE.MeshBasicMaterial({color:'#5adf6a'}),o:new THREE.MeshBasicMaterial({color:'#ffb040'}),r:new THREE.MeshBasicMaterial({color:'#ff4a4a'})};
 const mqCol=m=>!m.on?'r':m.s==='En marche'||!MQ[m.k].t?'v':'o';
-function mqRoues(){const M=machS(),K=DRM?[]:Object.keys(M).filter(k=>mqPi(k)===PI_CUR&&!MQ[M[k].k].pas),key=PI_CUR+K.join(';');
+function mqRoues(){const M=machS(),K=DRM?[]:Object.keys(M).filter(k=>mqPi(k)===mqPl()&&!MQ[M[k].k].pas),key=mqPl()+K.join(';');
   if(key!==MG.key){MG.key=key;if(MG.g)scene.remove(MG.g);MG.g=new THREE.Group();scene.add(MG.g);MG.L=K.map(k=>{const [x,y,z]=mqXyz(k),o=new THREE.Mesh(MGG,MGM.v);o.position.set(x+.5,y+1.3,z+.5);MG.g.add(o);return{o,k};});}
   for(const r of MG.L){const m=M[r.k];if(m)r.o.material=MGM[mqCol(m)];}}
 let mqLast=performance.now(),mqC=0,mqF=0,mqProp=0;
@@ -13777,7 +13810,7 @@ function mqSaut(now){if(!inShip&&!ride&&onGround&&!DRM){const m=machS()[mqKey(Ma
 const mqVise=()=>!inShip&&!ride&&!npcFocus&&!DRM&&target&&MQ_ID[target.id]&&!nearBed()&&!kartNear();
 {const u=useAction;useAction=function(){if(!mqVise())return u.apply(this,arguments);const {x,y,z}=target,k=mqKey(x,y,z),m=machS()[k]||mqNew(x,y,z,MQ_ID[target.id]);if(!m)return;pcOpen('machines',{solo:1,m:k,addr:'machine://'+m.k});};
   const f=friendPrompt;friendPrompt=function(){const p=f.apply(this,arguments);if(p||!mqVise())return p;const m=machS()[mqKey(target.x,target.y,target.z)],k=MQ_ID[target.id];return (isTouch?'« Agir »':'U')+' : '+(k==='plaque'?'se téléporter':MQ[k].n.toLowerCase())+(m&&MQ[k].t?' ('+(m.s||'en marche').toLowerCase()+(mqSac(m)?', '+mqSac(m)+' dans le sac':'')+')':'');};}
-function mqTele(k){const [x,y,z]=mqXyz(k);if(mqPi(k)!==PI_CUR)return;if(get(x,y,z)!==ID.plaque||SOLID[get(x,y+1,z)]||SOLID[get(x,y+2,z)]){toast('Il n’y a pas la place au-dessus de cette plaque.',3000);return;}if(!elecPay(MQ.plaque.el,'la téléportation'))return;
+function mqTele(k){const [x,y,z]=mqXyz(k);if(mqPi(k)!==mqPl())return;if(get(x,y,z)!==ID.plaque||SOLID[get(x,y+1,z)]||SOLID[get(x,y+2,z)]){toast('Il n’y a pas la place au-dessus de cette plaque.',3000);return;}if(!elecPay(MQ.plaque.el,'la téléportation'))return;
   closeTalk();burst(Math.floor(pos.x),pos.y+.5,Math.floor(pos.z),'#a66bff');pos.x=x+.5;pos.y=y+1.02;pos.z=z+.5;vel.x=vel.y=vel.z=0;setSafe();markAll(pos.x,pos.y,pos.z);burst(x,y+1.5,z,'#63f3ff');tone(500,.5,'sine',.05,3);S.stats.machTp=(S.stats.machTp||0)+1;}
 /* --- la page « Mes machines », sur l'ordinateur et devant chaque machine --- */
 const mqEtat=m=>MQ[m.k].pas?(m.k==='batterie'?'Pleine d’énergie':'Prête'):!MQ[m.k].t?(m.on?'En marche':'Arrêtée'):(m.on?m.s||'En marche':'Arrêtée');
@@ -13785,12 +13818,12 @@ const mqDit=m=>{const L=Object.keys(m.o).filter(k=>m.o[k]).map(k=>mqNom(k,m.o[k]
 function mqLive(){if($('#pc').hidden||pcSite!=='machines')return;const M=machS();document.querySelectorAll('#pcBody [data-mk]').forEach(e=>{const m=M[e.dataset.mk];if(!m)return;const t=e.dataset.w==='s'?mqEtat(m):mqDit(m);if(e.textContent!==t)e.textContent=t;});const e=$('#mqElec');if(e)e.textContent=mqElec();}
 const mqElec=()=>'Électricité : '+(S.mode==='libre'?'sans limite':Math.floor(elecS())+' sur '+elecMax());
 function mqCarte(b,k,m,seule){const D=MQ[m.k],c=pcCard(b,''),[x,y,z]=mqXyz(k),pi=mqPi(k),L=(w,t)=>{const e=el_('div',w==='s'?'':'pc-sub',esc(t));e.dataset.mk=k;e.dataset.w=w;return e;};
-  if(seule)c.append(el_('div','pc-sub',esc(D.d)));else c.append(el_('b','',esc(D.n)),el_('div','pc-sub',esc((PLANETS[pi]?PLANETS[pi].name:'?')+(pi===PI_CUR?' · à '+Math.round(Math.hypot(x-pos.x,z-pos.z))+' pas de toi':''))));
+  if(seule)c.append(el_('div','pc-sub',esc(D.d)));else c.append(el_('b','',esc(D.n)),el_('div','pc-sub',esc(mqLieu(pi)+(pi===mqPl()?' · à '+Math.round(Math.hypot(x-pos.x,z-pos.z))+' pas de toi':''))));
   c.append(L('s',mqEtat(m)));if(D.cap)c.append(L('o',mqDit(m)));
   if(D.opts){const s=document.createElement('select');s.className='cb-in';s.setAttribute('aria-label',D.q);s.innerHTML='<option value="">'+esc(D.q)+'</option>'+D.opts().map(o=>'<option value="'+o+'"'+(o===m.r?' selected':'')+'>'+esc(BLOCKS[ID[o]].name)+'</option>').join('');s.addEventListener('change',()=>{m.r=s.value||null;m.p=0;m.s='';pcRefresh();});c.append(s);
     if(m.k==='fabri'&&m.r){const r=RECIPES.find(r=>r.out===m.r);c.append(el_('div','pc-sub',esc('Il faut : '+Object.keys(r.in).map(i=>mqNom(i,r.in[i])).join(', '))));}}
   const B=[];if(D.cap)B.push(pcBtn('Ramasser',()=>{const n=mqPrend(m);toast(n?'Tu as ramassé : '+mqPrend.t+'.':'Le sac est encore vide.',3000,!!n);pcRefresh();},true));
-  if(!D.pas)B.push(pcBtn(m.on?'Arrêter':'Mettre en marche',()=>{m.on=m.on?0:1;m.s='';pcRefresh();},!D.cap));if(B.length)c.append(pcRow(c,...B));
+  if(!D.pas)B.push(pcBtn(m.on?'Arrêter':'Mettre en marche',()=>{m.on=m.on?0:1;m.s='';pcRefresh();},!D.cap));if(D.plus)B.push(pcBtn(D.plus[0],()=>{D.plus[1](m);pcRefresh();}));if(B.length)c.append(pcRow(c,...B));
   if(m.k==='plaque'&&seule){const M=machS(),P=Object.keys(M).filter(q=>q!==k&&M[q].k==='plaque'&&mqPi(q)===pi);if(!P.length)c.append(el_('div','pc-sub','Pose une autre plaque sur cette planète pour pouvoir te téléporter.'));
     else c.append(pcRow(c,...P.slice(0,12).map((q,i)=>{const a=mqXyz(q);return pcBtn('Plaque à '+Math.round(Math.hypot(a[0]-x,a[2]-z))+' pas'+(a[1]>y+2?', en haut':a[1]<y-2?', en bas':''),()=>mqTele(q),!i);})));}}
 SITES.push(['machines','','Mes machines','Allume, règle et vide toutes tes machines']);
@@ -13808,7 +13841,7 @@ const MQ_T={foreuse:'foreuse',fabri:'fabricateur',serre:'serre',distri:'gouter',
 function cbMach(q,l){const M=machS(),K=Object.keys(M);if(q===undefined||q===null)return K.map(k=>M[k]);if(q instanceof Map)q=q.get('numero');if(typeof q==='number'){const k=K[Math.round(q)-1];if(!k)throw new CbErr('Tu n’as pas de machine numéro '+cbTxt(q)+'. Tu en as '+K.length+'.',l);return[M[k]];}
   const t=cbN(cbTxt(q)).trim(),R=K.filter(k=>MQ_T[M[k].k]===t||M[k].k===t||cbN(MQ[M[k].k].n)===t).map(k=>M[k]);if(!R.length)throw new CbErr('Tu n’as pas de machine « '+cbTxt(q)+' ». Les sortes : '+Object.values(MQ_T).join(', ')+'.',l);return R;}
 for(const [n,d] of Object.entries({
-  masin:{n:[0,0],f:function*(){const M=machS();return Object.keys(M).map((k,i)=>{const m=M[k],p=PLANETS[mqPi(k)];return new Map([['numero',i+1],['type',MQ_T[m.k]],['marche',!!m.on],['etat',mqEtat(m)],['sac',mqSac(m)],['planete',p?p.name:'']]);});}},
+  masin:{n:[0,0],f:function*(){const M=machS();return Object.keys(M).map((k,i)=>{const m=M[k];return new Map([['numero',i+1],['type',MQ_T[m.k]],['marche',!!m.on],['etat',mqEtat(m)],['sac',mqSac(m)],['planete',mqLieu(mqPi(k))]]);});}},
   vroum:{n:[0,1],f:function*(A,R,l){const L=cbMach(A[0],l);for(const m of L)m.on=1;return L.length;}},
   chutt:{n:[0,1],f:function*(A,R,l){const L=cbMach(A[0],l);for(const m of L){m.on=0;m.s='';}return L.length;}},
   pran:{n:[0,1],f:function*(A,R,l){let n=0;for(const m of cbMach(A[0],l))n+=mqPrend(m);return n;}},
@@ -13839,6 +13872,171 @@ zuzu yup {
   dodo 1
 }`;
 CBX.unshift([/machine|usine/,'Mon usine',()=>CB_APPLIS.usine]);CBX_G[2][5].push('Mon usine');CBX_G[2][6].push('mon usine de machines');CB_EX.push(['Mon usine',CB_APPLIS.usine]);
+
+/* ================= Version 73 : les profondeurs, sous chaque planète ================= */
+// les planètes créées par le joueur changent de numéro quand une version en ajoute : on suit
+function profMig(){const t=S.stats;if(t.profNP===BASE_NP)return;if(t.profNP){const a=t.profNP,d=BASE_NP-a;for(const f of ['puits','profE','profV','reineT'])if(t[f]){const o={};for(const k in t[f])o[+k>=a?+k+d:k]=t[f][k];t[f]=o;}if(t.profH>=a)t.profH+=d;}t.profNP=BASE_NP;}
+const profH=()=>{const h=S.stats.profH|0;return PLANETS[h]&&!PLANETS[h].hid?h:0;};
+const profSeed=()=>(planetSeed(profH(),S.seed)^0xDEE9)|0;
+const CRA=h=>(PLANETS[h].temp||0)>0?'pyrix':'givrix',CRB=h=>h%2?'solarix':'sonix';
+const profOk=i=>i===0||canExplore(PLANETS[i]);
+function genProf(Pl){SEEDH=profSeed();const h=profH(),HP=PLANETS[h],R=mulberry32(profSeed()),st=ID[HP.stone]||ID.roche,band=[ID.granite,ID.ardoise,ID.marbre][h%3],SO=ID.socle,PF=ID.rocheProf,AB=ID.rocheAbysse;
+  // des couches de roche, de plus en plus sombres
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){const ed=x<2||z<2||x>W-3||z>D-3,w=vnoise(x*.07,3.1,z*.07)*12-6;
+    for(let y=0;y<H;y++){const q=y+w;world[x+W*(z+D*y)]=ed||y<2||y>121?SO:q>96?st:q>74?band:q>40?PF:AB;}}
+  const inn=(x,y,z)=>x>3&&z>3&&x<W-4&&z<D-4&&y>3&&y<119,sol=(x,y,z)=>{const v=get(x,y,z);return !!v&&v!==SO&&!BLOCKS[v].liq;};
+  // des filons un peu partout dans la roche
+  for(let n=0;n<1500;n++){let x=4+R()*(W-8)|0,y=4+R()*113|0,z=4+R()*(D-8)|0;const r=R(),id=ID[y>80?(r<.5?'fer':r<.8?'cuivre':'cristal'):y>45?(r<.3?'fer':r<.5?'cuivre':r<.72?'or':r<.9?'titane':'rubis'):(r<.3?'or':r<.6?'titane':r<.8?'diamant':r<.9?'saphir':'emeraude')];
+    for(let k=0;k<5;k++){if(inn(x,y,z))world[idx(x,y,z)]=id;const a=R()*6|0;if(a===0)x++;else if(a===1)x--;else if(a===2)y++;else if(a===3)y--;else if(a===4)z++;else z--;}}
+  const boule=(cx,cy,cz,r)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let z=Math.floor(cz-r);z<=cz+r;z++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(inn(x,y,z)&&Math.hypot(x+.5-cx,y+.5-cy,z+.5-cz)<=r)world[idx(x,y,z)]=0;};
+  const salle=n=>{const {x:cx,y:cy,z:cz,rx,ry,rz}=n;n.sol=Math.round(cy-ry*.55);for(let y=n.sol;y<=cy+ry+2;y++)for(let z=Math.floor(cz-rz-3);z<=cz+rz+3;z++)for(let x=Math.floor(cx-rx-3);x<=cx+rx+3;x++){if(!inn(x,y,z))continue;
+      const d=Math.pow((x-cx)/rx,2)+Math.pow((y-cy)/ry,2)+Math.pow((z-cz)/rz,2)+(vnoise(x*.17,y*.17,z*.17)-.5)*.7;if(d<1)world[idx(x,y,z)]=0;}};
+  // un tunnel qui descend doucement ; s'il est trop raide, il fait un détour
+  const CH=[],tunnel=(a,b)=>{const dy=Math.abs(a[1]-b[1]),dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,need=dy*2.4,P0=[a];
+    if(l<need){const o=Math.sqrt(need*need-l*l)/2+4,s=R()<.5?1:-1;for(const k of [s,-s]){const x=(a[0]+b[0])/2-dz/l*o*k,z=(a[2]+b[2])/2+dx/l*o*k;if(x>10&&z>10&&x<W-10&&z<D-10){P0.push([x,(a[1]+b[1])/2,z]);break;}}if(P0.length<2)P0.push([Math.max(12,Math.min(W-12,(a[0]+b[0])/2-dz/l*o)),(a[1]+b[1])/2,Math.max(12,Math.min(D-12,(a[2]+b[2])/2+dx/l*o))]);}
+    P0.push(b);for(let i=1;i<P0.length;i++){const p=P0[i-1],q=P0[i],L=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),ph=R()*6,am=1.5+R()*2;for(let t=0;t<=L;t+=.8){const u=t/L,w=Math.sin(u*Math.PI)*Math.sin(u*7+ph)*am;const X=p[0]+(q[0]-p[0])*u+w,Y=p[1]+(q[1]-p[1])*u,Z=p[2]+(q[2]-p[2])*u-w;boule(X,Y+.8,Z,2.3+Math.sin(t*.35+ph)*.35);CH.push([Math.floor(X),Math.floor(Y-1.59),Math.floor(Z)]);}}};
+  const A={x:BASE.x,y:109,z:BASE.z,rx:12,ry:7,rz:12,l:0};salle(A);BASE.y=106;
+  const N=[[A]],Y=[0,91,75,59,43,28,15],C=[0,3,4,4,4,3,1];
+  for(let l=1;l<7;l++){N[l]=[];for(let k=0;k<C[l];k++){let b=null;for(let t=0;t<40;t++){const last=l===6,x=24+R()*(W-48),z=24+R()*(D-48);b={x:Math.round(x),y:Y[l]+Math.round(R()*4-2),z:Math.round(z),rx:last?17:8+R()*7,ry:last?10:5.5+R()*3,rz:last?17:8+R()*7,l};if(last)b.y=16;if(N[l].every(q=>Math.hypot(q.x-b.x,q.z-b.z)>34))break;}
+      salle(b);N[l].push(b);const up=N[l-1].slice().sort((p,q)=>Math.hypot(p.x-b.x,p.z-b.z)-Math.hypot(q.x-b.x,q.z-b.z))[k%Math.min(2,N[l-1].length)];let s=[up.x,up.sol+1.6,up.z];
+      const an=Math.atan2(b.z-up.z,b.x-up.x);s[0]+=Math.cos(an)*up.rx*.6;s[2]+=Math.sin(an)*up.rz*.6;tunnel(s,[b.x,b.sol+1.6,b.z]);}
+    // deux chemins vers le nid, pour être sûr d'y arriver
+    if(l===6){const b=N[6][0];for(const up of N[5])tunnel([up.x,up.sol+1.6,up.z],[b.x,b.sol+1.6,b.z]);}
+    for(let k=1;k<N[l].length;k++)if(R()<.6)tunnel([N[l][k-1].x,N[l][k-1].sol+1.6,N[l][k-1].z],[N[l][k].x,N[l][k].sol+1.6,N[l][k].z]);}
+  // la salle d'arrivée : un sol bien plat, des lumières et l'ascenseur
+  for(let z=-9;z<=9;z++)for(let x=-9;x<=9;x++){const d=Math.hypot(x,z);if(d>9.5)continue;for(let y=106;y<=109;y++)if(d<7.5)world[idx(BASE.x+x,y,BASE.z+z)]=0;if(d<7.5||!get(BASE.x+x,105,BASE.z+z)&&d<8)world[idx(BASE.x+x,105,BASE.z+z)]=(x+z)%5?ID.beton:ID.acier;}
+  for(const [x,z] of [[-6,-3],[-6,3],[6,-3],[6,3]]){world[idx(BASE.x+x,106,BASE.z+z)]=ID.acier;world[idx(BASE.x+x,107,BASE.z+z)]=ID.neon;}
+  world[idx(BASE.x,106,BASE.z)]=ID.puits;
+  // au hasard dans une salle : trouver le sol ou le plafond
+  const au=(n,k)=>{for(let t=0;t<12;t++){const a=R()*6.283,r=Math.sqrt(R())*k,x=Math.round(n.x+Math.cos(a)*n.rx*r),z=Math.round(n.z+Math.sin(a)*n.rz*r);if(!inn(x,n.y,z)||get(x,n.y,z))continue;let y=n.y;while(y>4&&!get(x,y-1,z))y--;let c=n.y;while(c<118&&!get(x,c+1,z))c++;if(BLOCKS[get(x,y-1,z)].liq||n.l===0&&Math.hypot(x-BASE.x,z-BASE.z)<8)continue;return[x,y,z,c];}return null;};
+  const pousse=(n,id,k,hmax)=>{for(let t=0;t<k;t++){const p=au(n,.95);if(!p)continue;const [x,y,z,c]=p,m=1+(R()*hmax|0);if(R()<.7){for(let e=0;e<m&&y+e<c-2;e++)world[idx(x,y+e,z)]=id;}else for(let e=0;e<m&&c-e>y+3;e++)world[idx(x,c-e,z)]=id;}};
+  Pl.salles=[];const x1=ID[CRA(h)],x2=ID[CRB(h)];
+  for(let l=0;l<7;l++)for(const n of N[l]){Pl.salles.push(n);
+    if(l>2&&l<6&&R()<.6){const p=au(n,.6);if(p){const lq=(HP.temp||0)>-.6?ID.lave:ID.glace;for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(Math.hypot(dx,dz)<2.4&&sol(p[0]+dx,p[1]-1,p[2]+dz)&&sol(p[0]+dx,p[1]-2,p[2]+dz)&&!get(p[0]+dx,p[1],p[2]+dz)&&Math.hypot(p[0]+dx-n.x,p[2]+dz-n.z)>4)world[idx(p[0]+dx,p[1]-1,p[2]+dz)]=lq;}}
+    pousse(n,ID.mousseLum,l?5:3,1);pousse(n,ID.champiLum,5,1);
+    if(l===1||l===2)pousse(n,x1,4,2);if(l===2||l===3||l===4)pousse(n,x2,4,2);
+    if(l>=3)pousse(n,ID.thorix,[0,0,0,3,4,6,16][l],3);if(l>=5)pousse(n,ID.ombrix,l===6?9:3,2);if(l>1)pousse(n,ID.toile,l===6?14:4,1);
+    if(l&&R()<.45||l===6){const p=au(n,.7);if(p)world[idx(p[0],p[1],p[2])]=ID.coffre;}}
+  CH.K=new Set();for(const [x,y,z] of CH)for(let b=0;b<3;b++)CH.K.add(x+','+(y+b)+','+z);
+  // un vrai chemin au milieu de chaque tunnel : un sol solide et assez de place pour passer
+  for(const [x,y,z] of CH)for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++){if(!inn(x+a,y,z+c)||y>104&&Math.hypot(x+a-BASE.x,z+c-BASE.z)<8)continue;for(let b=0;b<3;b++)if(get(x+a,y+b,z+c)!==ID.coffre)world[idx(x+a,y+b,z+c)]=0;}
+  for(const [x,y,z] of CH)for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++)if(inn(x+a,y-1,z+c)&&(a===0||c===0)){const i=idx(x+a,y-1,z+c),v=world[i];if((!v||BLOCKS[v].liq||!SOLID[v])&&!CH.K.has(x+a+','+(y-1)+','+(z+c)))world[i]=y>40?PF:AB;}
+  Pl.nid=N[6][0];Pl.CH=CH;}
+/* --- l'entrée, à la surface : un petit ascenseur près de la fusée --- */
+function stampPuits(i){if(!S||!profOk(i))return;profMig();const T=S.stats.puits=S.stats.puits||{},x=BASE.x+11,z=BASE.z+11;
+  // si le joueur a déjà construit ici, on ne touche à rien (il pourra fabriquer un ascenseur à l'atelier)
+  if(T[i]===undefined){const e=S.pedits[i]||[];let pris=0;for(let k=0;k<e.length;k+=2){const a=e[k]%W,b=Math.floor(e[k]/W)%D;if(Math.abs(a-x)<=3&&Math.abs(b-z)<=3){pris=1;break;}}T[i]=pris?0:1;}
+  if(!T[i])return;const y=groundY(x,z),s=(a,b,c,id)=>{world[idx(x+a,y+b,z+c)]=id;};
+  for(let c=-2;c<=2;c++)for(let a=-2;a<=2;a++){const k=Math.abs(a)===2&&Math.abs(c)===2;for(let b=-3;b<0;b++)if(b===-1||!get(x+a,y+b,z+c))s(a,b,c,b===-1?((a+c)%2?ID.acier:ID.beton):ID.beton);for(let b=0;b<6;b++)s(a,b,c,k&&b<2?ID.acier:k&&b===2?ID.neonRose:0);}s(0,0,0,ID.puits);}
+{const o=stampWorld;stampWorld=function(i){const r=o.apply(this,arguments);try{stampPuits(i);}catch(e){console.error('puits',e);}return r;};
+  const m=msBox;msBox=function(){return P&&P.prof?null:m.apply(this,arguments);};
+  const c=eventChoices;eventChoices=function(){return P.prof?[]:c.apply(this,arguments);};
+  const j=jumpProblem;jumpProblem=function(){return P.prof?'Tu es loin sous la terre ! Remonte d’abord avec l’ascenseur des profondeurs (touche H pour revenir à côté).':j.apply(this,arguments);};}
+/* --- descendre et remonter --- */
+let profR=null,profBusy=false,profZ=-1;
+const profE=()=>S.stats.profE||(S.stats.profE={});
+function profRange(){const e=S.pedits[PROFP];if(e&&e.length)profE()[profH()]=e;S.pedits[PROFP]=[];}
+function profSwap(){for(const f of fallers)scene.remove(f.o);fallers.length=0;endEvent();clearMeteors();
+  if(P.prof){const h=profH();S.pedits[PROFP]=planetEditsArray();profRange();clearChunks();enterPlanet(h);clearMining();lavaT=-9;shipM.visible=true;tower.visible=true;parkShip();spawnHome();
+    if(profR&&profR.h===h){[sh.x,sh.y,sh.z,sh.yaw]=profR.sh;[pos.x,pos.y,pos.z]=profR.pos;yaw=profR.yaw;let g=0;while(collidesBox(pos.x,pos.y,pos.z,PW,PH)&&g++<30)pos.y+=1;setSafe();}profR=null;}
+  else{const h=PI_CUR;profR={h,pos:[pos.x,pos.y,pos.z],yaw,sh:[sh.x,sh.y,sh.z,sh.yaw]};S.machFrom=h;S.pedits[h]=planetEditsArray();profRange();S.stats.profH=h;S.pedits[PROFP]=profE()[h]||[];delete profE()[h];
+    const Pl=PLANETS[PROFP];Pl.g=Math.max(.2,PLANETS[h].g);Pl.name='Profondeurs de '+PLANETS[h].name;clearChunks();enterPlanet(PROFP);clearMining();lavaT=-9;
+    inShip=false;shipM.visible=false;tower.visible=false;profShip();spawnHome();pos.z=BASE.z+4.5;setSafe();S.stats.prof=(S.stats.prof||0)+1;(S.stats.profV=S.stats.profV||{})[h]=1;}
+  vel.x=vel.y=vel.z=0;profZ=-1;markAll(pos.x,pos.y,pos.z);checkContracts();save(true);}
+function profShip(){sh.x=-50;sh.y=-80;sh.z=-50;sh.vx=sh.vy=sh.vz=0;sh.engine='off';}
+function profGo(){if(profBusy||warp||DRM||inShip||sleeping)return;if(!P.prof&&!profOk(PI_CUR)){toast('Ici, il n’y a pas de profondeurs.',3000);return;}
+  profBusy=true;sleeping=true;clearInputs();const up=P.prof,f=$('#sleepFade');f.style.opacity=1;tone(up?160:420,1.1,'sine',.05,up?2.6:.35);
+  setTimeout(()=>{try{profSwap();}catch(e){console.error('profondeurs',e);}setTimeout(()=>{f.style.opacity=0;sleeping=false;profBusy=false;if(up)bigText('Retour à la surface',2);else if(S.stats.prof===1)toast('Attention, les araignées extraterrestres sont très dangereuses ! '+(S.laser?'':'Installe vite le pistolet laser à l’atelier (E). ')+'Plus tu descends, plus il y a de thorix. Pour remonter : l’ascenseur (U), ou la touche H pour revenir près de lui.',11000,true);},500);},900);}
+/* --- la lumière et le brouillard des profondeurs --- */
+const PROF_C=['#2c2230','#1c2a3c','#123830','#1c1038','#34081c'];
+const PROF_Z=[[97,'L’entrée des profondeurs'],[67,'Les galeries oubliées'],[36,'Les grottes de thorix'],[23,'Les abysses'],[-9,'Le nid de la Reine']];
+const profZone=y=>PROF_Z.findIndex(z=>y>=z[0]);
+let profL=0;
+function profFog(){const y=camera.position.y;profL+=(Math.max(0,profZone(y))-profL)*.03;const i=Math.floor(profL),c=_c2.set(PROF_C[i]).lerp(_c3.set(PROF_C[Math.min(4,i+1)]),profL-i);
+  skyCol.copy(c);renderer.setClearColor(skyCol,1);scene.fog.color.copy(skyCol);scene.fog.near=9;scene.fog.far=58;_c1.set('#dfe6ff').multiplyScalar(.74-.04*profL);for(let k=0;k<3;k++)MATS[k].color.copy(_c1);LIT.L=.7;sunLight.intensity=.45;amb.intensity=.75;}
+/* --- les créatures des profondeurs --- */
+Object.assign(MOBT,{
+  araignee:{name:'Araignée extraterrestre',f:1,hp:8,sp:4.6,aggro:17,dmg:14,climb:1,w:1.15,h:.95,drop:[['toile',1]],col:'#3affb0',grp:'p'},
+  reine:{name:'Reine des araignées',f:1,hp:70,sp:3.8,aggro:26,dmg:26,climb:1,w:2.5,h:2.2,drop:[['thorix',8],['ombrix',4],['toile',6]],col:'#ff3a7a',grp:'p'},
+  cracheur:{name:'Cracheur de cristal',hp:10,sp:2.4,aggro:20,shoot:'laser',range:17,cd:2.4,dmg:11,keep:9,w:.9,h:1.5,drop:[['cristal',2]],col:'#c86bff',grp:'p'},
+  voile:{name:'Voile des ombres',hp:5,sp:4.4,aggro:16,fly:1,souffle:1,dmg:9,w:.9,h:1,drop:[['mousseLum',1]],col:'#7ab8ff',grp:'p'},
+  croqueroche:{name:'Croque-roche',hp:26,sp:2.3,aggro:14,dmg:22,w:1.4,h:1.7,drop:[['titane',2],['or',1]],col:'#ff8a3a',grp:'p'},
+  lumignon:{name:'Lumignon',hp:3,sp:2.6,hop:1,passive:1,calm:1,w:.55,h:.7,drop:[],col:'#fff27a',grp:'p'}});
+Object.assign(MOBM,{sp1:ML(0x2a3448),sp2:ML(0x1a2030),spG:MBc(0x3affb0),spR:MBc(0xff3a7a),reine:ML(0x4a1836),reine2:ML(0x2a0c22),cr:ML(0x5a3a7a),crG:MBc(0xd88aff),voi:new THREE.MeshBasicMaterial({color:0x7ab8ff,transparent:true,opacity:.55,depthWrite:false}),voiG:MBc(0xe0f4ff),rk:ML(0x5a5048),rkD:ML(0x3a342e),rkG:MBc(0xff8a3a),lum:MBc(0xfff27a),lumB:ML(0xffd890)});
+{const o=makeMob;makeMob=function(type){if(!MOBT[type]||MOBT[type].grp!=='p')return o.apply(this,arguments);const g=new THREE.Group(),b=grp(g,0,0,0),a={b},M=MOBM;
+    if(type==='araignee'||type==='reine'){const q=type==='reine',m1=q?M.reine:M.sp1,m2=q?M.reine2:M.sp2,gl=q?M.spR:M.spG;if(q)b.scale.setScalar(2.2);a.body=grp(b,0,.5,0);
+      bx(a.body,.5,.32,.5,m1,0,0,-.18);bx(a.body,.72,.52,.7,m2,0,.12,.42);
+      // cinq yeux qui brillent et des cristaux sur le dos : rien à voir avec une araignée de chez nous
+      for(const [x,y,s] of [[0,.1,.13],[-.15,.05,.09],[.15,.05,.09],[-.08,-.07,.07],[.08,-.07,.07]])bx(a.body,s,s,.04,gl,x,y,-.44);
+      for(const [x,h,z] of [[0,.42,.4],[-.2,.28,.56],[.22,.3,.26]]){const c=bx(a.body,.12,h,.12,gl,x,.36+h/2,z);c.rotation.z=x*-1.2;}
+      for(const s of [-1,1])bx(a.body,.07,.2,.07,gl,s*.12,-.2,-.4);a.legs=[];
+      for(const s of [-1,1])for(let k=0;k<5;k++){const l=grp(a.body,s*.24,0,-.3+k*.16);l.rotation.y=s*(k-2)*-.34;const u=bx(l,.5,.08,.08,m1,s*.24,.14,0);u.rotation.z=s*.55;const d=bx(l,.07,.66,.07,m2,s*.5,-.08,0);d.rotation.z=s*.2;bx(l,.09,.09,.09,gl,s*.47,.27,0);a.legs.push(l);}
+      if(q)for(let k=-1;k<=1;k++)bx(a.body,.07,.26-Math.abs(k)*.06,.07,M.glowY,k*.13,.28,-.2);}
+    else if(type==='cracheur'){a.body=grp(b,0,.7,0);bx(a.body,.62,.62,.62,M.cr,0,0,0);bx(a.body,.34,.34,.3,M.sp2,0,.02,-.42);bx(a.body,.2,.2,.06,M.crG,0,.02,-.56);for(const s of [-1,1])bx(a.body,.1,.1,.04,M.crG,s*.22,.24,-.32);
+      for(const [x,h,z] of [[0,.6,.1],[-.22,.4,-.05],[.22,.44,.16]])bx(a.body,.14,h,.14,M.crG,x,.3+h/2,z);a.legs=[];for(let k=0;k<3;k++){const l=grp(b,Math.sin(k*2.094)*.26,.45,Math.cos(k*2.094)*.26);bx(l,.15,.46,.15,M.cr,0,-.22,0);a.legs.push(l);}}
+    else if(type==='voile'){a.body=grp(b,0,.6,0);bx(a.body,.8,.2,.8,M.voi,0,.2,0);bx(a.body,.6,.22,.6,M.voi,0,.38,0);bx(a.body,.24,.24,.24,M.voiG,0,.2,0);a.legs=[];for(let k=0;k<6;k++){const l=grp(a.body,Math.sin(k*1.047)*.3,.1,Math.cos(k*1.047)*.3);bx(l,.06,.6,.06,M.voi,0,-.3,0);a.legs.push(l);}}
+    else if(type==='croqueroche'){a.body=grp(b,0,.8,0);bx(a.body,1.3,.9,1,M.rk,0,.2,0);bx(a.body,1.0,.3,.8,M.rkD,0,.72,.05);bx(a.body,1.1,.16,.06,M.rkG,0,.02,-.51);for(let k=-2;k<=2;k++)bx(a.body,.14,.16,.1,M.rkD,k*.22,.08,-.55);bx(a.body,.3,.12,.06,M.rkG,0,.42,-.51);
+      a.legs=[];for(const s of [-1,1]){const l=grp(a.body,s*.78,.3,0);bx(l,.34,.9,.4,M.rk,0,-.45,0);bx(l,.42,.3,.48,M.rkD,0,-.9,0);a.legs.push(l);}for(const s of [-1,1])bx(b,.36,.4,.44,M.rkD,s*.36,.2,0);}
+    else{a.body=grp(b,0,.28,0);bx(a.body,.46,.42,.42,M.lumB,0,0,0);bx(a.body,.3,.3,.3,M.lum,0,.02,.1);for(const s of [-1,1]){bx(a.body,.07,.1,.04,M.ink,s*.11,.04,-.22);const l=bx(a.body,.04,.26,.04,M.lumB,s*.12,.32,0);l.rotation.z=-s*.3;bx(a.body,.1,.1,.1,M.lum,s*.16,.48,0);}}
+    return{g,a};};
+  const n=animMob;animMob=function(m,dt,hs){if(m.T.grp!=='p')return n.apply(this,arguments);const a=m.a,t=m.t;
+    if(m.T.climb){const v=Math.max(2,hs*3.2);a.legs.forEach((l,k)=>{l.rotation.z=Math.sin(t*v+k*1.9)*.22;});a.body.position.y=.5+Math.sin(t*v)*.03;}
+    else if(m.type==='cracheur')a.legs.forEach((l,k)=>{l.rotation.x=Math.sin(t*Math.max(1,hs*3)+k*2.1)*.4;});
+    else if(m.type==='voile'){a.body.position.y=.6+Math.sin(t*2)*.1;a.legs.forEach((l,k)=>{l.rotation.x=Math.sin(t*2.4+k)*.35;});}
+    else if(m.type==='croqueroche')a.legs.forEach((l,k)=>{l.rotation.x=Math.sin(t*Math.max(1.2,hs*2.6)+k*Math.PI)*.5;});
+    else a.body.position.y=.28+Math.abs(Math.sin(t*3))*.05;};
+  // les araignées grimpent aux murs ; les voiles flottent dans les grottes
+  const s=groundStep;groundStep=function(m,dt,tx,tz,spd){const x=m.x,z=m.z;s.apply(this,arguments);if(m.T.climb&&spd>1.5&&dt>0){if(Math.hypot(m.x-x,m.z-z)<spd*dt*.35&&Math.abs(tx)+Math.abs(tz)>.1&&pos.y>m.y-5)m.vy=Math.max(m.vy,4.2);}};
+  const f=flyStep;flyStep=function(m,dt,tx,tz,spd,aggro){if(!m.T.souffle)return f.apply(this,arguments);if(aggro)steer(m,pos.x,pos.y+.5+Math.sin(m.t*2)*.5,pos.z,m.T.sp,dt);else steer(m,m.x+tx*3,m.hy+Math.sin(m.t)*.8,m.z+tz*3,m.T.sp*.35,dt);};
+  const p=mobProfile;mobProfile=function(){if(!P.prof)return p.apply(this,arguments);const z=profZone(pos.y);return[{list:[['lumignon',1]],max:3,rate:5},{list:[['araignee',2],['voile',3],['lumignon',2]],max:5,rate:4.5},{list:[['araignee',5],['cracheur',2],['voile',2],['lumignon',1]],max:7,rate:3.6},{list:[['araignee',5],['cracheur',3],['croqueroche',3],['voile',1]],max:8,rate:3.2},{list:[['araignee',6],['croqueroche',1]],max:6,rate:4}][Math.max(0,z)];};
+  // dans les grottes, les créatures arrivent d'une galerie voisine, à peu près à la même hauteur
+  const y=trySpawn;trySpawn=function(prof){if(!P.prof)return y.apply(this,arguments);const type=pickW(prof.list),T=MOBT[type];for(let k=0;k<40;k++){const an=Math.random()*6.283,r=9+Math.random()*16,x=pos.x+Math.cos(an)*r,z=pos.z+Math.sin(an)*r;if(x<4||z<4||x>W-4||z>D-4||nearPad(x,z,10)&&pos.y>97)continue;
+      let q=Math.floor(pos.y)+7;const lo=Math.max(3,Math.floor(pos.y)-9);while(q>lo&&!(SOLID[get(Math.floor(x),q-1,Math.floor(z))]&&!get(Math.floor(x),q,Math.floor(z))))q--;if(q<=lo)continue;const h=q+(T.fly?1.4:.02);if(collidesBox(x,h,z,T.w/2,T.h))continue;spawnMob(type,x,h,z);return true;}return false;};
+  const kM=killMob;killMob=function(m){const t=m.type,d=m.dead;kM.apply(this,arguments);if(d||m.T.grp!=='p')return;S.stats.killP=(S.stats.killP||0)+1;if(t==='reine'){(S.stats.reineT=S.stats.reineT||{})[profH()]=Date.now();S.stats.reine=(S.stats.reine||0)+1;bigText('La Reine est vaincue !',3);shake=Math.max(shake,.5);cityLog('Ballis a vaincu la Reine des araignées, tout au fond de '+PLANETS[profH()].name+' !',null);checkContracts();}};}
+// la vie des profondeurs, une fois par seconde
+function profTick(){if(!P.prof)return;profShip();const z=profZone(pos.y);if(z!==profZ){const plus=z>profZ;profZ=z;bigText(PROF_Z[z][1],2.2);if(plus&&z>0){tone(110,.9,'sine',.05,.6);toast('Tu es à '+Math.round((118-pos.y)*10)+' mètres sous terre.',3000);}S.stats.profMax=Math.max(S.stats.profMax||0,z);checkContracts();}
+  const n=P.nid,t=(S.stats.reineT||{})[profH()]||0;if(n){const d=Math.hypot(pos.x-n.x,pos.y-n.y,pos.z-n.z),r=mobs.find(m=>m.type==='reine');if(!r&&d<20&&Date.now()-t>600000){let y=n.sol;while(y<n.y+4&&collidesBox(n.x+.5,y+.05,n.z+.5,1.25,2.2))y++;spawnMob('reine',n.x+.5,y+.05,n.z+.5);bigText('La Reine des araignées !',2.6);tone(80,1.2,'sawtooth',.07,.4);toast('Elle garde le plus gros trésor de thorix. Bats-la… ou cours !',5000);}
+    else if(r&&d>60)removeMob(r);}
+  for(let i=mobs.length-1;i>=0;i--)if(mobs[i].type!=='reine'&&(Math.abs(mobs[i].y-pos.y)>32||Math.hypot(mobs[i].x-pos.x,mobs[i].z-pos.z)>55))removeMob(mobs[i]);}
+setInterval(()=>{try{if(S&&playing&&!sleeping&&!DRM)profTick();}catch(e){console.error('profondeurs',e);}},1000);
+/* --- les machines spéciales, qui ont besoin des cristaux --- */
+const CRISTAUX=['fer','cuivre','or','titane','cristal','rubis','saphir','emeraude','diamant','pyrix','givrix','sonix','solarix'];
+Object.assign(MQ,{
+  antimat:{n:'Antimatiérateur',d:'Il transforme 1 thorix en 2 blocs d’antimatière, l’énergie la plus puissante de l’univers.',el:3,t:20,cap:20,run:m=>{if(!mqIngr({thorix:1},m))return 'Il manque : 1 thorix';mqAdd(m,'antimatiere',2);},plus:['Plein de la fusée (1 antimatière)',m=>{if(S.fuel>=S.fuelMax){toast('Le réservoir de ta fusée est déjà plein !',2500);return;}if(!mqIngr({antimatiere:1})){toast('Il te faut 1 bloc d’antimatière.',2500);return;}S.fuel=S.fuelMax;S.stats.refuels=(S.stats.refuels||0)+1;renderHotbar();toast('Fusée pleine d’antimatière : '+S.fuelMax+' unités !',3000,true);checkContracts();}]},
+  reacteur:{n:'Réacteur à antimatière',d:'Avec 1 antimatière, il fait 400 d’électricité.',el:0,t:20,run:m=>{if(S.mode!=='libre'&&S.elec>elecMax()-200)return 'Batteries pleines';if(!mqIngr({antimatiere:1},m))return 'Il manque : 1 antimatière';S.elec=Math.min(elecMax(),S.elec+400);}},
+  duplic:{n:'Duplicateur',d:'Il copie le minerai ou le cristal que tu choisis. Mais pas le thorix : il est trop rare !',el:8,t:40,cap:20,q:'Que copier ?',opts:()=>CRISTAUX,run:m=>{mqAdd(m,m.r,1);}},
+  champ:{n:'Champ de force',d:'Aucune créature ne peut t’attaquer à moins de 9 pas de lui. Parfait dans les grottes !',el:1,t:5,run:()=>{}},
+  foreuseT:{n:'Foreuse à thorix',d:'Elle cherche deux fois plus loin et ne ramasse que des minerais et des cristaux… même du thorix !',el:2,t:4,cap:150}});
+for(const k of ['antimat','reacteur','duplic','champ','foreuseT'])MQ_ID[ID[k]]=k;
+Object.assign(MQ_T,{antimat:'antimatierateur',reacteur:'reacteur',duplic:'duplicateur',champ:'champ',foreuseT:'superforeuse'});
+for(const [out,n,i] of [['puits',1,{acier:4,grille:4}],['antimat',1,{thorix:4,acier:6,cristal:2}],['reacteur',1,{thorix:3,titane:2,cuivre:4}],['champ',1,{thorix:3,ombrix:1}],['foreuseT',1,{foreuse:1,thorix:3,titane:2}],['duplic',1,{ombrix:4,thorix:2,verre:2}],['solaire',6,{solarix:1}],['oxygene',2,{givrix:2}],['radiateur',2,{pyrix:2}],['enceinte',1,{sonix:1}]])RECIPES.push({out,n,in:i});
+// le champ de force : une bulle qui repousse les créatures
+let champs=[],champG=null;const CHM=new THREE.MeshBasicMaterial({color:0x3affb0,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide});
+function champTick(){const M=machS(),L=DRM?[]:Object.keys(M).filter(k=>M[k].k==='champ'&&M[k].on&&M[k].s==='En marche'&&mqPi(k)===mqPl()).map(mqXyz),key=L.join(';');if(key===champTick.k)return;champTick.k=key;champs=L;if(champG)scene.remove(champG);champG=new THREE.Group();scene.add(champG);for(const [x,y,z] of L){const o=new THREE.Mesh(champTick.g||(champTick.g=new THREE.SphereGeometry(9,20,14)),CHM);o.position.set(x+.5,y+.5,z+.5);champG.add(o);}}
+setInterval(()=>{try{if(S&&S.cal&&playing)champTick();}catch(e){}},1000);
+const abrite=(x,y,z)=>champs.some(c=>Math.hypot(c[0]+.5-x,c[1]+.5-y,c[2]+.5-z)<9);
+{const h=mobHurt;mobHurt=function(){return champs.length&&abrite(pos.x,pos.y,pos.z)?false:h.apply(this,arguments);};
+  const s=mobStep;mobStep=function(m,dt){s.apply(this,arguments);if(!champs.length||m.T.passive||m.dead)return;for(const c of champs){const x=m.x-c[0]-.5,z=m.z-c[2]-.5,d=Math.hypot(x,m.y-c[1],z);if(d<9.4){const l=Math.hypot(x,z)||1;mobMove(m,'x',x/l*dt*8);mobMove(m,'z',z/l*dt*8);placeMob(m);}}};}
+/* --- l'antimatière : pose-la, déclenche-la, et tout disparaît autour --- */
+function boum(x,y,z){if(get(x,y,z)!==ID.antimatiere)return;const r=4,G_={};let n=0;setBlock(x,y,z,0);
+  for(let c=-r;c<=r;c++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){if(Math.hypot(a,b,c)>r+.2)continue;const X=x+a,Y=y+b,Z=z+c,id=get(X,Y,Z);if(!id||Y<1)continue;const B=BLOCKS[id];if(!isFinite(B.hard)||B.liq||B.loot||B.core||MQ_ID[id]||id===ID.puits||id===ID.antimatiere||id===ID.porte||id===ID.porteO||HIDDEN.has(id))continue;
+    setBlock(X,Y,Z,0);if(typeof NET!=='undefined'&&NET.ok)netSend({t:'bloc',pl:mqPl(),x:X,y:Y,z:Z,id:0});S.stats.mined[id]=(S.stats.mined[id]||0)+1;if(S.mode!=='libre')addInv(id,1);n++;G_[id]=(G_[id]||0)+1;}
+  for(let k=0;k<5;k++)burst(x-1+Math.random()*2,y+Math.random()*2,z-1+Math.random()*2,k%2?'#c86bff':'#ffffff');shake=Math.max(shake,.6);tone(60,1.1,'sawtooth',.09,.3);tone(900,.5,'sine',.05,.1);
+  for(const m of mobs.slice())if(Math.hypot(m.x-x,m.y-y,m.z-z)<7&&!m.T.calm)hitMob(m,40,0,0);const d=Math.hypot(pos.x-x-.5,pos.y-y,pos.z-z-.5);if(d<5.5)hurt(30,'Ballis était trop près de l’antimatière !');
+  S.stats.boum=(S.stats.boum||0)+1;renderHotbar();checkContracts();const top=Object.keys(G_).sort((a,b)=>G_[b]-G_[a]).slice(0,4).map(i=>G_[i]+' '+BLOCKS[i].name.toLowerCase());toast('Pouf ! '+n+' blocs ont disparu'+(S.mode!=='libre'&&top.length?' dans ta soute : '+top.join(', ')+(Object.keys(G_).length>4?'…':''):'')+'.',5000,true);}
+let boumN=0;function boumGo(x,y,z){if(inBalisland()){toast('Pas d’antimatière dans la ville : les Balis y habitent !',4000);return;}if(boumN)return;boumN=3;toast('Recule vite ! Trois…',1200);const w=S,pi=mqPl();const it=setInterval(()=>{tone(700,.12,'square',.05);boumN--;if(boumN>0)toast(boumN===2?'Deux…':'Un…',1000);else{clearInterval(it);boumN=0;if(S===w&&mqPl()===pi)boum(x,y,z);}},1000);}
+{const vise=()=>!inShip&&!ride&&!npcFocus&&!DRM&&target&&(target.id===ID.puits||target.id===ID.antimatiere)&&!nearBed()&&!kartNear();
+  const u=useAction;useAction=function(){if(!vise())return u.apply(this,arguments);if(target.id===ID.puits)profGo();else boumGo(target.x,target.y,target.z);};
+  const f=friendPrompt;friendPrompt=function(){const p=f.apply(this,arguments);if(p||!vise())return p;return (isTouch?'« Agir »':'U')+(target.id===ID.puits?(P.prof?' : remonter à la surface':' : descendre dans les profondeurs'):' : déclencher l’antimatière (recule vite !)');};}
+CONTRACTS.push({id:'prof1',t:'Tout au fond',d:'Descends dans les profondeurs avec l’ascenseur, près de ta fusée (touche U)',goal:1,val:()=>S.stats.prof?1:0},
+  {id:'prof2',t:'Le cristal vert',d:'Récolte 5 thorix dans les profondeurs',goal:5,val:()=>S.stats.mined[ID.thorix]||0},
+  {id:'prof3',t:'L’énergie de l’univers',d:'Fabrique un antimatiérateur à l’atelier (4 thorix, 6 aciers et 2 cristaux)',goal:1,val:()=>S.stats.crafted[ID.antimat]?1:0},
+  {id:'prof4',t:'Longue vie à Ballis',d:'Bats la Reine des araignées, tout au fond des profondeurs',goal:1,val:()=>S.stats.reine?1:0},
+  {id:'prof5',t:'Spéléologue de l’espace',d:'Explore les profondeurs de 5 planètes différentes',goal:5,val:()=>Object.keys(S.stats.profV||{}).length});
+// les grands titres rétrécissent quand ils sont longs, pour tenir dans l'écran
+{const b=bigText;bigText=function(s){const r=b.apply(this,arguments),e=$('#big'),n=String(s).length;e.style.fontSize='';if(n>9){const px=parseFloat(getComputedStyle(e).fontSize),mx=window.innerWidth*2/n;if(px>mx)e.style.fontSize=Math.max(16,mx).toFixed(1)+'px';}return r;};}
+// près de l'ascenseur, la première fois : on explique
+setInterval(()=>{if(!S||!playing||P.prof||DRM||inShip||S.stats.profDit||!(S.stats.puits||{})[PI_CUR]||Math.hypot(pos.x-BASE.x-11.5,pos.z-BASE.z-11.5)>7)return;S.stats.profDit=1;toast('Cet ascenseur descend très loin sous la planète… On dit qu’un cristal rare y pousse : le thorix. Vise-le et appuie sur '+(isTouch?'« Agir »':'U')+' !',7000,true);},1000);
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
