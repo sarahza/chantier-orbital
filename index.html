@@ -2305,7 +2305,7 @@ function buildChunk(ci){
       for(let k=0;k<4;k++){const p=F.c[k],uv=F.uv[k];
         buf.p.push(x-x0+p[0],y-y0+p[1],z-z0+p[2]);
         buf.u.push(u0+(UE+uv[0]*(1-2*UE))*du,vb+(UE+uv[1]*(1-2*UE))*dv);
-        const l=sh*AOL[ao[k]];buf.c.push(l,l,l);}
+        const l=sh*AOL[ao[k]];if(P.prof&&!b.glow){const q=lum75(x+p[0],y+p[1],z+p[2]);buf.c.push(l*q[0],l*q[1],l*q[2]);}else buf.c.push(l,l,l);}
       if(ao0+ao2<ao1+ao3)buf.i.push(base+1,base+2,base+3,base+1,base+3,base);
       else buf.i.push(base,base+1,base+2,base,base+2,base+3);
       buf.n+=4;
@@ -3198,7 +3198,7 @@ function faint(){
   S.sv.hp=100;S.sv.o2=S.o2max;S.sv.food=Math.max(S.sv.food,50);S.stats.faints=(S.stats.faints||0)+1;
   if(inShip)inShip=false;if(ride){ride.rider=false;ride=null;}
   spawnHome();clearMining();
-  bigText('Ballis s’évanouit…',2.4);toast((P.prof?'Ballis se réveille près de l’ascenseur des profondeurs. ':'Ballis se réveille sur l’aire de lancement. ')+'Il a perdu '+lost+' matières premières.',6000);
+  bigText('Ballis s’évanouit…',2.4);toast('Ballis se réveille sur l’aire de lancement. '+'Il a perdu '+lost+' matières premières.',6000);
   tone(300,.6,'sine',.06,.3);renderHotbar();
 }
 function updateSurvival(dt){
@@ -3567,15 +3567,15 @@ function mobStep(m,dt,dx,dz,dist){
   let tx=0,tz=0,spd=0;m.aim=false;
   if(aggro){const l=dist||1;tx=dx/l;tz=dz/l;spd=T.sp;
     if(T.keep){if(dist<T.keep-2){tx=-tx;tz=-tz;spd=T.sp*.7;}else if(dist<T.keep+3){const s=Math.sin(m.t*.7)>0?1:-1,ox=tx;tx=-tz*s;tz=ox*s;spd=T.sp*.5;}}
-    if(!T.fly&&dist<T.w*.5+.7)spd=0;
+    if(!T.fly&&dist<T.w*.5+(T.geant?-.3:.7))spd=0;
     m.aim=!!T.shoot&&d3<T.range;}
   else{m.wt-=dt;if(m.wt<=0){m.wt=2+Math.random()*4;const an=Math.random()*Math.PI*2,go=Math.random()<.6;m.wx=go?Math.cos(an):0;m.wz=go?Math.sin(an):0;}
     tx=m.wx;tz=m.wz;spd=T.sp*.35;}
   if(T.fly)flyStep(m,dt,tx,tz,spd,aggro);else groundStep(m,dt,tx,tz,spd);
   if(aggro)m.yaw=Math.atan2(-dx,-dz);else if(Math.hypot(m.vx,m.vz)>.3)m.yaw=Math.atan2(-m.vx,-m.vz);
   if(aggro&&m.cd<=0){
-    if(T.shoot&&d3<T.range&&d3>2.2){if(losTo(m)){fireBolt(m);m.cd=T.cd*(.75+Math.random()*.5);}else m.cd=.4;}
-    else if(T.dmg&&!T.saucer&&d3<T.w*.5+1.1&&Math.hypot(pos.x-m.x,pos.z-m.z)<T.w*.5+1.3){m.cd=1.6;if(mobHurt(T.dmg,T.name+' attaque Ballis !')){
+    if(T.shoot&&d3<T.range&&(T.geant?dist>T.w*.5+1.6:d3>2.2)){if(losTo(m)){fireBolt(m);m.cd=T.cd*(.75+Math.random()*.5);}else m.cd=.4;}
+    else if(T.dmg&&!T.saucer&&(T.geant?Math.abs(dy)<T.h*.5+1.4:d3<T.w*.5+1.1)&&Math.hypot(pos.x-m.x,pos.z-m.z)<T.w*.5+1.3){m.cd=1.6;if(mobHurt(T.dmg,T.name+' attaque Ballis !')){
       const l=d3||1;vel.x+=dx/l*6;vel.z+=dz/l*6;vel.y=Math.max(vel.y,3.5);tone(120,.15,'square',.05,.6);}}}
   animMob(m,dt,Math.hypot(m.vx,m.vz));placeMob(m);}
 function hitMob(m,dmg,fx,fz){if(m.dead)return;const T=m.T;
@@ -5576,7 +5576,7 @@ function updateBallis(dt,inp){CROUCH=crouchKeys()&&!inShip&&!ride&&gravAt(pos.y)
   if(onGround&&under&&under!==ID.lave)setSafe();
   if(pos.x<.5){pos.x=.5;vel.x=0;}if(pos.x>W-.5){pos.x=W-.5;vel.x=0;}
   if(pos.z<.5){pos.z=.5;vel.z=0;}if(pos.z>D-.5){pos.z=D-.5;vel.z=0;}
-  if(pos.y<1){pos.y=1;vel.y=0;}if(pos.y>H+30){pos.y=H+30;vel.y=0;}
+  if(pos.y<1&&!profChute()){pos.y=1;vel.y=0;}if(pos.y<-2){pos.y=-2;vel.y=0;}if(pos.y>H+30){pos.y=H+30;vel.y=0;}
   if(PI_CUR===0&&!S.stats.station&&Math.hypot(pos.x-STATION.x-.5,pos.y-STATION.y-1,pos.z-STATION.z-.5)<7){S.stats.station=true;bigText('Station atteinte !',1.6);checkContracts();}
   // animation de Ballis
   const hs=Math.hypot(vel.x,vel.z);
@@ -11964,7 +11964,7 @@ let n61last=performance.now();
 function netTick(dt){if(!NET.ok)return;NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=.1;netSend({t:'pos',x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),yaw:+yaw.toFixed(2),pl:mqPl(),ship:!!inShip});}
   netMake();const T=NET.tp,R=NET.rp;if(!T||!R){NET.m.visible=false;return;}const k=Math.min(1,dt*12);R.x+=(T.x-R.x)*k;R.y+=(T.y-R.y)*k;R.z+=(T.z-R.z)*k;
   let dy=T.yaw-R.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;R.yaw+=dy*k;
-  NET.m.visible=T.pl===PI_CUR&&!T.ship&&!DRM;NET.m.position.set(R.x,R.y,R.z);NET.m.rotation.y=R.yaw;}
+  NET.m.visible=T.pl===mqPl()&&!T.ship&&!DRM;NET.m.position.set(R.x,R.y,R.z);NET.m.rotation.y=R.yaw;}
 (function n61Loop(){requestAnimationFrame(n61Loop);const now=performance.now(),dt=Math.min(.1,(now-n61last)/1000);n61last=now;try{netTick(dt);}catch(e){}})();
 /* --- la fenêtre « Multijoueur » --- */
 const NW=(()=>{const w=document.createElement('div');w.id='netWin';w.hidden=true;
@@ -13875,7 +13875,7 @@ CBX.unshift([/machine|usine/,'Mon usine',()=>CB_APPLIS.usine]);CBX_G[2][5].push(
 
 /* ================= Version 73 : les profondeurs, sous chaque planète ================= */
 // les planètes créées par le joueur changent de numéro quand une version en ajoute : on suit
-function profMig(){const t=S.stats;if(t.profNP===BASE_NP)return;if(t.profNP){const a=t.profNP,d=BASE_NP-a;for(const f of ['puits','profE','profV','reineT'])if(t[f]){const o={};for(const k in t[f])o[+k>=a?+k+d:k]=t[f][k];t[f]=o;}if(t.profH>=a)t.profH+=d;}t.profNP=BASE_NP;}
+function profMig(){const t=S.stats;if(t.profNP===BASE_NP)return;if(t.profNP){const a=t.profNP,d=BASE_NP-a;for(const f of ['profT','profE','profV','reineT','trixT'])if(t[f]){const o={};for(const k in t[f])o[+k>=a?+k+d:k]=t[f][k];t[f]=o;}if(t.profH>=a)t.profH+=d;}t.profNP=BASE_NP;}
 const profH=()=>{const h=S.stats.profH|0;return PLANETS[h]&&!PLANETS[h].hid?h:0;};
 const profSeed=()=>(planetSeed(profH(),S.seed)^0xDEE9)|0;
 const CRA=h=>(PLANETS[h].temp||0)>0?'pyrix':'givrix',CRB=h=>h%2?'solarix':'sonix';
@@ -13883,7 +13883,7 @@ const profOk=i=>i===0||canExplore(PLANETS[i]);
 function genProf(Pl){SEEDH=profSeed();const h=profH(),HP=PLANETS[h],R=mulberry32(profSeed()),st=ID[HP.stone]||ID.roche,band=[ID.granite,ID.ardoise,ID.marbre][h%3],SO=ID.socle,PF=ID.rocheProf,AB=ID.rocheAbysse;
   // des couches de roche, de plus en plus sombres
   for(let z=0;z<D;z++)for(let x=0;x<W;x++){const ed=x<2||z<2||x>W-3||z>D-3,w=vnoise(x*.07,3.1,z*.07)*12-6;
-    for(let y=0;y<H;y++){const q=y+w;world[x+W*(z+D*y)]=ed||y<2||y>121?SO:q>96?st:q>74?band:q>40?PF:AB;}}
+    for(let y=0;y<H;y++){const q=y+w;world[x+W*(z+D*y)]=ed||y<2?SO:q>96?st:q>74?band:q>40?PF:AB;}}
   const inn=(x,y,z)=>x>3&&z>3&&x<W-4&&z<D-4&&y>3&&y<119,sol=(x,y,z)=>{const v=get(x,y,z);return !!v&&v!==SO&&!BLOCKS[v].liq;};
   // des filons un peu partout dans la roche
   for(let n=0;n<1500;n++){let x=4+R()*(W-8)|0,y=4+R()*113|0,z=4+R()*(D-8)|0;const r=R(),id=ID[y>80?(r<.5?'fer':r<.8?'cuivre':'cristal'):y>45?(r<.3?'fer':r<.5?'cuivre':r<.72?'or':r<.9?'titane':'rubis'):(r<.3?'or':r<.6?'titane':r<.8?'diamant':r<.9?'saphir':'emeraude')];
@@ -13897,18 +13897,13 @@ function genProf(Pl){SEEDH=profSeed();const h=profH(),HP=PLANETS[h],R=mulberry32
     P0.push(b);for(let i=1;i<P0.length;i++){const p=P0[i-1],q=P0[i],L=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),ph=R()*6,am=1.5+R()*2;for(let t=0;t<=L;t+=.8){const u=t/L,w=Math.sin(u*Math.PI)*Math.sin(u*7+ph)*am;const X=p[0]+(q[0]-p[0])*u+w,Y=p[1]+(q[1]-p[1])*u,Z=p[2]+(q[2]-p[2])*u-w;boule(X,Y+.8,Z,2.3+Math.sin(t*.35+ph)*.35);CH.push([Math.floor(X),Math.floor(Y-1.59),Math.floor(Z)]);}}};
   const A={x:BASE.x,y:109,z:BASE.z,rx:12,ry:7,rz:12,l:0};salle(A);BASE.y=106;
   const N=[[A]],Y=[0,91,75,59,43,28,15],C=[0,3,4,4,4,3,1];
-  for(let l=1;l<7;l++){N[l]=[];for(let k=0;k<C[l];k++){let b=null;for(let t=0;t<40;t++){const last=l===6,x=24+R()*(W-48),z=24+R()*(D-48);b={x:Math.round(x),y:Y[l]+Math.round(R()*4-2),z:Math.round(z),rx:last?17:8+R()*7,ry:last?10:5.5+R()*3,rz:last?17:8+R()*7,l};if(last)b.y=16;if(N[l].every(q=>Math.hypot(q.x-b.x,q.z-b.z)>34))break;}
-      salle(b);N[l].push(b);const up=N[l-1].slice().sort((p,q)=>Math.hypot(p.x-b.x,p.z-b.z)-Math.hypot(q.x-b.x,q.z-b.z))[k%Math.min(2,N[l-1].length)];let s=[up.x,up.sol+1.6,up.z];
-      const an=Math.atan2(b.z-up.z,b.x-up.x);s[0]+=Math.cos(an)*up.rx*.6;s[2]+=Math.sin(an)*up.rz*.6;tunnel(s,[b.x,b.sol+1.6,b.z]);}
+  for(let l=1;l<7;l++){N[l]=[];for(let k=0;k<C[l];k++){let b=null;for(let t=0;t<40;t++){const last=l===6,x=24+R()*(W-48),z=24+R()*(D-48);b={x:Math.round(x),y:Y[l]+Math.round(R()*4-2),z:Math.round(z),rx:last?17:8+R()*7,ry:last?10:5.5+R()*3,rz:last?17:8+R()*7,l};if(last)b.y=16;if(l===4&&!k&&trix75(h)){b.trix=1;b.rx=b.rz=18;b.ry=13;}if(N[l].every(q=>Math.hypot(q.x-b.x,q.z-b.z)>34))break;}
+      salle(b);N[l].push(b);const up=N[l-1].slice().sort((p,q)=>Math.hypot(p.x-b.x,p.z-b.z)-Math.hypot(q.x-b.x,q.z-b.z))[k%Math.min(2,N[l-1].length)];tunnel([up.x,up.sol+1.6,up.z],[b.x,b.sol+1.6,b.z]);}
     // deux chemins vers le nid, pour être sûr d'y arriver
     if(l===6){const b=N[6][0];for(const up of N[5])tunnel([up.x,up.sol+1.6,up.z],[b.x,b.sol+1.6,b.z]);}
     for(let k=1;k<N[l].length;k++)if(R()<.6)tunnel([N[l][k-1].x,N[l][k-1].sol+1.6,N[l][k-1].z],[N[l][k].x,N[l][k].sol+1.6,N[l][k].z]);}
-  // la salle d'arrivée : un sol bien plat, des lumières et l'ascenseur
-  for(let z=-9;z<=9;z++)for(let x=-9;x<=9;x++){const d=Math.hypot(x,z);if(d>9.5)continue;for(let y=106;y<=109;y++)if(d<7.5)world[idx(BASE.x+x,y,BASE.z+z)]=0;if(d<7.5||!get(BASE.x+x,105,BASE.z+z)&&d<8)world[idx(BASE.x+x,105,BASE.z+z)]=(x+z)%5?ID.beton:ID.acier;}
-  for(const [x,z] of [[-6,-3],[-6,3],[6,-3],[6,3]]){world[idx(BASE.x+x,106,BASE.z+z)]=ID.acier;world[idx(BASE.x+x,107,BASE.z+z)]=ID.neon;}
-  world[idx(BASE.x,106,BASE.z)]=ID.puits;
   // au hasard dans une salle : trouver le sol ou le plafond
-  const au=(n,k)=>{for(let t=0;t<12;t++){const a=R()*6.283,r=Math.sqrt(R())*k,x=Math.round(n.x+Math.cos(a)*n.rx*r),z=Math.round(n.z+Math.sin(a)*n.rz*r);if(!inn(x,n.y,z)||get(x,n.y,z))continue;let y=n.y;while(y>4&&!get(x,y-1,z))y--;let c=n.y;while(c<118&&!get(x,c+1,z))c++;if(BLOCKS[get(x,y-1,z)].liq||n.l===0&&Math.hypot(x-BASE.x,z-BASE.z)<8)continue;return[x,y,z,c];}return null;};
+  const au=(n,k)=>{for(let t=0;t<12;t++){const a=R()*6.283,r=Math.sqrt(R())*k,x=Math.round(n.x+Math.cos(a)*n.rx*r),z=Math.round(n.z+Math.sin(a)*n.rz*r);if(!inn(x,n.y,z)||get(x,n.y,z))continue;let y=n.y;while(y>4&&!get(x,y-1,z))y--;let c=n.y;while(c<118&&!get(x,c+1,z))c++;if(BLOCKS[get(x,y-1,z)].liq)continue;return[x,y,z,c];}return null;};
   const pousse=(n,id,k,hmax)=>{for(let t=0;t<k;t++){const p=au(n,.95);if(!p)continue;const [x,y,z,c]=p,m=1+(R()*hmax|0);if(R()<.7){for(let e=0;e<m&&y+e<c-2;e++)world[idx(x,y+e,z)]=id;}else for(let e=0;e<m&&c-e>y+3;e++)world[idx(x,c-e,z)]=id;}};
   Pl.salles=[];const x1=ID[CRA(h)],x2=ID[CRB(h)];
   for(let l=0;l<7;l++)for(const n of N[l]){Pl.salles.push(n);
@@ -13917,39 +13912,51 @@ function genProf(Pl){SEEDH=profSeed();const h=profH(),HP=PLANETS[h],R=mulberry32
     if(l===1||l===2)pousse(n,x1,4,2);if(l===2||l===3||l===4)pousse(n,x2,4,2);
     if(l>=3)pousse(n,ID.thorix,[0,0,0,3,4,6,16][l],3);if(l>=5)pousse(n,ID.ombrix,l===6?9:3,2);if(l>1)pousse(n,ID.toile,l===6?14:4,1);
     if(l&&R()<.45||l===6){const p=au(n,.7);if(p)world[idx(p[0],p[1],p[2])]=ID.coffre;}}
+  deco76(Pl,h,CH);
+  // les trous que Ballis a creusés : un puits qui vient d'en haut et, quelques blocs plus bas, une galerie qui mène aux grottes
+  for(const [x,z] of (S.stats.profT||{})[h]||[]){const b=N[0].concat(N[1]).sort((p,q)=>Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z))[0];tunnel([x+.5,107.6,z+.5],[b.x,b.sol+1.6,b.z]);
+    for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++){for(let y=113;y<116;y++)if(!get(x+a,y,z+c)||!SOLID[get(x+a,y,z+c)])world[idx(x+a,y,z+c)]=st;for(let y=116;y<119;y++)world[idx(x+a,y,z+c)]=0;}for(let y=119;y<H;y++)world[idx(x,y,z)]=0;}
   CH.K=new Set();for(const [x,y,z] of CH)for(let b=0;b<3;b++)CH.K.add(x+','+(y+b)+','+z);
   // un vrai chemin au milieu de chaque tunnel : un sol solide et assez de place pour passer
-  for(const [x,y,z] of CH)for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++){if(!inn(x+a,y,z+c)||y>104&&Math.hypot(x+a-BASE.x,z+c-BASE.z)<8)continue;for(let b=0;b<3;b++)if(get(x+a,y+b,z+c)!==ID.coffre)world[idx(x+a,y+b,z+c)]=0;}
-  for(const [x,y,z] of CH)for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++)if(inn(x+a,y-1,z+c)&&(a===0||c===0)){const i=idx(x+a,y-1,z+c),v=world[i];if((!v||BLOCKS[v].liq||!SOLID[v])&&!CH.K.has(x+a+','+(y-1)+','+(z+c)))world[i]=y>40?PF:AB;}
-  Pl.nid=N[6][0];Pl.CH=CH;}
-/* --- l'entrée, à la surface : un petit ascenseur près de la fusée --- */
-function stampPuits(i){if(!S||!profOk(i))return;profMig();const T=S.stats.puits=S.stats.puits||{},x=BASE.x+11,z=BASE.z+11;
-  // si le joueur a déjà construit ici, on ne touche à rien (il pourra fabriquer un ascenseur à l'atelier)
-  if(T[i]===undefined){const e=S.pedits[i]||[];let pris=0;for(let k=0;k<e.length;k+=2){const a=e[k]%W,b=Math.floor(e[k]/W)%D;if(Math.abs(a-x)<=3&&Math.abs(b-z)<=3){pris=1;break;}}T[i]=pris?0:1;}
-  if(!T[i])return;const y=groundY(x,z),s=(a,b,c,id)=>{world[idx(x+a,y+b,z+c)]=id;};
-  for(let c=-2;c<=2;c++)for(let a=-2;a<=2;a++){const k=Math.abs(a)===2&&Math.abs(c)===2;for(let b=-3;b<0;b++)if(b===-1||!get(x+a,y+b,z+c))s(a,b,c,b===-1?((a+c)%2?ID.acier:ID.beton):ID.beton);for(let b=0;b<6;b++)s(a,b,c,k&&b<2?ID.acier:k&&b===2?ID.neonRose:0);}s(0,0,0,ID.puits);}
-{const o=stampWorld;stampWorld=function(i){const r=o.apply(this,arguments);try{stampPuits(i);}catch(e){console.error('puits',e);}return r;};
+  for(const [x,y,z] of CH)for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++){if(!inn(x+a,y,z+c))continue;for(let b=0;b<3;b++)if(get(x+a,y+b,z+c)!==ID.coffre)world[idx(x+a,y+b,z+c)]=0;}
+  for(const [x,y,z] of CH)for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++)if(inn(x+a,y-1,z+c)&&(a===0||c===0)){const i=idx(x+a,y-1,z+c),v=world[i];if((!v||BLOCKS[v].liq||!SOLID[v])&&!CH.K.has(x+a+','+(y-1)+','+(z+c)))world[i]=y>96?st:y>40?PF:AB;}
+  Pl.nid=N[6][0];Pl.CH=CH;luz76();}
+/* --- le fond des planètes : on peut le percer --- */
+function stampFond(i){if(!S||!profOk(i))return;profMig();const a=ID.socle,b=ID.rocheProf;for(let z=4;z<D-4;z++)for(let x=4;x<W-4;x++){const k=idx(x,0,z);if(world[k]===a)world[k]=b;}}
+GONE.add(ID.puits);HIDDEN.add(ID.puits);
+{const o=stampWorld;stampWorld=function(i){const r=o.apply(this,arguments);try{stampFond(i);}catch(e){console.error('fond',e);}return r;};
   const m=msBox;msBox=function(){return P&&P.prof?null:m.apply(this,arguments);};
   const c=eventChoices;eventChoices=function(){return P.prof?[]:c.apply(this,arguments);};
-  const j=jumpProblem;jumpProblem=function(){return P.prof?'Tu es loin sous la terre ! Remonte d’abord avec l’ascenseur des profondeurs (touche H pour revenir à côté).':j.apply(this,arguments);};}
+  const j=jumpProblem;jumpProblem=function(){return P.prof?'Tu es loin sous la terre ! Remonte d’abord : creuse vers le haut, ou appuie sur H pour rentrer à la base.':j.apply(this,arguments);};}
 /* --- descendre et remonter --- */
 let profR=null,profBusy=false,profZ=-1;
 const profE=()=>S.stats.profE||(S.stats.profE={});
 function profRange(){const e=S.pedits[PROFP];if(e&&e.length)profE()[profH()]=e;S.pedits[PROFP]=[];}
-function profSwap(){for(const f of fallers)scene.remove(f.o);fallers.length=0;endEvent();clearMeteors();
-  if(P.prof){const h=profH();S.pedits[PROFP]=planetEditsArray();profRange();clearChunks();enterPlanet(h);clearMining();lavaT=-9;shipM.visible=true;tower.visible=true;parkShip();spawnHome();
-    if(profR&&profR.h===h){[sh.x,sh.y,sh.z,sh.yaw]=profR.sh;[pos.x,pos.y,pos.z]=profR.pos;yaw=profR.yaw;let g=0;while(collidesBox(pos.x,pos.y,pos.z,PW,PH)&&g++<30)pos.y+=1;setSafe();}profR=null;}
-  else{const h=PI_CUR;profR={h,pos:[pos.x,pos.y,pos.z],yaw,sh:[sh.x,sh.y,sh.z,sh.yaw]};S.machFrom=h;S.pedits[h]=planetEditsArray();profRange();S.stats.profH=h;S.pedits[PROFP]=profE()[h]||[];delete profE()[h];
+function profSwap(how){for(const f of fallers)scene.remove(f.o);fallers.length=0;endEvent();clearMeteors();
+  if(P.prof){const h=profH(),x=Math.max(5,Math.min(W-6,Math.floor(pos.x))),z=Math.max(5,Math.min(D-6,Math.floor(pos.z)));S.pedits[PROFP]=planetEditsArray();profRange();clearChunks();enterPlanet(h);clearMining();lavaT=-9;shipM.visible=true;tower.visible=true;parkShip();
+    if(profR&&profR.h===h)[sh.x,sh.y,sh.z,sh.yaw]=profR.sh;profR=null;
+    // on ressort au fond du trou ; la roche se referme sous les pieds de Ballis, sinon il retomberait
+    if(how==='haut'){for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++)if(!get(x+a,0,z+c))setBlock(x+a,0,z+c,ID.rocheProf);for(let y=1;y<3;y++)if(get(x,y,z))setBlock(x,y,z,0);pos.x=x+.5;pos.y=1.02;pos.z=z+.5;setSafe();}else spawnHome();}
+  else{const h=PI_CUR;profR={h,sh:[sh.x,sh.y,sh.z,sh.yaw]};S.machFrom=h;S.pedits[h]=planetEditsArray();profRange();S.stats.profH=h;S.pedits[PROFP]=profE()[h]||[];delete profE()[h];
+    // on arrive juste en dessous du trou (un trou déjà creusé tout près sert encore)
+    const T=S.stats.profT=S.stats.profT||{},L=T[h]=T[h]||[],x=Math.max(6,Math.min(W-7,Math.floor(pos.x))),z=Math.max(6,Math.min(D-7,Math.floor(pos.z)));let t=L.find(q=>Math.abs(q[0]-x)<4&&Math.abs(q[1]-z)<4);if(!t){t=[x,z];L.push(t);if(L.length>30)L.shift();}
     const Pl=PLANETS[PROFP];Pl.g=Math.max(.2,PLANETS[h].g);Pl.name='Profondeurs de '+PLANETS[h].name;clearChunks();enterPlanet(PROFP);clearMining();lavaT=-9;
-    inShip=false;shipM.visible=false;tower.visible=false;profShip();spawnHome();pos.z=BASE.z+4.5;setSafe();S.stats.prof=(S.stats.prof||0)+1;(S.stats.profV=S.stats.profV||{})[h]=1;}
+    inShip=false;shipM.visible=false;tower.visible=false;profShip();pos.x=t[0]+.5;pos.z=t[1]+.5;pos.y=116.02;let g=0;while(collidesBox(pos.x,pos.y,pos.z,PW,PH)&&g++<9)pos.y+=1;setSafe();S.stats.prof=(S.stats.prof||0)+1;(S.stats.profV=S.stats.profV||{})[h]=1;}
   vel.x=vel.y=vel.z=0;profZ=-1;markAll(pos.x,pos.y,pos.z);checkContracts();save(true);}
 function profShip(){sh.x=-50;sh.y=-80;sh.z=-50;sh.vx=sh.vy=sh.vz=0;sh.engine='off';}
-function profGo(){if(profBusy||warp||DRM||inShip||sleeping)return;if(!P.prof&&!profOk(PI_CUR)){toast('Ici, il n’y a pas de profondeurs.',3000);return;}
-  profBusy=true;sleeping=true;clearInputs();const up=P.prof,f=$('#sleepFade');f.style.opacity=1;tone(up?160:420,1.1,'sine',.05,up?2.6:.35);
-  setTimeout(()=>{try{profSwap();}catch(e){console.error('profondeurs',e);}setTimeout(()=>{f.style.opacity=0;sleeping=false;profBusy=false;if(up)bigText('Retour à la surface',2);else if(S.stats.prof===1)toast('Attention, les araignées extraterrestres sont très dangereuses ! '+(S.laser?'':'Installe vite le pistolet laser à l’atelier (E). ')+'Plus tu descends, plus il y a de thorix. Pour remonter : l’ascenseur (U), ou la touche H pour revenir près de lui.',11000,true);},500);},900);}
+function profGo(how){if(profBusy||warp||DRM||inShip||sleeping)return false;if(!P.prof&&!profOk(PI_CUR))return false;
+  profBusy=true;sleeping=true;clearInputs();const up=P.prof,f=$('#sleepFade');f.style.opacity=1;tone(up?160:420,.9,'sine',.05,up?2.6:.35);
+  setTimeout(()=>{try{profSwap(how);}catch(e){console.error('profondeurs',e);}setTimeout(()=>{f.style.opacity=0;sleeping=false;profBusy=false;if(up){bigText(how==='haut'?'Au fond du trou':'Retour à la surface',2);if(how==='haut')toast('Tu es revenu sous la surface de '+P.name+'. Continue de creuser vers le haut !',4000);}
+    else toast(S.stats.prof===1?'Tu as percé le fond de la planète ! Creuse encore un peu : il y a une galerie juste sous tes pieds. Attention, les araignées extraterrestres sont très dangereuses ! '+(S.laser?'':'Installe le pistolet laser à l’atelier (E). ')+'Pour rentrer à la base : touche H.':'Creuse encore un peu : la galerie est sous tes pieds.',S.stats.prof===1?11000:3500,true);},300);},600);return true;}
+// au fond d'un trou qui traverse la planète : Ballis tombe dans les profondeurs
+function profChute(){if(profBusy)return true;if(P.prof||!profOk(PI_CUR)||get(Math.floor(pos.x),0,Math.floor(pos.z)))return false;return profGo('creuse');}
+{const g=goHome;goHome=function(){if(P.prof)return profGo('base');return g.apply(this,arguments);};
+  const s=spawnHome;spawnHome=function(){if(P&&P.prof&&playing&&!profBusy){profGo('base');return;}return s.apply(this,arguments);};
+  const h=hurt;hurt=function(){if(!profBusy)return h.apply(this,arguments);};const d=drain;drain=function(){if(!profBusy)return d.apply(this,arguments);};
+  const b=inBaseDome;inBaseDome=function(){return !P.prof&&b.apply(this,arguments);};}
 /* --- la lumière et le brouillard des profondeurs --- */
 const PROF_C=['#2c2230','#1c2a3c','#123830','#1c1038','#34081c'];
-const PROF_Z=[[97,'L’entrée des profondeurs'],[67,'Les galeries oubliées'],[36,'Les grottes de thorix'],[23,'Les abysses'],[-9,'Le nid de la Reine']];
+const PROF_Z=[[97,'La roche profonde'],[67,'Les galeries oubliées'],[36,'Les grottes de thorix'],[23,'Les abysses'],[-9,'Le nid de la Reine']];
 const profZone=y=>PROF_Z.findIndex(z=>y>=z[0]);
 let profL=0;
 function profFog(){const y=camera.position.y;profL+=(Math.max(0,profZone(y))-profL)*.03;const i=Math.floor(profL),c=_c2.set(PROF_C[i]).lerp(_c3.set(PROF_C[Math.min(4,i+1)]),profL-i);
@@ -13990,12 +13997,12 @@ Object.assign(MOBM,{sp1:ML(0x2a3448),sp2:ML(0x1a2030),spG:MBc(0x3affb0),spR:MBc(
   const f=flyStep;flyStep=function(m,dt,tx,tz,spd,aggro){if(!m.T.souffle)return f.apply(this,arguments);if(aggro)steer(m,pos.x,pos.y+.5+Math.sin(m.t*2)*.5,pos.z,m.T.sp,dt);else steer(m,m.x+tx*3,m.hy+Math.sin(m.t)*.8,m.z+tz*3,m.T.sp*.35,dt);};
   const p=mobProfile;mobProfile=function(){if(!P.prof)return p.apply(this,arguments);const z=profZone(pos.y);return[{list:[['lumignon',1]],max:3,rate:5},{list:[['araignee',2],['voile',3],['lumignon',2]],max:5,rate:4.5},{list:[['araignee',5],['cracheur',2],['voile',2],['lumignon',1]],max:7,rate:3.6},{list:[['araignee',5],['cracheur',3],['croqueroche',3],['voile',1]],max:8,rate:3.2},{list:[['araignee',6],['croqueroche',1]],max:6,rate:4}][Math.max(0,z)];};
   // dans les grottes, les créatures arrivent d'une galerie voisine, à peu près à la même hauteur
-  const y=trySpawn;trySpawn=function(prof){if(!P.prof)return y.apply(this,arguments);const type=pickW(prof.list),T=MOBT[type];for(let k=0;k<40;k++){const an=Math.random()*6.283,r=9+Math.random()*16,x=pos.x+Math.cos(an)*r,z=pos.z+Math.sin(an)*r;if(x<4||z<4||x>W-4||z>D-4||nearPad(x,z,10)&&pos.y>97)continue;
-      let q=Math.floor(pos.y)+7;const lo=Math.max(3,Math.floor(pos.y)-9);while(q>lo&&!(SOLID[get(Math.floor(x),q-1,Math.floor(z))]&&!get(Math.floor(x),q,Math.floor(z))))q--;if(q<=lo)continue;const h=q+(T.fly?1.4:.02);if(collidesBox(x,h,z,T.w/2,T.h))continue;spawnMob(type,x,h,z);return true;}return false;};
+  const y=trySpawn;trySpawn=function(prof){if(!P.prof)return y.apply(this,arguments);const type=pickW(prof.list),T=MOBT[type];for(let k=0;k<40;k++){const an=Math.random()*6.283,r=9+Math.random()*16,x=pos.x+Math.cos(an)*r,z=pos.z+Math.sin(an)*r;if(x<4||z<4||x>W-4||z>D-4)continue;
+      let q=Math.floor(pos.y)+7;const lo=Math.max(3,Math.floor(pos.y)-9);while(q>lo&&!(SOLID[get(Math.floor(x),q-1,Math.floor(z))]&&!get(Math.floor(x),q,Math.floor(z))))q--;if(q<=lo)continue;const h=q+(T.fly?1.4:.02);if(T.geant?sol75(x,q,z)===null:!T.ghost&&collidesBox(x,h,z,T.w/2,T.h))continue;spawnMob(type,x,h,z);return true;}return false;};
   const kM=killMob;killMob=function(m){const t=m.type,d=m.dead;kM.apply(this,arguments);if(d||m.T.grp!=='p')return;S.stats.killP=(S.stats.killP||0)+1;if(t==='reine'){(S.stats.reineT=S.stats.reineT||{})[profH()]=Date.now();S.stats.reine=(S.stats.reine||0)+1;bigText('La Reine est vaincue !',3);shake=Math.max(shake,.5);cityLog('Ballis a vaincu la Reine des araignées, tout au fond de '+PLANETS[profH()].name+' !',null);checkContracts();}};}
 // la vie des profondeurs, une fois par seconde
 function profTick(){if(!P.prof)return;profShip();const z=profZone(pos.y);if(z!==profZ){const plus=z>profZ;profZ=z;bigText(PROF_Z[z][1],2.2);if(plus&&z>0){tone(110,.9,'sine',.05,.6);toast('Tu es à '+Math.round((118-pos.y)*10)+' mètres sous terre.',3000);}S.stats.profMax=Math.max(S.stats.profMax||0,z);checkContracts();}
-  const n=P.nid,t=(S.stats.reineT||{})[profH()]||0;if(n){const d=Math.hypot(pos.x-n.x,pos.y-n.y,pos.z-n.z),r=mobs.find(m=>m.type==='reine');if(!r&&d<20&&Date.now()-t>600000){let y=n.sol;while(y<n.y+4&&collidesBox(n.x+.5,y+.05,n.z+.5,1.25,2.2))y++;spawnMob('reine',n.x+.5,y+.05,n.z+.5);bigText('La Reine des araignées !',2.6);tone(80,1.2,'sawtooth',.07,.4);toast('Elle garde le plus gros trésor de thorix. Bats-la… ou cours !',5000);}
+  const n=P.nid,t=(S.stats.reineT||{})[profH()]||0;if(n){const d=Math.hypot(pos.x-n.x,pos.y-n.y,pos.z-n.z),r=mobs.find(m=>m.type==='reine');if(!r&&d<20&&Date.now()-t>600000){let y=n.sol;y=sol75(n.x,n.sol+2,n.z);if(y===null)y=n.sol;spawnMob('reine',n.x+.5,y,n.z+.5);bigText('La Reine des araignées !',2.6);tone(80,1.2,'sawtooth',.07,.4);toast('Elle garde le plus gros trésor de thorix. Bats-la… ou cours !',5000);}
     else if(r&&d>60)removeMob(r);}
   for(let i=mobs.length-1;i>=0;i--)if(mobs[i].type!=='reine'&&(Math.abs(mobs[i].y-pos.y)>32||Math.hypot(mobs[i].x-pos.x,mobs[i].z-pos.z)>55))removeMob(mobs[i]);}
 setInterval(()=>{try{if(S&&playing&&!sleeping&&!DRM)profTick();}catch(e){console.error('profondeurs',e);}},1000);
@@ -14009,34 +14016,177 @@ Object.assign(MQ,{
   foreuseT:{n:'Foreuse à thorix',d:'Elle cherche deux fois plus loin et ne ramasse que des minerais et des cristaux… même du thorix !',el:2,t:4,cap:150}});
 for(const k of ['antimat','reacteur','duplic','champ','foreuseT'])MQ_ID[ID[k]]=k;
 Object.assign(MQ_T,{antimat:'antimatierateur',reacteur:'reacteur',duplic:'duplicateur',champ:'champ',foreuseT:'superforeuse'});
-for(const [out,n,i] of [['puits',1,{acier:4,grille:4}],['antimat',1,{thorix:4,acier:6,cristal:2}],['reacteur',1,{thorix:3,titane:2,cuivre:4}],['champ',1,{thorix:3,ombrix:1}],['foreuseT',1,{foreuse:1,thorix:3,titane:2}],['duplic',1,{ombrix:4,thorix:2,verre:2}],['solaire',6,{solarix:1}],['oxygene',2,{givrix:2}],['radiateur',2,{pyrix:2}],['enceinte',1,{sonix:1}]])RECIPES.push({out,n,in:i});
+for(const [out,n,i] of [['antimat',1,{thorix:4,acier:6,cristal:2}],['reacteur',1,{thorix:3,titane:2,cuivre:4}],['champ',1,{thorix:3,ombrix:1}],['foreuseT',1,{foreuse:1,thorix:3,titane:2}],['duplic',1,{ombrix:4,thorix:2,verre:2}],['solaire',6,{solarix:1}],['oxygene',2,{givrix:2}],['radiateur',2,{pyrix:2}],['enceinte',1,{sonix:1}]])RECIPES.push({out,n,in:i});
 // le champ de force : une bulle qui repousse les créatures
 let champs=[],champG=null;const CHM=new THREE.MeshBasicMaterial({color:0x3affb0,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide});
 function champTick(){const M=machS(),L=DRM?[]:Object.keys(M).filter(k=>M[k].k==='champ'&&M[k].on&&M[k].s==='En marche'&&mqPi(k)===mqPl()).map(mqXyz),key=L.join(';');if(key===champTick.k)return;champTick.k=key;champs=L;if(champG)scene.remove(champG);champG=new THREE.Group();scene.add(champG);for(const [x,y,z] of L){const o=new THREE.Mesh(champTick.g||(champTick.g=new THREE.SphereGeometry(9,20,14)),CHM);o.position.set(x+.5,y+.5,z+.5);champG.add(o);}}
 setInterval(()=>{try{if(S&&S.cal&&playing)champTick();}catch(e){}},1000);
 const abrite=(x,y,z)=>champs.some(c=>Math.hypot(c[0]+.5-x,c[1]+.5-y,c[2]+.5-z)<9);
 {const h=mobHurt;mobHurt=function(){return champs.length&&abrite(pos.x,pos.y,pos.z)?false:h.apply(this,arguments);};
-  const s=mobStep;mobStep=function(m,dt){s.apply(this,arguments);if(!champs.length||m.T.passive||m.dead)return;for(const c of champs){const x=m.x-c[0]-.5,z=m.z-c[2]-.5,d=Math.hypot(x,m.y-c[1],z);if(d<9.4){const l=Math.hypot(x,z)||1;mobMove(m,'x',x/l*dt*8);mobMove(m,'z',z/l*dt*8);placeMob(m);}}};}
+  const s=mobStep;mobStep=function(m,dt){s.apply(this,arguments);if(!champs.length||m.T.passive||m.dead)return;for(const c of champs){const x=m.x-c[0]-.5,z=m.z-c[2]-.5,d=Math.hypot(x,m.y-c[1],z);if(d<9.4){const l=Math.hypot(x,z)||1;if(m.T.geant||m.T.ghost){m.x+=x/l*dt*8;m.z+=z/l*dt*8;}else{mobMove(m,'x',x/l*dt*8);mobMove(m,'z',z/l*dt*8);}placeMob(m);}}};}
 /* --- l'antimatière : pose-la, déclenche-la, et tout disparaît autour --- */
 function boum(x,y,z){if(get(x,y,z)!==ID.antimatiere)return;const r=4,G_={};let n=0;setBlock(x,y,z,0);
-  for(let c=-r;c<=r;c++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){if(Math.hypot(a,b,c)>r+.2)continue;const X=x+a,Y=y+b,Z=z+c,id=get(X,Y,Z);if(!id||Y<1)continue;const B=BLOCKS[id];if(!isFinite(B.hard)||B.liq||B.loot||B.core||MQ_ID[id]||id===ID.puits||id===ID.antimatiere||id===ID.porte||id===ID.porteO||HIDDEN.has(id))continue;
+  for(let c=-r;c<=r;c++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){if(Math.hypot(a,b,c)>r+.2)continue;const X=x+a,Y=y+b,Z=z+c,id=get(X,Y,Z);if(!id||Y<1)continue;const B=BLOCKS[id];if(!isFinite(B.hard)||B.liq||B.loot||B.core||MQ_ID[id]||id===ID.antimatiere||id===ID.porte||id===ID.porteO||HIDDEN.has(id))continue;
     setBlock(X,Y,Z,0);if(typeof NET!=='undefined'&&NET.ok)netSend({t:'bloc',pl:mqPl(),x:X,y:Y,z:Z,id:0});S.stats.mined[id]=(S.stats.mined[id]||0)+1;if(S.mode!=='libre')addInv(id,1);n++;G_[id]=(G_[id]||0)+1;}
   for(let k=0;k<5;k++)burst(x-1+Math.random()*2,y+Math.random()*2,z-1+Math.random()*2,k%2?'#c86bff':'#ffffff');shake=Math.max(shake,.6);tone(60,1.1,'sawtooth',.09,.3);tone(900,.5,'sine',.05,.1);
   for(const m of mobs.slice())if(Math.hypot(m.x-x,m.y-y,m.z-z)<7&&!m.T.calm)hitMob(m,40,0,0);const d=Math.hypot(pos.x-x-.5,pos.y-y,pos.z-z-.5);if(d<5.5)hurt(30,'Ballis était trop près de l’antimatière !');
   S.stats.boum=(S.stats.boum||0)+1;renderHotbar();checkContracts();const top=Object.keys(G_).sort((a,b)=>G_[b]-G_[a]).slice(0,4).map(i=>G_[i]+' '+BLOCKS[i].name.toLowerCase());toast('Pouf ! '+n+' blocs ont disparu'+(S.mode!=='libre'&&top.length?' dans ta soute : '+top.join(', ')+(Object.keys(G_).length>4?'…':''):'')+'.',5000,true);}
 let boumN=0;function boumGo(x,y,z){if(inBalisland()){toast('Pas d’antimatière dans la ville : les Balis y habitent !',4000);return;}if(boumN)return;boumN=3;toast('Recule vite ! Trois…',1200);const w=S,pi=mqPl();const it=setInterval(()=>{tone(700,.12,'square',.05);boumN--;if(boumN>0)toast(boumN===2?'Deux…':'Un…',1000);else{clearInterval(it);boumN=0;if(S===w&&mqPl()===pi)boum(x,y,z);}},1000);}
-{const vise=()=>!inShip&&!ride&&!npcFocus&&!DRM&&target&&(target.id===ID.puits||target.id===ID.antimatiere)&&!nearBed()&&!kartNear();
-  const u=useAction;useAction=function(){if(!vise())return u.apply(this,arguments);if(target.id===ID.puits)profGo();else boumGo(target.x,target.y,target.z);};
-  const f=friendPrompt;friendPrompt=function(){const p=f.apply(this,arguments);if(p||!vise())return p;return (isTouch?'« Agir »':'U')+(target.id===ID.puits?(P.prof?' : remonter à la surface':' : descendre dans les profondeurs'):' : déclencher l’antimatière (recule vite !)');};}
-CONTRACTS.push({id:'prof1',t:'Tout au fond',d:'Descends dans les profondeurs avec l’ascenseur, près de ta fusée (touche U)',goal:1,val:()=>S.stats.prof?1:0},
+{const vise=()=>!inShip&&!ride&&!npcFocus&&!DRM&&target&&target.id===ID.antimatiere&&!nearBed()&&!kartNear();
+  const u=useAction;useAction=function(){if(!vise())return u.apply(this,arguments);boumGo(target.x,target.y,target.z);};
+  const f=friendPrompt;friendPrompt=function(){const p=f.apply(this,arguments);if(p||!vise())return p;return (isTouch?'« Agir »':'U')+' : déclencher l’antimatière (recule vite !)';};}
+CONTRACTS.push({id:'prof1',t:'Tout au fond',d:'Creuse tout droit vers le bas, jusqu’à percer le fond de la planète',goal:1,val:()=>S.stats.prof?1:0},
   {id:'prof2',t:'Le cristal vert',d:'Récolte 5 thorix dans les profondeurs',goal:5,val:()=>S.stats.mined[ID.thorix]||0},
   {id:'prof3',t:'L’énergie de l’univers',d:'Fabrique un antimatiérateur à l’atelier (4 thorix, 6 aciers et 2 cristaux)',goal:1,val:()=>S.stats.crafted[ID.antimat]?1:0},
   {id:'prof4',t:'Longue vie à Ballis',d:'Bats la Reine des araignées, tout au fond des profondeurs',goal:1,val:()=>S.stats.reine?1:0},
   {id:'prof5',t:'Spéléologue de l’espace',d:'Explore les profondeurs de 5 planètes différentes',goal:5,val:()=>Object.keys(S.stats.profV||{}).length});
 // les grands titres rétrécissent quand ils sont longs, pour tenir dans l'écran
 {const b=bigText;bigText=function(s){const r=b.apply(this,arguments),e=$('#big'),n=String(s).length;e.style.fontSize='';if(n>9){const px=parseFloat(getComputedStyle(e).fontSize),mx=window.innerWidth*2/n;if(px>mx)e.style.fontSize=Math.max(16,mx).toFixed(1)+'px';}return r;};}
-// près de l'ascenseur, la première fois : on explique
-setInterval(()=>{if(!S||!playing||P.prof||DRM||inShip||S.stats.profDit||!(S.stats.puits||{})[PI_CUR]||Math.hypot(pos.x-BASE.x-11.5,pos.z-BASE.z-11.5)>7)return;S.stats.profDit=1;toast('Cet ascenseur descend très loin sous la planète… On dit qu’un cristal rare y pousse : le thorix. Vise-le et appuie sur '+(isTouch?'« Agir »':'U')+' !',7000,true);},1000);
+// en creusant : une fois, on dit de continuer ; tout en haut des profondeurs, on repasse à la surface
+setInterval(()=>{if(!S||!playing||DRM||inShip||sleeping)return;if(P.prof){if(pos.y>124)profGo('haut');return;}if(S.stats.profDi2||!profOk(PI_CUR)||pos.y>BASE.y-6||pos.y<1||!get(Math.floor(pos.x),Math.floor(pos.y)+3,Math.floor(pos.z))&&pos.y>7)return;S.stats.profDi2=1;toast('Continue de creuser ! Tout au fond, on dit qu’il y a des grottes immenses… et un cristal rare : le thorix.',6000,true);},500);
+
+const trix75=h=>h<BASE_NP&&h%12===3,ESP75=['geante','tarentular','arakvolt','lustre','magmatule','givrantule','fantarak','gigognule'],ART75={geante:'Une araignée géante !',tarentular:'Une Tarentular !',arakvolt:'Une Arakvolt !',magmatule:'Une Magmatule ! Elle crache de la lave !',givrantule:'Une Givrantule ! Elle est très rapide !',fantarak:'Une Fantarak ! Elle est presque transparente et change de place !',gigognule:'Une Scindrax ! Elle n’est jamais seule.'};
+/* ================= Version 74 : des araignées gigantesques et des créatures jamais vues ================= */
+Object.assign(MOBT,{
+  geante:{name:'Araignée géante',f:1,hp:45,sp:3.5,aggro:20,dmg:24,geant:1,esp:1,w:4.2,h:5,drop:[['thorix',4],['toile',4]],col:'#3affb0',grp:'p'},
+  tarentular:{name:'Tarentular',f:1,hp:60,sp:2.7,aggro:24,dmg:28,geant:1,esp:1,bond:1,w:4.4,h:4,drop:[['thorix',5],['toile',6]],col:'#ff8a2a',grp:'p'},
+  arakvolt:{name:'Arakvolt',f:1,hp:40,sp:3.4,aggro:24,dmg:15,geant:1,esp:1,shoot:'laser',range:19,cd:2,keep:10,w:4,h:5.4,drop:[['solarix',5],['thorix',3]],col:'#ffe14d',grp:'p'},
+  lustre:{name:'Guetteuse',f:1,hp:50,sp:3.8,aggro:22,dmg:26,geant:1,esp:1,pend:1,w:4.2,h:5,drop:[['pyrix',4],['givrix',4],['thorix',3]],col:'#ffb0f0',grp:'p'},
+  magmatule:{name:'Magmatule',f:1,hp:48,sp:2.6,aggro:22,dmg:18,shoot:'potion',range:16,cd:2.3,keep:8,w:4.2,h:5,drop:[['pyrix',6],['thorix',3]],col:'#ff5a1a',geant:1,esp:1,grp:'p'},
+  givrantule:{name:'Givrantule',f:1,hp:34,sp:5.3,aggro:22,dmg:20,w:4,h:5,drop:[['givrix',8],['thorix',3]],col:'#9ae8ff',geant:1,esp:1,grp:'p'},
+  fantarak:{name:'Fantarak',f:1,hp:36,sp:3,aggro:24,dmg:24,fantome:1,w:4,h:5,drop:[['ombrix',4],['sonix',4]],col:'#c8d8ff',geant:1,esp:1,grp:'p'},
+  gigognule:{name:'Scindrax',f:1,hp:34,sp:3.2,aggro:22,dmg:22,split:'gigognule2',w:4.2,h:5,drop:[['thorix',2],['sonix',3]],col:'#ff7ad8',geant:1,esp:1,grp:'p'},
+  gigognule2:{name:'Petite Scindrax',f:1,hp:14,sp:4,aggro:22,dmg:12,geant:1,split:'gigognule3',w:2.5,h:3,drop:[['thorix',1]],col:'#ff7ad8',grp:'p'},
+  gigognule3:{name:'Minuscule Scindrax',f:1,hp:5,sp:5,aggro:22,dmg:7,geant:1,w:1.4,h:1.8,drop:[['toile',1]],col:'#ff7ad8',grp:'p'},
+  tarantrix:{name:'Tarantrix',f:1,hp:260,sp:3.3,aggro:34,dmg:42,geant:1,bond:1,trix:1,shoot:'laser',range:26,cd:3,w:7,h:9.5,drop:[['thorix',30],['ombrix',15],['diamant',10],['toile',15]],col:'#ff2a2a',grp:'p'},
+  reine:{name:'Reine des araignées',f:1,hp:110,sp:3.9,aggro:28,dmg:30,geant:1,w:5.4,h:6.4,drop:[['thorix',12],['ombrix',6],['toile',8]],col:'#ff3a7a',grp:'p'},
+  serpentrain:{name:'Serpentrain',hp:20,sp:6,aggro:24,fly:1,ghost:1,train:1,dmg:15,w:1.2,h:1.2,drop:[['acier',4],['solarix',1]],col:'#ffd23a',grp:'p'},
+  fauxthorix:{name:'Faux-thorix',hp:10,sp:4.6,aggro:16,hop:1,mime:1,dmg:16,w:.95,h:1.6,drop:[['thorix',1]],col:'#3affb0',grp:'p'},
+  fauxballis:{name:'Ballis de pierre',hp:14,sp:6,aggro:26,statue:1,dmg:18,w:.7,h:1.2,drop:[['ombrix',1]],col:'#9a94a0',grp:'p'},
+  montagnard:{name:'Montagnard',hp:99,sp:1.1,geant:1,passive:1,calm:1,w:3.2,h:3.4,drop:[],col:'#8a7a6a',grp:'p'}});
+Object.assign(MOBM,{sp1:ML(0x34405a),sp2:ML(0x232c40),reine:ML(0x5a2448),reine2:ML(0x3c1630),thx:ML(0x24d898),thx2:ML(0x0a8a5a),stn:ML(0x8a8490),stnD:ML(0x5e5866),loco:ML(0x3a4a8a),wag1:ML(0xc84a3a),wag2:ML(0x2a9a8a),wag3:ML(0xd8a02a),mos:ML(0x4a8a5a),ta1:ML(0x6a4028),ta2:ML(0x44281a),taG:MBc(0xe86a1a),vo1:ML(0x2a4a80),vo2:ML(0x1a2f58),voY:MBc(0xffe95a),lu1:ML(0x7a7680),lu2:ML(0x56525e),luG:MBc(0xf4f4ff),mg1:ML(0x5a2e22),mg2:ML(0x381a14),mgG:MBc(0xff5a1a),gi1:ML(0x7ab0d0),gi2:ML(0x4a80a8),giG:MBc(0xe0faff),fa1:new THREE.MeshLambertMaterial({color:0xb8c8f0,transparent:true,opacity:.38,depthWrite:false}),fa2:new THREE.MeshLambertMaterial({color:0x7a8ad0,transparent:true,opacity:.34,depthWrite:false}),faG:MBc(0xf4f8ff),go1:ML(0x6a4a80),go2:ML(0x46305a),goG:MBc(0xff9ad8),tx1:ML(0x7a2222),tx2:ML(0x4a1418),txG:MBc(0xffa03a)});
+// les espèces géantes : couleurs, taille, épaisseur des pattes, hauteur du corps
+const ARA75={araignee:['sp1','sp2','spG',.25,1,2.6],geante:['sp1','sp2','spG',1,1,2.9],reine:['reine','reine2','spR',1.28,1,2.9],tarentular:['ta1','ta2','taG',1.12,1.9,2.2],arakvolt:['vo1','vo2','voY',1,.62,3.5],lustre:['lu1','lu2','luG',1,.85,2.9],magmatule:['mg1','mg2','mgG',1.05,1.4,2.5],givrantule:['gi1','gi2','giG',.95,.7,2.7],fantarak:['fa1','fa2','faG',1.05,.8,3.3],gigognule:['go1','go2','goG',1.05,1.1,2.7],gigognule2:['go1','go2','goG',.6,1.1,2.7],gigognule3:['go1','go2','goG',.32,1.1,2.7],tarantrix:['tx1','tx2','txG',1.95,1.5,2.9]};
+{const o=makeMob;makeMob=function(type){const T=MOBT[type];if(!T||!(T.geant||T.train||T.mime||T.statue||ARA75[type]))return o.apply(this,arguments);const g=new THREE.Group(),b=grp(g,0,0,0),a={b},M=MOBM;
+    if(ARA75[type]){// de simples araignées géantes : une tête, un ventre, dix pattes
+      const A=ARA75[type],mini=A[3]<.4,Q=k=>type===k,m1=M[A[0]],m2=M[A[1]],gl=M[A[2]],e=A[4],B=a.body=grp(b,0,A[5],0),S2=[-1,1];a.y0=A[5];b.scale.setScalar(A[3]);
+      bx(B,1.7,1,1.6,m1,0,0,-1);bx(B,1.3,.24,1.2,m1,0,.6,-.95);
+      bx(B,2.5,1.7,3,m2,0,.55,1.6);bx(B,2,2.1,2.4,m2,0,.6,1.6);bx(B,3,1.2,2.2,m2,0,.5,1.6);bx(B,1.5,1.1,.6,m2,0,.5,3.2);
+      for(const s of S2){bx(B,.26,.26,.08,gl,s*.24,.2,-1.82);bx(B,.18,.18,.08,gl,s*.58,.26,-1.82);bx(B,.24,.5,.28,m2,s*.3,-.5,-1.75);}
+      if(!mini)for(let k=0;k<3;k++)bx(B,1.7-k*.3,.08,.26,gl,0,1.66,.9+k*.7);
+      if(Q('tarentular')||Q('tarantrix'))for(let k=0;k<30;k++){const u=(k*.618%1-.5)*1.8,q=bx(B,.09,.5,.09,m1,u,1.8,.5+(k*.377%1)*2.2);q.rotation.z=u*-.3;q.rotation.x=.3;}
+      if(Q('givrantule'))for(const [x,h,z] of [[0,.9,1.2],[-.6,.6,1.9],[.6,.7,2]])bx(B,.3,h,.3,gl,x,1.6+h/2,z);
+      if(Q('reine'))for(let k=-2;k<=2;k++)bx(B,.18,.7-Math.abs(k)*.14,.18,M.glowY,k*.3,1,-1);
+      a.legs=[];for(const s of S2)for(let k=0;k<5;k++){const l=grp(B,s*.8,0,-1.5+k*.55);l.rotation.y=s*(k-1.8)*-.4;l.userData.y=l.rotation.y;const u=bx(l,2.8,.3*e,.3*e,m1,s*1.1,.95,0);u.rotation.z=s*.75;const n=grp(l,s*2.1,1.9,0),L=A[5]+2;bx(n,.36*e,.36*e,.36*e,m2,0,0,0);const d=grp(n,0,0,0);d.rotation.z=s*.2;bx(d,.26*e,L*.55,.26*e,m2,0,-L*.27,0);bx(d,.18*e,L*.5,.18*e,m1,0,-L*.74,0);a.legs.push(l);}}
+    else if(type==='serpentrain'){// un serpent qui est aussi un train : il roule à travers la roche
+      a.body=b;bx(b,1,.95,1.2,M.loco,0,.6,0);bx(b,.7,.4,.5,M.loco,0,1.2,.3);bx(b,.24,.5,.24,M.ink,0,1.3,-.3);bx(b,.44,.44,.1,M.lum,0,.72,-.64);for(const s of [-1,1]){bx(b,.16,.16,.06,M.red,s*.34,.98,-.62);bx(b,.1,.34,.9,M.metalD,s*.54,.26,0);}
+      for(let k=-2;k<=2;k++)bx(b,.1,.2,.1,M.white,k*.18,.2,-.62);a.segs=[];for(let k=0;k<9;k++){const w=grp(g,0,0,(k+1)*1.05),r=1-k*.05;bx(w,.86*r,.76*r,.86,[M.wag1,M.wag2,M.wag3][k%3],0,.55,0);bx(w,.5*r,.12,.5,M.lum,0,.56+.42*r,0);for(const s of [-1,1])bx(w,.1,.26,.5,M.metalD,s*.44*r,.22,0);a.segs.push(w);}}
+    else if(type==='fauxthorix'){a.body=grp(b,0,0,0);bx(a.body,.92,.6,.92,M.thx,0,.3,0);bx(a.body,.94,.12,.5,M.thx2,0,.3,0);a.haut=grp(a.body,0,.6,0);bx(a.haut,.92,.9,.92,M.thx,0,.45,0);bx(a.haut,.5,.12,.94,M.thx2,.1,.5,0);bx(a.haut,.94,.12,.4,M.thx2,0,.76,.1);
+      a.yeux=grp(a.haut,0,.5,-.48);for(const s of [-1,1]){bx(a.yeux,.22,.22,.06,M.eyeY,s*.22,0,0);bx(a.yeux,.08,.16,.04,M.ink,s*.22,0,-.04);}a.yeux.visible=false;a.dents=grp(a.body,0,.62,-.38);for(let k=-2;k<=2;k++)bx(a.dents,.12,.2,.1,M.white,k*.18,0,0);a.dents.visible=false;}
+    else if(type==='fauxballis'){a.body=grp(b,0,0,0);bx(a.body,.8,.8,.6,M.stn,0,.62,0);bx(a.body,.46,.4,.06,M.stnD,0,.56,-.32);for(const s of [-1,1]){bx(a.body,.2,.2,.16,M.stn,s*.26,1.12,0);bx(a.body,.14,.34,.2,M.stn,s*.46,.58,0);bx(a.body,.2,.24,.24,M.stnD,s*.18,.12,0);}
+      a.yeux=grp(a.body,0,.9,-.33);for(const s of [-1,1])bx(a.yeux,.12,.12,.05,M.red,s*.18,0,0);a.ferm=grp(a.body,0,.9,-.32);for(const s of [-1,1])bx(a.ferm,.14,.04,.04,M.ink,s*.18,0,0);}
+    else{const B=a.body=grp(b,0,.9,0);bx(B,3.4,1.1,4,M.rk,0,.4,0);bx(B,2.6,.8,3,M.rkD,0,1.3,.2);bx(B,1.6,.7,1.9,M.rk,.2,2,.3);bx(B,3,.16,3.4,M.mos,0,.98,0);bx(B,1.1,.9,1,M.rk,0,.3,-2.4);for(const s of [-1,1]){bx(B,.2,.24,.06,M.lum,s*.28,.45,-2.92);}bx(B,.5,.08,.06,M.ink,0,.1,-2.92);
+      for(const [x,y,z,h,m] of [[-1.1,1,.9,.9,M.spG],[1.2,1,-.8,.7,M.crG],[-.7,1.7,-.7,.8,M.spR],[.3,2.3,.4,1.1,M.lum],[1,1.7,1,.7,M.voiG],[-1.2,1,-1.2,.5,M.lum]])bx(B,.26,h,.26,m,x,y+h/2,z);
+      a.legs=[];for(const s of [-1,1])for(let k=0;k<3;k++){const l=grp(B,s*1.3,0,-1.3+k*1.3);bx(l,.7,1,.7,M.rkD,0,-.42,0);a.legs.push(l);}}
+    return{g,a};};
+  const n=animMob;animMob=function(m,dt,hs){const T=m.T,a=m.a,t=m.t;
+    if(ARA75[m.type]){if(T.pend&&!m.eveil){a.body.rotation.x=Math.PI;a.body.position.y=a.y0+Math.sin(t*.9)*.05;return;}a.body.rotation.x*=Math.max(0,1-dt*7);const v=Math.max(1.2,hs*1.5);a.legs.forEach((l,k)=>{l.rotation.z=Math.sin(t*v+k*1.9)*.13;l.rotation.y=l.userData.y+Math.cos(t*v+k*1.9)*.12;});a.body.position.y=a.y0+Math.sin(t*v)*.12+(m.bond>0?Math.sin(Math.PI*(1-m.bond/.85))*2.4:0);if(m.type==='magmatule'&&Math.random()<.2)puff(m.x+(Math.random()-.5),m.y+6,m.z+(Math.random()-.5),'#ff7a2a',(Math.random()-.5)*2,2.4,(Math.random()-.5)*2,.9,1);if((m.type==='arakvolt'||m.type==='tarantrix')&&Math.random()<.25){const s=Math.random()*6.28;puff(m.x+Math.cos(s)*2.2,m.y+1+Math.random()*3.5,m.z+Math.sin(s)*2.2,m.T.trix?'#ff4a3a':'#fff27a',0,0,0,.18,.7);}return;}
+    if(m.type==='montagnard'){a.legs.forEach((l,k)=>{l.rotation.x=Math.sin(t*1.8+k*2.1)*.3*Math.min(1,hs+.1);});a.body.position.y=.9+Math.sin(t*1.2)*.05;return;}
+    if(T.mime){const e=m.eveil?1:0;a.yeux.visible=a.dents.visible=!!e;a.haut.rotation.x=e?-.25-Math.abs(Math.sin(t*7))*.35:0;return;}
+    if(T.statue){a.yeux.visible=!m.fige;a.ferm.visible=!!m.fige;a.body.position.y=m.fige?0:Math.abs(Math.sin(t*12))*.08;return;}
+    if(T.train){b75(m);return;}return n.apply(this,arguments);};
+  // les géants enjambent les bosses : seul le milieu de leur corps a besoin de place
+  const s=groundStep;groundStep=function(m,dt,tx,tz,spd){
+    if(!m.T.geant)return s.apply(this,arguments);
+    if(m.T.bond){const d=Math.hypot(pos.x-m.x,pos.z-m.z);if(m.bond>0){m.bond-=dt;spd*=4;if(m.bond<=0){shake=Math.max(shake,.4*Math.max(0,1-d/24));tone(44,.4,'sine',.1,.4);burst(m.x,m.y,m.z,'#8a6a4a');}}else if((m.prep=(m.prep===undefined?1.5:m.prep)-dt)<0&&d>5&&d<15&&!inShip&&Math.abs(pos.y-m.y)<5){m.bond=.85;m.prep=3.6;tone(180,.35,'sawtooth',.06,2);warn(m.type,'La '+m.T.name+' bondit ! Cours sur le côté !');}}
+const k=Math.min(1,dt*4);m.vx+=(tx*spd-m.vx)*k;m.vz+=(tz*spd-m.vz)*k;
+    for(const e of ['x','z']){const o=m[e];m[e]+=m['v'+e]*dt;const y=sol75(m.x,m.y,m.z);if(y===null){m[e]=o;m['v'+e]*=.5;}}
+    const y=sol75(m.x,m.y,m.z);if(y!==null)m.y+=Math.max(-8*dt,Math.min(6*dt,y-m.y));m.vy=0;m.onG=true;
+    if(!m.T.passive&&Math.hypot(m.vx,m.vz)>1){m.pas=(m.pas||0)+dt*Math.hypot(m.vx,m.vz);if(m.pas>2.4){m.pas=0;const d=Math.hypot(m.x-pos.x,m.y-pos.y,m.z-pos.z);if(d<26){tone(52,.22,'sine',.09*(1-d/30),.6);shake=Math.max(shake,.16*(1-d/26));}}}};
+  const f=flyStep;flyStep=function(m,dt,tx,tz,spd,aggro){if(!m.T.train)return f.apply(this,arguments);m.orb+=dt*.9;
+    if(aggro&&m.cd<=.2)steer(m,pos.x,pos.y,pos.z,m.T.sp,dt);else if(aggro)steer(m,pos.x+Math.cos(m.orb)*10,pos.y+1+Math.sin(m.orb*1.7)*4,pos.z+Math.sin(m.orb)*10,m.T.sp,dt);else steer(m,m.hx+Math.cos(m.orb*.5)*12,m.hy+Math.sin(m.orb)*3,m.hz+Math.sin(m.orb*.5)*12,m.T.sp*.5,dt);};
+  const st=mobStep;mobStep=function(m,dt,dx,dz,dist){const T=m.T;
+    if(T.mime&&!m.eveil){m.t+=dt;if(m.flash>0)m.flash-=dt;if(m.hp<T.hp||!inShip&&Math.hypot(dx,pos.y-m.y,dz)<3.6){m.eveil=1;m.cd=.7;tone(700,.3,'sawtooth',.05,.3);warn('mime','Ce n’était pas du thorix ! C’est un Faux-thorix : il se déguise pour attraper les mineurs.');}animMob(m,dt,0);placeMob(m);return;}
+    if(T.pend&&!m.eveil){m.t+=dt;if(m.flash>0)m.flash-=dt;const bas=m.y-pos.y;if(m.hp<T.hp||!inShip&&Math.hypot(dx,dz)<4.6&&bas<16&&bas>-3){m.eveil=1;m.cd=.9;tone(300,.4,'sine',.05,.6);warn('lustre','Une Guetteuse descend du plafond !');}animMob(m,dt,0);placeMob(m);return;}
+    if(T.pend&&!m.pose){let y=Math.floor(m.y)+1;for(let k=0;k<24&&!SOLID[get(Math.floor(m.x),y-1,Math.floor(m.z))];k++)y--;m.y-=9*dt;if(m.y<=y+.02){m.y=y+.02;m.pose=1;shake=Math.max(shake,.45);tone(46,.5,'sine',.1,.4);burst(m.x,m.y,m.z,'#c8a0d0');}animMob(m,dt,1);placeMob(m);return;}
+    if(T.fantome&&!inShip&&dist<T.aggro){m.ft=(m.ft===undefined?4:m.ft)-dt;if(m.ft<0){m.ft=5;const d=lookDir(),l=Math.hypot(d[0],d[2])||1;for(let k=0;k<8;k++){const a=(k+1>>1)*(k%2?.5:-.5),c=Math.cos(a),s=Math.sin(a),x=pos.x+(d[0]*c-d[2]*s)/l*8,z=pos.z+(d[0]*s+d[2]*c)/l*8,y=sol75(x,pos.y,z);if(y===null)continue;for(let e=0;e<10;e++)puff(m.x+(Math.random()-.5)*4,m.y+Math.random()*4,m.z+(Math.random()-.5)*4,'#c8d8ff',0,.6,0,.7,1);m.x=x;m.y=y;m.z=z;m.vx=m.vz=0;m.cd=Math.max(m.cd,.9);tone(1200,.4,'sine',.04,.4);break;}}}
+    if(T.statue&&!inShip){const d=lookDir(),x=m.x-camPos.x,y=m.y+.6-camPos.y,z=m.z-camPos.z,l=Math.hypot(x,y,z)||1;m.fige=(x*d[0]+y*d[1]+z*d[2])/l>.62&&losTo(m);if(m.fige){m.cd=Math.max(m.cd,.35);if(m.flash>0)m.flash-=dt;m.vx=m.vz=0;animMob(m,dt,0);placeMob(m);if(dist<12)warn('statue','Un Ballis de pierre… Il ne bouge que quand tu ne le regardes pas !');return;}}
+    st.apply(this,arguments);};
+  // de la place pour les géants, et jamais trop de monde
+  const p=trySpawn;trySpawn=function(prof){if(!P.prof)return p.apply(this,arguments);const L=prof.list.filter(([k])=>!(MOBT[k].geant&&mobs.some(m=>m.T.geant&&m.T.passive))&&!(k==='serpentrain'&&mobs.some(m=>m.type===k)));return p.call(this,{...prof,list:L});};
+  const pr=mobProfile;mobProfile=function(){const o=pr.apply(this,arguments);if(!P.prof||!o)return o;return{...o,list:o.list.concat([[['montagnard',1],['fauxballis',1]],[['fauxballis',2],['montagnard',1],['fauxthorix',1]],[['fauxthorix',3],['serpentrain',2],['fauxballis',2]],[['serpentrain',3],['fauxthorix',2],['fauxballis',2]],[['fauxballis',1]]][Math.max(0,profZone(pos.y))])};};
+  const sp=spawnMob;spawnMob=function(type,x,y,z){const T=MOBT[type];if(T.mime){x=Math.floor(x)+.5;z=Math.floor(z)+.5;y=Math.round(y);}const m=sp.call(this,type,x,y,z);if(T.mime){m.yaw=0;placeMob(m);}return m;};
+  // l'araignée géante libère ses petits
+  const kM=killMob;killMob=function(m){const d=m.dead,{x,y,z,type}=m;kM.apply(this,arguments);if(d)return;
+    if(m.T.split){for(const s of [-1,1]){const c=spawnMob(m.T.split,x+s*1.4,y+.1,z);c.cd=.8;}if(type==='gigognule')toast('Deux petites Scindrax arrivent !',4000);}
+    if(m.T.trix){S.stats.trix=(S.stats.trix||0)+1;(S.stats.trixT=S.stats.trixT||{})[profH()]=Date.now();shake=Math.max(shake,1);bigText('La Tarantrix est vaincue !',3.5);cityLog('Incroyable ! Ballis a vaincu une Tarantrix, la créature la plus dangereuse de l’univers, sous '+PLANETS[profH()].name+' !',null);checkContracts();return;}
+    if(!m.T.esp)return;S.stats.geantes=(S.stats.geantes||0)+1;(S.stats.geanteT=S.stats.geanteT||{})[type]=1;g75[m.salle]=Date.now();shake=Math.max(shake,.5);bigText(m.T.name+' vaincue !',2.2);checkContracts();if(type!=='geante')return;for(let k=0;k<3;k++){const c=spawnMob('araignee',x+(k-1)*1.3,y+1,z);c.vy=5;}toast('Attention, elle portait ses petits sur son dos !',4000);};}
+// la Magmatule crache trois boules de lave
+{const f=fireBolt;fireBolt=function(m){f.apply(this,arguments);if(m.type!=='magmatule')return;const b=bolts[bolts.length-1],l=Math.hypot(pos.x-m.x,pos.y+.6-m.y-m.T.h*.7,pos.z-m.z);b.m.material=MOBM.mgG;b.vy+=l*.126;
+    for(const s of [-1,1]){const n=b.m.clone(),c=Math.cos(s*.2),q=Math.sin(s*.2);scene.add(n);bolts.push({...b,m:n,vx:b.vx*c-b.vz*q,vz:b.vx*q+b.vz*c});}};}
+// le sol sous un géant : il lui faut 4 blocs de hauteur
+function sol75(x,y,z){x=Math.floor(x);z=Math.floor(z);if(x<3||z<3||x>W-4||z>D-4)return null;for(let q=Math.floor(y)+3;q>=Math.floor(y)-5;q--){if(!SOLID[get(x,q-1,z)]||SOLID[get(x,q,z)])continue;let ok=1;for(let h=1;h<4;h++)if(SOLID[get(x,q+h,z)])ok=0;if(ok)return q+.02;}return null;}
+// les wagons suivent exactement le chemin de la tête
+function b75(m){const L=m.trace||(m.trace=[]),o=L[0];if(!o||Math.hypot(o[0]-m.x,o[1]-m.y,o[2]-m.z)>.35){L.unshift([m.x,m.y,m.z]);if(L.length>32)L.pop();}const c=Math.cos(m.yaw),s=Math.sin(m.yaw);
+  m.a.segs.forEach((g,k)=>{const p=L[Math.min(L.length-1,(k+1)*3)],q=L[Math.min(L.length-1,(k+1)*3-2)],x=p[0]-m.x,z=p[2]-m.z;if(L.length<4)return;g.position.set(x*c-z*s,p[1]-m.y,x*s+z*c);g.rotation.y=Math.atan2(p[0]-q[0],p[2]-q[2])-m.yaw;});}
+// chaque grande salle peut avoir son araignée géante ; le Montagnard, lui, fait des cadeaux
+const g75={};let c75=0,trD=-1;
+// la barre de vie des très grandes araignées
+const BAR75=document.createElement('div');BAR75.id='bar75';BAR75.style.cssText='position:fixed;left:50%;top:128px;transform:translateX(-50%);width:230px;padding:6px 10px;border-radius:8px;background:rgba(14,16,26,.86);color:#fff;font:700 13px sans-serif;text-align:center;pointer-events:none;z-index:6';BAR75.innerHTML='<div></div><div style="height:8px;border-radius:4px;background:#3a2030;margin-top:4px;overflow:hidden"><i style="display:block;height:8px;background:#ff3a4a"></i></div>';BAR75.hidden=true;document.body.appendChild(BAR75);
+setInterval(()=>{const m=S&&playing&&P.prof&&mobs.find(m=>(m.T.trix||m.type==='reine')&&!m.dead&&Math.hypot(m.x-pos.x,m.y-pos.y,m.z-pos.z)<34);BAR75.hidden=!m;if(m){BAR75.firstChild.textContent=m.T.name;BAR75.querySelector('i').style.width=Math.max(0,m.hp/m.T.hp*100)+'%';}},200);
+setInterval(()=>{try{if(!S||!playing||sleeping||!P.prof||!P.salles)return;
+    P.salles.forEach((n,i)=>{if(n.l<2||n.l>5||i%2||n.trix||mobs.some(m=>m.T.esp))return;const k=profH()+':'+i,d=Math.hypot(n.x-pos.x,n.z-pos.z);if(d<9||d>30||Math.abs(n.y-pos.y)>9||Date.now()-(g75[k]||0)<3e5)return;const y=sol75(n.x,n.sol+1,n.z);if(y===null)return;const t=ESP75[((i>>1)+profH())%8];let Y=y;if(t==='lustre'){let c=Math.floor(y);while(c<118&&!SOLID[get(n.x,c,n.z)])c++;Y=Math.max(y,c-5.9);}const m=spawnMob(t,n.x+.5,Y,n.z+.5);m.salle=k;if(t!=='lustre'){warn(t+'0','Le sol tremble… '+ART75[t]);tone(48,.8,'sine',.09,.5);}});
+    // la Tarantrix : une seule par planète, et seulement sur quelques planètes
+    if(trix75(profH())){if(trD!==profH()){trD=profH();setTimeout(()=>toast('Un grondement monte du fond… Une Tarantrix vit ici ! C’est la plus grande et la plus dangereuse de toutes les araignées.',7000),6000);}
+      const n=P.salles.find(n=>n.trix),t=mobs.find(m=>m.T.trix);if(n&&!t&&Math.hypot(n.x-pos.x,n.z-pos.z)<34&&Math.abs(n.y-pos.y)<15&&Date.now()-((S.stats.trixT||{})[profH()]||0)>12e5){let y=null,X=n.x,Z=n.z;for(let k=0;k<24&&y===null;k++){X=n.x+Math.cos(k)*k*.4;Z=n.z+Math.sin(k)*k*.4;y=sol75(X,n.sol+3,Z);}if(y!==null){spawnMob('tarantrix',X,y,Z);bigText('La Tarantrix !',3);tone(36,1.6,'sawtooth',.09,.5);shake=Math.max(shake,.7);toast('Elle bondit, elle lance des éclairs et elle appelle les autres araignées. Prépare-toi bien !',6000);}}
+      if(t){const v=t.hp/t.T.hp,q=v<.33?2:v<.66?1:0;if(q>(t.ph||0)){t.ph=q;bigText(q===2?'Elle est très en colère !':'Elle appelle ses sœurs !',2);tone(70,.8,'sawtooth',.08,1.8);for(let k=0;k<3+q;k++)spawnMob('araignee',t.x+Math.cos(k*2)*2.5,t.y+.6,t.z+Math.sin(k*2)*2.5);}}}
+    const m=mobs.find(m=>m.type==='montagnard'&&Math.hypot(m.x-pos.x,m.y-pos.y,m.z-pos.z)<4.5);if(m&&!m.don&&Date.now()-c75>45000){m.don=1;c75=Date.now();const k=Math.random()<.5?CRA(profH()):CRB(profH());addInv(ID[k],2);renderHotbar();toast('Le Montagnard est gentil : il secoue son dos et te donne 2 '+BLOCKS[ID[k]].name.toLowerCase()+' !',4500,true);tone(523,.2,'triangle',.05,1.5);}
+  }catch(e){console.error('créatures',e);}},1000);
+CONTRACTS.push({id:'geante',t:'Plus grande que ta fusée',d:'Bats une araignée géante dans les profondeurs',goal:1,val:()=>S.stats.geantes?1:0},{id:'trix',t:'La légende des profondeurs',d:'Bats une Tarantrix, l’araignée la plus grande, la plus rare et la plus dangereuse',goal:1,val:()=>S.stats.trix?1:0},{id:'geantes8',t:'Même pas peur',d:'Bats les 8 espèces d’araignées géantes',goal:8,val:()=>Object.keys(S.stats.geanteT||{}).length});
+
+/* ================= Version 74 : de belles grottes ================= */
+const TH76=['champi','lac','jardin','geode','etoiles','cathedrale'];
+const TH76_C={champi:['#143c4a','#5af0e0'],lac:['#12305c','#7ad0ff'],jardin:['#1c4028','#ffe88a'],geode:['#3a1c50','#ff9ae4'],etoiles:['#141a48','#ffffff'],cathedrale:['#4a3018','#ffc870'],nid:['#40101e','#ff5a8a']};
+const TH76_N={champi:'La forêt de champignons',lac:'Le lac qui brille',jardin:'Le jardin caché',geode:'La géode géante',etoiles:'La salle aux étoiles',cathedrale:'La cathédrale de pierre'};
+function deco76(Pl,h,CH){const R=mulberry32((profSeed()^0xBE1E)|0),pk=L=>ID[L[R()*L.length|0]],SO=ID.socle,mur=v=>v&&SOLID[v]&&v!==SO&&BLOCKS[v].raw&&!BLOCKS[v].glow;
+  const lib=(x,y,z)=>x>3&&z>3&&x<W-4&&z<D-4&&y>3&&y<119,put=(x,y,z,id)=>{if(lib(x,y,z)&&!get(x,y,z))world[idx(x,y,z)]=id;},rep=(x,y,z,id)=>{if(lib(x,y,z)&&mur(get(x,y,z)))world[idx(x,y,z)]=id;};
+  Pl.salles.forEach((n,i)=>{n.th=n.l===6?'nid':TH76[(i+h)%6];const cy=n.y,rx=n.rx,rz=n.rz,C=[];
+    // les colonnes de vide de la salle : le sol et le plafond
+    for(let z=Math.floor(n.z-rz-2);z<=n.z+rz+2;z++)for(let x=Math.floor(n.x-rx-2);x<=n.x+rx+2;x++){const d=Math.hypot((x-n.x)/rx,(z-n.z)/rz);if(d>1.15||!lib(x,cy,z)||SOLID[get(x,cy,z)])continue;let a=cy,b=cy;while(a>4&&!get(x,a-1,z))a--;while(b<118&&!get(x,b+1,z))b++;C.push([x,a,z,b,d]);}
+    if(!C.length)return;const au=(m,M)=>{for(let t=0;t<20;t++){const c=C[R()*C.length|0];if(c[4]>=m&&c[4]<=M&&Math.hypot(c[0]-n.x,c[2]-n.z)>3.6)return c;}return null;},sol=(f)=>{for(const [x,a,z] of C)rep(x,a-1,z,f(x,z));},T=n.th;
+    // des stalactites et des stalagmites partout
+    for(let k=0;k<rx*(T==='cathedrale'?3:1.4);k++){const c=au(.2,1);if(!c)continue;const [x,a,z,b]=c,q=get(x,b+1,z),l=1+(R()*Math.min(4,(b-a)*.4)|0);if(!mur(q))continue;for(let e=0;e<l;e++)put(x,b-e,z,q);if(l>2){put(x+1,b,z,q);put(x-1,b,z,q);put(x,b,z+1,q);}if(R()<.4){const s=get(x,a-1,z);if(mur(s))for(let e=0;e<l-1;e++)put(x,a+e,z,s);}}
+    if(T==='champi'){sol(()=>R()<.12?ID.mousseLum:ID.mycelium);for(let k=0;k<7;k++){const c=au(.25,.85);if(!c)continue;const [x,a,z,b]=c,H_=Math.min(b-a-2,3+(R()*5|0));if(H_<2)continue;const r=H_>4?2.6:1.8,cap=pk(['mousseLum','pollen','champiC','neonRose','mousseLum']);for(let e=0;e<H_;e++)put(x,a+e,z,ID.champiP);for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const d=Math.hypot(dx,dz);if(d<=r)put(x+dx,a+H_,z+dz,cap);if(d<=r-1.1)put(x+dx,a+H_+1,z+dz,cap===ID.champiC&&R()<.3?ID.pollen:cap);if(d>r-1&&d<=r&&R()<.35)put(x+dx,a+H_-1,z+dz,cap);}}
+      for(let k=0;k<14;k++){const c=au(.1,1);if(c)put(c[0],c[1],c[2],ID.champiLum);}}
+    else if(T==='lac'){const f=n.sol;for(const [x,a,z,b,d] of C){if(d>.78+(vnoise(x*.3,1,z*.3)-.5)*.35){if(R()<.3)rep(x,a-1,z,R()<.4?ID.mousseLum:ID.sableDore);continue;}for(let y=f;y<=Math.min(b,f+3);y++)if(get(x,y,z)&&y<a)world[idx(x,y,z)]=0;for(let y=f-1;y>f-4;y--)if(lib(x,y,z))world[idx(x,y,z)]=y>f-3?ID.eau:R()<.3?ID.mousseLum:R()<.1?ID.givrix:ID.sableDore;for(let y=f-4;y>f-6;y--)if(lib(x,y,z)&&!SOLID[get(x,y,z)])world[idx(x,y,z)]=ID.ardoise;}
+      // deux cascades qui tombent du plafond
+      for(let k=0;k<2;k++){const c=au(.45,.75);if(c)for(let e=0;e<2;e++){const x=c[0]+e;for(let y=f;y<=c[3];y++)put(x,y,c[2],ID.eau);rep(x,c[3]+1,c[2],ID.mousseLum);}}}
+    else if(T==='jardin'){sol(()=>R()<.1?ID.mousseLum:ID.mousse);for(const [x,a,z,b,d] of C){const r=R();if(Math.hypot(x-n.x,z-n.z)<3.5)continue;if(r<.12){const l=2+(R()*Math.max(1,b-a-5)|0);for(let e=0;e<l&&b-e>a+3;e++)put(x,b-e,z,ID.liane);if(R()<.3)put(x,Math.max(a+4,b-l),z,ID.pollen);}else if(r<.2)put(x,a,z,ID.fougere);}
+      for(let k=0;k<5;k++){const c=au(.3,.85);if(!c)continue;const [x,a,z]=c,l=2+(R()*3|0),q=pk(['petale','fleurCerisier','petale']);for(let e=0;e<l;e++)put(x,a+e,z,ID.liane);put(x,a+l,z,ID.pollen);for(const [p,o] of [[1,0],[-1,0],[0,1],[0,-1]])put(x+p,a+l,z+o,q);}}
+    else if(T==='geode'){const x1=ID[CRA(h)];for(const [x,a,z,b] of C){for(const y of [a-1,b+1]){const r=R();rep(x,y,z,r<.1?x1:r<.24?ID.cristal:ID.quartz);}for(let y=a;y<=b;y++)for(const [p,o] of [[1,0],[-1,0],[0,1],[0,-1]])if(R()<.6)rep(x+p,y,z+o,R()<.2?ID.cristal:ID.quartz);}
+      for(let k=0;k<6;k++){const c=au(.35,.95);if(!c)continue;const an=R()*6.28,t=.25+R()*.5,l=4+(R()*4|0),id=R()<.4?x1:ID.cristal;for(let e=0;e<l;e++){const x=Math.round(c[0]+Math.cos(an)*t*e),z=Math.round(c[2]+Math.sin(an)*t*e);put(x,c[1]+e,z,id);if(e<l-2){put(x+1,c[1]+e,z,id);put(x,c[1]+e,z+1,id);}}}}
+    else if(T==='etoiles'){sol(()=>R()<.05?ID.givrix:ID.sableNoir);for(const [x,a,z,b] of C){const r=R();rep(x,b+1,z,r<.05?ID.neonBR:r<.09?ID.electron:r<.11?ID.quark:ID.obsidienne);}
+      const c=[n.x+Math.round(rx*.35),n.z-Math.round(rz*.35)],y=Math.min(cy+3,115);for(let e=-2;e<=2;e++)for(let q=-2;q<=2;q++){const d=Math.hypot(e,q);if(d<=2.2&&Math.hypot(e-1.1,q)>1.8)put(c[0]+e,y+q,c[1],ID.neonBR);}}
+    else if(T==='cathedrale'){sol((x,z)=>(x+z)%2?ID.marbre:ID.pierreAncienne);for(let k=0;k<8;k++){const an=k*Math.PI/4+.39,x=Math.round(n.x+Math.cos(an)*rx*.62),z=Math.round(n.z+Math.sin(an)*rz*.62);if(SOLID[get(x,cy,z)])continue;let a=cy,b=cy;while(a>4&&!SOLID[get(x,a-1,z)])a--;while(b<118&&!SOLID[get(x,b+1,z)])b++;for(let y=a;y<=b;y++)for(const [p,o] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])if(!p&&!o||y===a||y===b)put(x+p,y,z+o,y===a+2&&!p&&!o?ID.lanterne:ID.pierreAncienne);put(x+1,a+3,z,ID.lanterne);put(x-1,b-1,z,ID.lanterne);}}
+    else for(let k=0;k<9;k++){const c=au(.3,.9);if(!c)continue;const [x,a,z]=c;for(const [p,q,o,id] of [[0,0,0,'neonRose'],[0,1,0,'neonRose'],[1,0,0,'toile'],[-1,0,0,'toile'],[0,0,1,'toile'],[0,0,-1,'toile'],[0,2,0,'toile']])put(x+p,a+q,z+o,ID[id]);}});
+  // des lumières le long des tunnels
+  const G=['mousseLum','pollen','cristal',CRB(h),'mousseLum',CRA(h)];for(let k=5;k<CH.length;k+=9){const [x,y,z]=CH[k],a=R()*6.28,b=R()*1.6-.3,id=ID[G[(k/220|0)%6]];for(let r=1;r<6;r+=.5){const X=Math.round(x+Math.cos(a)*r),Y=Math.round(y+1+b*r),Z=Math.round(z+Math.sin(a)*r);if(!lib(X,Y,Z))break;if(SOLID[get(X,Y,Z)]){rep(X,Y,Z,id);if(R()<.5)rep(X,Y+1,Z,id);break;}}}}
+/* --- la lumière colorée : chaque bloc qui brille éclaire la roche autour de lui --- */
+let LUZ=null;const LX=W/4,LY=H/4,LZ=D/4;
+function luz76(){const n=LX*LY*LZ,F=[0,1,2].map(()=>new Float32Array(n)),C=Array.from(BLOCKS,b=>b&&b.glow?new THREE.Color(b.color):null);
+  for(let y=0,i=0;y<H;y++)for(let z=0;z<D;z++)for(let x=0;x<W;x++,i++){const c=C[world[i]];if(!c)continue;const k=(x>>2)+LX*((z>>2)+LZ*(y>>2));F[0][k]+=c.r;F[1][k]+=c.g;F[2][k]+=c.b;}
+  for(const f of F){for(let k=0;k<n;k++)f[k]=Math.min(5,f[k]);let g=new Float32Array(n);for(let t=0;t<2;t++)for(const [st,m] of [[1,LX],[LX,LZ],[LX*LZ,LY]]){for(let k=0;k<n;k++){const p=Math.floor(k/st)%m;g[k]=f[k]*.5+(p?f[k-st]:0)*.25+(p<m-1?f[k+st]:0)*.25;}f.set(g);}}LUZ=F;}
+const q76=[1,1,1];
+function lum75(x,y,z){if(!LUZ)return q76;const X=Math.max(0,Math.min(LX-1.01,x/4-.5)),Y=Math.max(0,Math.min(LY-1.01,y/4-.5)),Z=Math.max(0,Math.min(LZ-1.01,z/4-.5)),a=X|0,b=Y|0,c=Z|0,u=X-a,v=Y-b,w=Z-c,k=a+LX*(c+LZ*b),A=LX,B=LX*LZ;
+  for(let e=0;e<3;e++){const f=LUZ[e],l=((f[k]*(1-u)+f[k+1]*u)*(1-w)+(f[k+A]*(1-u)+f[k+A+1]*u)*w)*(1-v)+((f[k+B]*(1-u)+f[k+B+1]*u)*(1-w)+(f[k+B+A]*(1-u)+f[k+B+A+1]*u)*w)*v;q76[e]=.7+1.05*(1-Math.exp(-l*2));}return q76;}
+/* --- chaque salle a sa couleur, son nom et ses petites lumières qui flottent --- */
+function salle76(p){if(!P.salles)return null;let b=null,bd=1.25;for(const n of P.salles){const d=Math.hypot((p.x-n.x)/n.rx,(p.y-n.y)/(n.ry+3),(p.z-n.z)/n.rz);if(d<bd){bd=d;b=n;}}return b;}
+let k76=0,cur76=null,vu76=null;const c76=new THREE.Color('#1c2a3c');
+{const f=profFog;profFog=function(){f.apply(this,arguments);if(--k76<0){k76=12;cur76=salle76(camera.position);}if(cur76&&TH76_C[cur76.th])c76.lerp(_c2.set(TH76_C[cur76.th][0]),.04);else c76.lerp(skyCol,.04);
+  skyCol.lerp(c76,.8);renderer.setClearColor(skyCol,1);scene.fog.color.copy(skyCol);scene.fog.near=12;scene.fog.far=70;_c1.set('#ffffff').multiplyScalar(.8);for(let k=0;k<3;k++)MATS[k].color.copy(_c1);amb.intensity=.95;};}
+setInterval(()=>{try{if(!S||!playing||sleeping||!P.prof)return;const n=salle76(pos),col=n&&TH76_C[n.th]?TH76_C[n.th][1]:'#8ad8ff';
+    for(let k=0;k<(n?3:1);k++){const x=pos.x+(Math.random()-.5)*20,y=pos.y+Math.random()*7-1,z=pos.z+(Math.random()-.5)*20;if(!get(Math.floor(x),Math.floor(y),Math.floor(z)))puff(x,y,z,col,(Math.random()-.5)*.5,.15+Math.random()*.25,(Math.random()-.5)*.5,3.2,.38,.995);}
+    if(n&&n!==vu76){vu76=n;if(TH76_N[n.th]&&!n.vu){n.vu=1;bigText(TH76_N[n.th],1.8);}}}catch(e){console.error('beauté',e);}},220);
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
