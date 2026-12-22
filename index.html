@@ -2463,7 +2463,7 @@ function readSave(){try{const t=localStorage.getItem(SAVE_KEY);return t?JSON.par
 function save(silent){
   if(!S)return;
   try{S.pedits[PI_CUR]=planetEditsArray();
-    localStorage.setItem(SAVE_KEY,JSON.stringify({v:9,tvf:S.tvf||{},tvch:S.tvch||{},biz:S.biz||null,ami:S.ami||{},bowl:S.bowl||0,starB:S.starB||0,famT:S.famT||{},pote:S.pote||null,bday:S.bday,games:S.games||{},gplayed:S.gplayed||{},studio:S.studio||null,tvNews:S.tvNews||[],quizD:S.quizD||null,moi:S.moi||{},cuis:S.cuis||{},dream:S.dream||null,reves:S.reves||[],revesT:S.revesT||{},revesLast:S.revesLast||null,revesH:S.revesH||[],cg:S.cg||null,mal:S.mal||null,chocoT:S.chocoT||{},bonbonT:S.bonbonT||{},isp:S.isp||0,isp2:S.isp2||0,plOwn:S.plOwn||{},plPrix:S.plPrix||{},plSold:S.plSold||[],isq:S.isq||null,elec:S.elec==null?200:S.elec,panne:!!S.panne,panneT:S.panneT||600,mix:MIXP?MIXP.keep:S.mix||null,mixL:S.mixL||null,mixes:S.mixes||[],mixN:S.mixN||0,djDay:S.djDay==null?-1:S.djDay,power:S.power||0,distor:!!S.distor,machFrom:S.machFrom||0,pgen:S.pgen||{},found:S.found||{},money:S.money||0,sono:S.sono&&S.sono.track!=='perso'?S.sono:null,vortex:S.vortex,bhFrom:S.bhFrom,bhSys:S.bhSys,seed:S.seed,mode:S.mode,inv:S.inv,hotbar:S.hotbar,sel:S.sel,stats:S.stats,tier:S.tier,jet:S.jet,eng:S.eng,hyp:S.hyp,sv:S.sv,o2max:S.o2max,suit:S.suit,inter:S.inter,laser:S.laser,armor:S.armor,ms:S.ms,colonies:S.colonies,beaten:S.beaten,alienT:S.alienT,th:S.th,met:S.met,made:S.made,pets:S.pets,sunShield:S.sunShield,relat:S.relat,grav:S.grav,sunSys:S.sunSys,oubl:1,npcT:S.npcT,cal:S.cal,job:S.job,req:S.req,helped:S.helped,fuel:S.fuel,fuelMax:S.fuelMax,done:S.done,
+    localStorage.setItem(SAVE_KEY,JSON.stringify({v:9,bnp:BASE_NP,bns:BASE_NS,bng:BASE_NG,tvf:S.tvf||{},tvch:S.tvch||{},biz:S.biz||null,ami:S.ami||{},bowl:S.bowl||0,starB:S.starB||0,famT:S.famT||{},pote:S.pote||null,bday:S.bday,games:S.games||{},gplayed:S.gplayed||{},studio:S.studio||null,tvNews:S.tvNews||[],quizD:S.quizD||null,moi:S.moi||{},cuis:S.cuis||{},dream:S.dream||null,reves:S.reves||[],revesT:S.revesT||{},revesLast:S.revesLast||null,revesH:S.revesH||[],cg:S.cg||null,mal:S.mal||null,chocoT:S.chocoT||{},bonbonT:S.bonbonT||{},isp:S.isp||0,isp2:S.isp2||0,plOwn:S.plOwn||{},plPrix:S.plPrix||{},plSold:S.plSold||[],isq:S.isq||null,elec:S.elec==null?200:S.elec,panne:!!S.panne,panneT:S.panneT||600,mix:MIXP?MIXP.keep:S.mix||null,mixL:S.mixL||null,mixes:S.mixes||[],mixN:S.mixN||0,djDay:S.djDay==null?-1:S.djDay,power:S.power||0,distor:!!S.distor,machFrom:S.machFrom||0,pgen:S.pgen||{},found:S.found||{},money:S.money||0,sono:S.sono&&S.sono.track!=='perso'?S.sono:null,vortex:S.vortex,bhFrom:S.bhFrom,bhSys:S.bhSys,seed:S.seed,mode:S.mode,inv:S.inv,hotbar:S.hotbar,sel:S.sel,stats:S.stats,tier:S.tier,jet:S.jet,eng:S.eng,hyp:S.hyp,sv:S.sv,o2max:S.o2max,suit:S.suit,inter:S.inter,laser:S.laser,armor:S.armor,ms:S.ms,colonies:S.colonies,beaten:S.beaten,alienT:S.alienT,th:S.th,met:S.met,made:S.made,pets:S.pets,sunShield:S.sunShield,relat:S.relat,grav:S.grav,sunSys:S.sunSys,oubl:1,npcT:S.npcT,cal:S.cal,job:S.job,req:S.req,helped:S.helped,fuel:S.fuel,fuelMax:S.fuelMax,done:S.done,
       pos:[pos.x,pos.y,pos.z],yaw,pitch,ship:[sh.x,sh.y,sh.z,sh.yaw],inShip,cam:camMode,planet:PI_CUR,visited:S.visited,pedits:S.pedits}));
     if(!silent)toast('Partie sauvegardée dans ce navigateur.',2200,true);
   }catch(err){if(!silent)toast('Sauvegarde impossible : ce navigateur bloque le stockage local.');}
@@ -4799,6 +4799,71 @@ const SPECIAL=[QUANTP,LABYP,OCEP,DAMP,FORP,ESCP,BULP,NOYP,CORP,ORBP,TEMPP,ENVP,J
 const QUANTS=[[QUANTP,'Le monde des atomes'],[NOYP,'Le cœur de l’atome'],[CORP,'Le monde des cordes'],[ORBP,'Les nuages d’électrons']];
 const DIMS=[[LABYP,'Le labyrinthe miroir'],[OCEP,'L’océan d’étoiles'],[DAMP,'Le damier géant'],[FORP,'La forêt lumineuse'],[ESCP,'Les escaliers sans fin'],[BULP,'La dimension des bulles'],[TEMPP,'La dimension du temps'],[ENVP,'Le monde à l’envers'],[JOUP,'Le coffre à jouets']];
 function setVideTarget(si){const s=SYSTEMS[si],p=PLANETS[VIDEP];p.gal=s.gal;p.mx=s.x;p.my=s.y;S.bhSys=si;}
+/* --- Version 68 : sept nouvelles galaxies ---
+   Elles sont rangées juste avant les planètes créées à la table d'ADNisation. Les vieilles sauvegardes sont décalées au chargement (migBase). */
+const X68={p0:PLANETS.length,s0:SYSTEMS.length,g0:GALAXIES.length};
+GALAXIES.push(
+  {name:'Galaxie du Triangle',court:'Triangle',desc:'Une vraie galaxie en spirale, la troisième plus grande de notre groupe, après Andromède et la Voie Lactée. Elle a trois bras pleins de nuages roses où naissent des étoiles.',neb:['rgba(255,150,200,.2)','rgba(150,190,255,.12)'],col:'#ff9ac8'},
+  {name:'Petit Nuage de Magellan',court:'Petit Nuage',desc:'Le petit frère du Grand Nuage de Magellan. Une toute petite galaxie, sans forme, qui tourne autour de la Voie Lactée.',neb:['rgba(170,230,255,.2)','rgba(255,220,170,.08)'],col:'#aee6ff'},
+  {name:'Galaxie du Sombrero',court:'Sombrero',desc:'Une vraie galaxie qui ressemble à un chapeau mexicain : un gros cœur brillant et un grand anneau de poussière sombre tout autour. Au centre dort un trou noir géant, M104*.',neb:['rgba(255,225,160,.24)','rgba(120,90,60,.14)'],col:'#ffe0a0'},
+  {name:'Galaxie de la Roue',court:'La Roue',desc:'Une vraie galaxie en forme de roue de charrette ! Il y a très longtemps, une petite galaxie l’a traversée en plein milieu : ça a fait une vague d’étoiles, comme un caillou dans l’eau.',neb:['rgba(140,200,255,.22)','rgba(255,140,120,.1)'],col:'#8cc8ff'},
+  {name:'Galaxie des Bonbons',court:'Bonbons',desc:'Une galaxie imaginaire toute sucrée : des planètes en bonbon, en gelée et en arc-en-ciel, autour d’étoiles roses et violettes. Attention à la gourmandise !',neb:['rgba(255,140,220,.26)','rgba(140,255,230,.12)'],col:'#ff8ce0'},
+  {name:'Galaxie Givrée',court:'Givrée',desc:'Une galaxie imaginaire où il fait toujours froid : des planètes de glace, des lunes de cristal et des aurores partout. Prends ton écharpe !',neb:['rgba(190,240,255,.24)','rgba(200,200,255,.12)'],col:'#c8f4ff'},
+  {name:'Galaxie Brasier',court:'Brasier',desc:'Une galaxie imaginaire brûlante : des volcans, des déserts et des étoiles géantes rouges. Le Bouclier solaire n’est pas de trop !',neb:['rgba(255,120,60,.26)','rgba(255,210,90,.12)'],col:'#ff7a3a'});
+const GAL_TRI=X68.g0,GAL_PNM=X68.g0+1,GAL_SOM=X68.g0+2,GAL_ROU=X68.g0+3,GAL_BON=X68.g0+4,GAL_GIV=X68.g0+5,GAL_BRA=X68.g0+6,GALS68=[GAL_TRI,GAL_PNM,GAL_SOM,GAL_ROU,GAL_BON,GAL_GIV,GAL_BRA];
+(function addCosmos68(){
+  const R=mulberry32(6868),pick=a=>a[R()*a.length|0];
+  const shf=(hexc,dh,ds,dl)=>{const c=new THREE.Color(hexc),h={};c.getHSL(h);c.setHSL((h.h+dh+1)%1,Math.max(0,Math.min(1,h.s+ds)),Math.max(.05,Math.min(.92,h.l+dl)));return '#'+c.getHexString();};
+  const used=new Set(PLANETS.map(p=>p.name));
+  const SY=['bo','ki','zu','pa','mé','lo','ri','sa','fu','té','ni','va','do','ru','xé','po','li','ga','mo','né','tu','ba'];
+  const nm=()=>{for(;;){let n=pick(SY)+pick(SY)+pick(['a','o','ine','ix','ou','ée','an','el']);n=n[0].toUpperCase()+n.slice(1);if(!used.has(n)){used.add(n);return n;}}};
+  const sys=(gal,name,star,x,y)=>{const s={i:SYSTEMS.length,gal,name,star,x,y,bodies:[]};SYSTEMS.push(s);return s;};
+  const CLIM={hot:[.35,.65],mid:[-.22,.22],cold:[-.7,-.35]};
+  const fin=(p,s)=>{const st=STARS[s.star];p.star=s.star;p.rogue=false;p.gal=s.gal;p.sys=s.i;p.parent=-1;p.moonIds=[];p.bio=0;
+    p.flux=orbitFlux(st.lum||.05,p.orbitR);if(p.temp===undefined)p.temp=fluxTemp(p.flux);
+    p.bright=Math.max(.62,Math.min(1.2,.92+.22*Math.log2(Math.max(.01,p.flux)/.5)));p.day=p.day||4+Math.round(R()*8);
+    p.air=AIRK.has(p.kind)&&!!p.sky&&p.temp<.8&&p.temp>-.8;if(!p.sky){p.cloud=null;p.air=false;}
+    p.deco=p.gas?0:(R()<.4?1:0);p.moonsN=p.deco;p.role='Planète';p.mapCol=p.gas?p.sky:BLOCKS[ID[p.top]].color;s.bodies.push(p.i);};
+  const body=(kind,s,orbit,band,name,dh)=>{const T=KINDS[kind],st=STARS[s.star],[lo,hi]=CLIM[band];
+    const p=Object.assign({},T,{trees:T.trees.map(t=>[t[0],t[1]*(.5+R()*1.1)]),i:PLANETS.length,kind,name:name||nm(),orbit,ang:R()*Math.PI*2,
+      g:Math.round(T.g*(.65+R()*.7)*100)/100,hb:T.hb+Math.round((R()-.5)*4),ha:T.ha*(.6+R()*.8),hf:T.hf*(.75+R()*.5)});
+    if(T.sky)p.sky=shf(T.sky,(dh||0)+(R()-.5)*.2,(R()-.5)*.2,(R()-.5)*.1);if(T.sea)p.sea=T.sea+Math.round((R()-.5)*6);if(T.craters)p.craters=Math.round(T.craters*(.5+R()));
+    p.temp=lo+R()*(hi-lo);p.orbitR=Math.sqrt(Math.max(.05,st.lum)/(.5*Math.pow(2,p.temp/.32)))/.8;
+    let d=T.desc;if(p.g<.2)d+=' Gravité très faible : sauts de géant !';else if(p.g>.55)d+=' Gravité forte : ta fusée doit forcer.';p.desc=d;
+    PLANETS.push(p);fin(p,s);return p;};
+  const fill=(s,n,K,bands,dh)=>{for(let k=0;k<n;k++){const b=pick(bands);body(b==='cold'&&R()<.25&&K.gaz?'gazeuse':pick(K[b]),s,k+1,b,null,dh);}};
+  const spiral=(j,n,arms,tw)=>{const t=(j+.5)/n,arm=j%arms,r=.18+.78*Math.sqrt(t),a=arm*Math.PI*2/arms+r*(tw||4.2)+(R()-.5)*.5;return[Math.cos(a)*r+(R()-.5)*.05,Math.sin(a)*r*.82+(R()-.5)*.05];};
+  const NORMAL={hot:['lave','desert','cristal','io','rouge'],mid:['jardin','ocean','alien','champi','jungle','ruines','fleurs','desert','nuage'],cold:['glace','lune','titan','ombre','fromage'],gaz:1};
+  const ALL=['hot','mid','mid','cold'];
+  /* le Triangle : une spirale à trois bras */
+  for(let j=0;j<8;j++){const [x,y]=spiral(j,8,3,3.6);fill(sys(GAL_TRI,'Système '+nm(),pick(['jaune','bleue','blanche','orange','double']),x,y),3+(R()*3|0),NORMAL,ALL);}
+  /* le Petit Nuage : quelques étoiles, sans forme */
+  for(let j=0;j<4;j++){const a=R()*Math.PI*2,r=.12+R()*.5;fill(sys(GAL_PNM,'Système '+nm(),pick(['bleue','blanche','jaune']),Math.cos(a)*r,Math.sin(a)*r*.6),2+(R()*2|0),NORMAL,ALL);}
+  /* le Sombrero : un disque très aplati, avec un gros cœur */
+  for(let j=0;j<7;j++){const x=-.85+j*.28+(R()-.5)*.08,y=(R()-.5)*.22;fill(sys(GAL_SOM,'Système '+nm(),pick(['jaune','orange','geante','rouge']),x,y),3+(R()*2|0),NORMAL,ALL);}
+  /* la Roue : les étoiles sont rangées en anneau */
+  for(let j=0;j<8;j++){const a=j*Math.PI*2/8+(R()-.5)*.25,r=.66+(R()-.5)*.1;fill(sys(GAL_ROU,'Système '+nm(),pick(['bleue','bleue','blanche','jaune']),Math.cos(a)*r,Math.sin(a)*r*.82),2+(R()*3|0),NORMAL,ALL);}
+  /* la Galaxie des Bonbons : tout est sucré */
+  const SUCRE={hot:['bonbon','arcenciel','fleurs'],mid:['bonbon','gelee','arcenciel','nuage','champi','fleurs'],cold:['gelee','fromage','nuage']};
+  for(let j=0;j<6;j++){const [x,y]=spiral(j,6,2,5);fill(sys(GAL_BON,'Système '+nm(),pick(['violette','violette','fantome','double']),x,y),3+(R()*2|0),SUCRE,ALL,.04);}
+  /* la Galaxie Givrée : tout est froid */
+  const FROID={hot:['cristal','glace'],mid:['glace','cristal','titan','lune'],cold:['glace','lune','titan','fromage'],gaz:1};
+  for(let j=0;j<5;j++){const a=R()*Math.PI*2,r=.2+R()*.6;fill(sys(GAL_GIV,'Système '+nm(),pick(['blanche','bleue','fantome']),Math.cos(a)*r,Math.sin(a)*r*.82),3+(R()*2|0),FROID,['mid','cold','cold']);}
+  /* la Galaxie Brasier : tout est chaud */
+  const CHAUD={hot:['lave','io','desert','rouge'],mid:['desert','lave','rouge','cristal'],cold:['io','rouge','desert']};
+  for(let j=0;j<5;j++){const [x,y]=spiral(j,5,2,3);fill(sys(GAL_BRA,'Système '+nm(),pick(['geante','geante','rouge','orange']),x,y),3+(R()*2|0),CHAUD,['hot','hot','mid']);}
+  /* trous noirs, trous de ver et trous blancs */
+  const spot=gal=>{let best=[.5,.4],bd=-1;for(let k=0;k<80;k++){const a=R()*Math.PI*2,r=.3+R()*.6,x=Math.cos(a)*r,y=Math.sin(a)*r*.82;let md=9;
+      for(const q of SYSTEMS)if(q.gal===gal)md=Math.min(md,Math.hypot(q.x-x,q.y-y));if(md>bd){bd=md;best=[x,y];}}return best;};
+  const hole=(gal,name,star,xy)=>{const [x,y]=xy||spot(gal);return sys(gal,name,star,x,y);};
+  for(const [gal,name,xy] of [[GAL_SOM,'M104*',[0,0]],[GAL_TRI,'Trou noir du Triangle',null],[GAL_BRA,'Trou noir du Brasier',null]]){
+    const s=hole(gal,name,'trouNoir',xy);s.bh=true;body(pick(['ombre','lune']),s,1,'cold');}
+  const VER=[[0,GAL_SOM,'Delta'],[GAL_AND,GAL_TRI,'Epsilon'],[1,GAL_BON,'Zêta'],[GAL_MAG,GAL_PNM,'Êta'],[GAL_GIV,GAL_BRA,'Thêta'],[GAL_TRI,GAL_ROU,'Iota'],[0,GAL_GIV,'Kappa']];
+  for(const [g1,g2,nmv] of VER){const a=hole(g1,'Trou de ver '+nmv,'trouVer'),b=hole(g2,'Trou de ver '+nmv,'trouVer');a.twin=b.i;b.twin=a.i;}
+  for(const gal of [GAL_ROU,GAL_BON,GAL_GIV])hole(gal,'Trou blanc '+nm(),'trouBlanc');
+})();
+X68.np=PLANETS.length-X68.p0;X68.ns=SYSTEMS.length-X68.s0;X68.ng=GALAXIES.length-X68.g0;
+
 const BASE_NP=PLANETS.length,BASE_NS=SYSTEMS.length,BASE_NG=GALAXIES.length,BASE_BODIES=SYSTEMS.map(s=>s.bodies.length);
 function setSunTarget(si){const s=SYSTEMS[si],p=PLANETS[SUNP],st=STARS[s.star];p.sys=si;p.gal=s.gal;p.star=s.star;p.sky=st.col;p.mapCol=st.col;
   p.name=s.real?'Cœur du Soleil':'Cœur de l’étoile '+s.name.replace(/^Système (de |du )?/,'');S.sunSys=si;}
@@ -11887,7 +11952,7 @@ if(typeof mondesShow==='function'){const _ms61=mondesShow;mondesShow=function(){
 /* ================= Version 62 : vendre ses planètes et donner des Interspace à l'autre joueur ================= */
 /* --- « mes affaires » : en visite chez un ami, ce sont celles de MA sauvegarde, pas celles du monde de l'ami --- */
 function mkOwn(){if(!NET.visit)return{d:S,live:true,put(){try{save(true);}catch(e){}ispChip();}};
-  let d=null;try{d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){}if(!d)d={isp:0,made:{gal:[],sys:[],pl:[]},pedits:{}};
+  let d=null;try{d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(d)migBase(d);}catch(e){}if(!d)d={isp:0,made:{gal:[],sys:[],pl:[]},pedits:{}};
   return{d,live:false,put(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}ispChip();}};}
 const mkIsp=d=>typeof d.isp==='number'?d.isp:0;
 /* l'Interspace gagné chez un ami va dans MA sauvegarde, et le compteur montre MES Interspace */
@@ -12256,6 +12321,28 @@ function regShow(){regRender();RW.hidden=false;setTimeout(()=>{const c=RW.queryS
 /* la manette : B ou Start ferment la fenêtre */
 const _gp67=gpP1;gpP1=function(p,dt){if(!RW.hidden){if(gpEdge(p,1)||gpEdge(p,9))RW.hidden=true;const g=GP.p1;g.f=g.s=0;g.up=g.down=false;gpRelease();return;}return _gp67.apply(this,arguments);};
 try{camera.fov=regFov();camera.updateProjectionMatrix();}catch(e){}
+
+/* ================= Version 68 : sept nouvelles galaxies (suite) ================= */
+/* --- les vieilles sauvegardes : les planètes, systèmes et galaxies créés à la table d'ADNisation ont changé de numéro --- */
+function migBase(d){if(!d||typeof d!=='object')return d;
+  const oP=typeof d.bnp==='number'?d.bnp:BASE_NP-X68.np,oS=typeof d.bns==='number'?d.bns:BASE_NS-X68.ns,oG=typeof d.bng==='number'?d.bng:BASE_NG-X68.ng;
+  const dP=BASE_NP-oP,dS=BASE_NS-oS,dG=BASE_NG-oG;d.bnp=BASE_NP;d.bns=BASE_NS;d.bng=BASE_NG;
+  if(!dP&&!dS&&!dG)return d;
+  const fp=i=>typeof i==='number'&&i>=oP?i+dP:i,fs=i=>typeof i==='number'&&i>=oS?i+dS:i,fg=i=>typeof i==='number'&&i>=oG?i+dG:i;
+  const rk=(o,f)=>{if(!o||typeof o!=='object')return o;const n=Array.isArray(o)?[]:{};for(const k of Object.keys(o)){const ki=+k;n[String(ki)===k?f(ki):k]=o[k];}return n;};
+  if(dP){for(const k of ['visited','pedits','pgen','colonies','beaten'])if(d[k])d[k]=rk(d[k],fp);
+    if(d.colonies)for(const k of Object.keys(d.colonies)){const c=d.colonies[k];if(c&&typeof c.from==='number')c.from=fp(c.from);}
+    for(const k of ['planet','machFrom','bhFrom'])if(typeof d[k]==='number')d[k]=fp(d[k]);}
+  if(dS){for(const k of ['bhSys','sunSys'])if(typeof d[k]==='number')d[k]=fs(d[k]);
+    if(d.made&&Array.isArray(d.made.pl))for(const o of d.made.pl)if(o&&typeof o.sys==='number')o.sys=fs(o.sys);}
+  if(dG&&d.made&&Array.isArray(d.made.sys))for(const o of d.made.sys)if(o&&typeof o.gal==='number')o.gal=fg(o.gal);
+  return d;}
+const _lg68=loadGame;loadGame=function(d){try{migBase(d);}catch(e){console.error('migBase',e);}return _lg68.apply(this,arguments);};
+/* --- des noms courts sur les boutons de la carte --- */
+const _rg68=renderGalBtns;renderGalBtns=function(){const r=_rg68.apply(this,arguments);try{$('#mapGals').querySelectorAll('.mapG').forEach(b=>{const g=GALAXIES[+b.dataset.g];if(g&&g.court)b.textContent=g.court;});}catch(e){}return r;};
+try{renderGalBtns();}catch(e){}
+/* --- un contrat pour les grands voyageurs --- */
+CONTRACTS.push({id:'galaxies7',t:'Grand voyageur',d:'Visite 4 des 7 nouvelles galaxies (Triangle, Sombrero, la Roue, Bonbons…)',goal:4,val:()=>GALS68.filter(g=>PLANETS.some(p=>p.gal===g&&S.visited[p.i])).length});
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);

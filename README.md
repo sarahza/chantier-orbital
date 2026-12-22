@@ -2,7 +2,7 @@
 
 **Tu es Ballis, une petite peluche cubique toute douce… et l'univers entier t'attend.**
 
-Fore le sol rouge de Balis, construis ta base, fais le plein de ta fusée et décolle ! Cinq galaxies, plus de 300 planètes, des trous noirs qui cachent une prison mystérieuse, et même un univers parallèle : jusqu'où iras-tu ?
+Fore le sol rouge de Balis, construis ta base, fais le plein de ta fusée et décolle ! Douze galaxies, plus de 450 planètes, des trous noirs qui cachent une prison mystérieuse, et même un univers parallèle : jusqu'où iras-tu ?
 
 ### ▶️ [Jouer maintenant](https://sarahza.github.io/chantier-orbital/)
 
@@ -44,8 +44,9 @@ En bonus, hors du jeu : **LeftControl**, un agent IA qui vit dans ton ordinateur
 
 ## 🌌 Un univers immense à explorer
 
-- 🪐 **Plus de 300 planètes et lunes** : le vrai Système solaire avec la Terre, Mars et Jupiter, et des mondes imaginaires faits de bonbons, de fromage, de nuages ou de cristal.
-- ✨ **Cinq galaxies** : la Voie Lactée, la mystérieuse Galaxie perdue, la grande **Andromède**, le **Grand Nuage de Magellan**… et une cinquième, secrète.
+- 🪐 **Plus de 450 planètes et lunes** : le vrai Système solaire avec la Terre, Mars et Jupiter, et des mondes imaginaires faits de bonbons, de fromage, de nuages ou de cristal.
+- ✨ **Douze galaxies** : la Voie Lactée, la mystérieuse Galaxie perdue, la grande **Andromède**, le **Grand Nuage de Magellan**, et une galaxie secrète…
+- 🌠 **Sept nouvelles galaxies** : quatre vraies (la **galaxie du Triangle**, la **galaxie du Sombrero** en forme de chapeau, la **galaxie de la Roue** en forme d'anneau et le **Petit Nuage de Magellan**) et trois imaginaires, la **galaxie des Bonbons** toute sucrée, la **galaxie Givrée** toute gelée et la **galaxie Brasier** toute brûlante. Des trous de ver relient les galaxies entre elles.
 - 🕳️ **Des trous noirs**, comme Sagittarius A* au centre de la Voie Lactée. Ose plonger dedans… Au fond, il n'y a rien : c'est le **vide théorique**, une prison de matière noire violette. Pour t'en échapper, il faudra résoudre la **théorie du néant**, la plus difficile du jeu !
 - 🌀 **L'univers parallèle** : la théorie du néant te permet de construire la **Machine du vortex**. Elle ouvre un passage vers un univers miroir, où Balis s'appelle Silab et où les ciels ont des couleurs inversées.
 - 🔵 **Des trous de ver** : des tunnels qui traversent l'espace en un instant et te déposent dans une autre galaxie, sans dépenser une goutte de carburant.
