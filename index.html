@@ -770,6 +770,16 @@ blk('barbeP','Barbe à papa',{hard:.1,color:'#ffc0e0',food:7,cat:2,flat:1});
 blk('sirop','Sirop Balis',{hard:.1,color:'#3a9a5a',food:1,cat:2,flat:1});
 // version 55 : l'éolienne
 blk('eolienne','Éolienne',{hard:.5,color:'#e8ecf0'});
+// version 72 : les machines
+blk('foreuse','Foreuse automatique',{hard:.5,color:'#e08a2a'});
+blk('fabri','Fabricateur',{hard:.5,color:'#5a7ad8'});
+blk('serre','Serre automatique',{hard:.5,color:'#7ad86a'});
+blk('distri','Machine à goûter',{hard:.5,color:'#ff7ab0'});
+blk('recycleur','Recycleur',{hard:.5,color:'#3aa86a'});
+blk('fete','Machine à fête',{hard:.5,color:'#ff4fd8',glow:true});
+blk('propulseur','Propulseur',{hard:.5,color:'#63f3ff',glow:true});
+blk('plaque','Plaque de téléportation',{hard:.5,color:'#a66bff',glow:true});
+blk('batterie','Batterie géante',{hard:.5,color:'#ffd23a'});
 const OPAQ=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)OPAQ[i]=BLOCKS[i].cat===0?1:0;
 const SOLID=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)SOLID[i]=BLOCKS[i].liq||BLOCKS[i].pass?0:1;
 const GONE=new Set(['moquette','papierPeint','plafond','neonBR','caisse','sortie','moquetteBleue','papierFete','lampeRouge','amande','tuyau','carrelage','murBlanc',
@@ -1129,6 +1139,17 @@ const atlas=document.createElement('canvas');atlas.width=TS*ACOLS;atlas.height=T
   T('sirop',(x,y)=>{if(y<=2&&x>=6&&x<=9)return '#e02030';if(y===3&&x>=6&&x<=9)return '#c8c8d0';if(y>=4&&y<=14&&x>=4&&x<=11){if(x===4||x===11||y===14)return '#2a6a3a';if(y>=6&&y<=10&&x>=6&&x<=9)return y===8||x===7||x===8?(Math.abs(x-7.5)<1&&y>=6||y===8&&x>=6)?'#e02030':'#ffffff':'#ffffff';return x===5&&y<12?'#8ad09a':'#3a9a5a';}});
   // version 55 : l'éolienne
   T('eolienne',(x,y)=>{if(x>=6&&x<=9)return x===6?'#c8c8d0':x===9?'#a8a8b4':'#e8ecf0';if(y===3||y===12)return '#ff5a3a';return (x+y)%2?'#5a6a7a':'#6a7a8a';});
+  // version 72 : les machines (un cadre de métal, et un dessin au milieu)
+  const mc=(c,f)=>(x,y)=>x===0||y===0||x===15||y===15?(((x+y)%5)?'#3a4048':'#8a929c'):f(x,y)||c;
+  T('foreuse',mc('#e08a2a',(x,y)=>y<4?((x+y)%4<2?'#2a2a2a':'#ffd23a'):y>5&&Math.abs(x-7.5)<(14-y)*.55?(y%2?'#c8d0d8':'#8a929c'):null));
+  T('fabri',mc('#5a7ad8',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<2?'#1a2040':d<4.6?'#e8ecf0':d<6.2&&(Math.abs(x-7.5)<1.6||Math.abs(y-7.5)<1.6)?'#e8ecf0':null;}));
+  T('serre',mc('#a8e8f0',(x,y)=>y>11?'#7a4a2a':Math.abs(x-7.5)<1&&y>5?'#2a8a3a':Math.hypot(x-4.5,y-6)<2.4||Math.hypot(x-10.5,y-6)<2.4||Math.hypot(x-7.5,y-4)<2.2?'#4ac85a':null));
+  T('distri',mc('#ff7ab0',(x,y)=>y>=2&&y<=9&&x>=2&&x<=10?(y%4===1?'#8a929c':['#7a4a2a','#ffd23a','#5adf6a','#63f3ff'][(x>>1)%4]):x>=12&&y>=3&&y<=6?'#ffffff':y>=11&&y<=13&&x>=3&&x<=9?'#2a1a2a':null));
+  T('recycleur',mc('#2a7a4a',(x,y)=>{const d=Math.abs(x-7.5)+Math.abs(y-7.5);return d>4&&d<7&&(x+y*3)%7?'#c8ffd8':d<2?'#ffd23a':null;}));
+  T('fete',mc('#4a1a6a',(x,y)=>(x*7+y*11)%9===0?['#ff4fd8','#ffd23a','#63f3ff','#5adf6a'][(x+y)%4]:Math.hypot(x-7.5,y-7.5)<3.2?((x+y)%2?'#ffffff':'#c8c8e0'):null));
+  T('propulseur',mc('#1a4a6a',(x,y)=>{const k=y+Math.abs(x-7.5)*-1+7;return Math.abs(x-7.5)<6&&((k|0)%5<2)?'#63f3ff':null;}));
+  T('plaque',mc('#2a1a4a',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<1.6?'#ffffff':(d|0)%2?'#a66bff':null;}));
+  T('batterie',mc('#2a3038',(x,y)=>y>=2&&y<=13&&x>=3&&x<=12?(y%3===1?'#2a3038':y<5?'#5adf6a':'#ffd23a'):null));
 })();
 
 /* Icônes isométriques à partir de l'atlas */
@@ -11445,7 +11466,7 @@ powerTick=function(dt){elecS();const libre=S.mode==='libre',t=performance.now()/
   const nGen=placedN('generateurPB'),nEo=placedN('eolienne'),nSol=placedN('solaire'),nO2=placedN('oxygene'),nRad=placedN('radiateur');
   const prod=(S.panne?0:.8)+nEo*.35*elecWind+nSol*.25*(typeof LIT!=='undefined'?LIT.dl:1);
   const use=nGen*.12+(nO2+nRad)*.04;
-  if(!libre){S.elec=Math.max(0,Math.min(ELEC_MAX,S.elec+(prod-use)*dt));}
+  if(!libre){S.elec=Math.max(0,Math.min(elecMax(),S.elec+(prod-use)*dt));}
   S.stats.elecMade=(S.stats.elecMade||0)+prod*dt;
   // le générateur PowerBalis ne marche qu'avec de l'électricité
   const ok=libre||S.elec>0,rate=ok?nGen*.15:0;
@@ -11685,7 +11706,7 @@ function ispNewMission(){ispS();if(activeColonies().length>=6){warn('ispMax','Il
 const ISP_SHOP=[
   {k:'fuel',n:'Plein de carburant',d:'Ta fusée est remplie à fond.',p:5,go:()=>{S.fuel=S.fuelMax;}},
   {k:'alliage',n:'5 alliages extraterrestres',d:'Pour fabriquer les machines de l’espace.',p:8,go:()=>{addInv(ID.alliage,5);renderHotbar();}},
-  {k:'elec',n:'100 d’électricité',d:'Pour faire marcher tes machines.',p:6,go:()=>{S.elec=Math.min(typeof ELEC_MAX!=='undefined'?ELEC_MAX:1000,(S.elec||0)+100);}},
+  {k:'elec',n:'100 d’électricité',d:'Pour faire marcher tes machines.',p:6,go:()=>{S.elec=Math.min(elecMax(),(S.elec||0)+100);}},
   {k:'sante',n:'Santé à fond',d:'Ballis reprend toutes ses forces.',p:4,go:()=>{S.sv.hp=100;}},
   {k:'dollars',n:'50 dollars Balis',d:'Échange tes Interspace contre des dollars Balis.',p:10,go:()=>{earn(50);}}];
 SITES.push(['interspace','','Interspace','Missions dans l’espace et boutique']);
@@ -13684,6 +13705,140 @@ const hypeNew=()=>{const x=cbxS();return x.hd!==undefined&&S.cal.d-x.hd<=2;},hyp
 // en passant près d'un Balis, on lit parfois ce qu'il dit (un petit message en bas de l'écran, pas de voix)
 let hypeT=0;setInterval(()=>{try{if(!S||!playing||document.hidden||uiOpen()||inShip||sleeping||ride||PI_CUR!==0)return;const now=performance.now();if(now<hypeT)return;let best=null,bd=7;for(const n of npcs){if(!hypeOk(n))continue;const q=Math.hypot(n.x-pos.x,n.y-pos.y,n.z-pos.z);if(q<bd){bd=q;best=n;}}if(!best)return;
   hypeT=now+(hypeNew()?50000:110000)+Math.random()*40000;toast(best.d.name+' : « '+hypeLine(best.d)+' »',5500,true);}catch(e){console.error('émerveillement',e);}},4000);
+
+/* ================= Version 72 : les machines qui travaillent pour toi ================= */
+const VEG=['carotte','courgette','patate','oignon','poivron','salade','tomate'],SNK=['ration','chocoBalis','chocoNoir','chocoCroc','chocoLune','sucette','cubeG','caramelM','barbeP','pizza','crepe','cornet'],RECY=['rocheRouge','roche','terre','sable','beton','bois','glace','basalte','regolithe','sableNoir','neige'];
+// n : nom, d : ce qu'elle fait, el : électricité par tour, t : secondes par tour, cap : place dans le sac, opts : ce qu'on peut choisir
+const MQ={
+  foreuse:{n:'Foreuse automatique',d:'Elle cherche des minerais sous elle, toute seule, sans faire de trou.',el:1,t:6,cap:60},
+  fabri:{n:'Fabricateur',d:'Il fabrique ce que tu choisis. Il prend les ingrédients dans ta soute et dans les sacs de tes autres machines.',el:1,t:8,cap:80,q:'Que fabriquer ?',opts:()=>[...new Set(RECIPES.filter(r=>ID[r.out]&&!HIDDEN.has(ID[r.out])&&(!r.th||thDone(r.th))).map(r=>r.out))]},
+  serre:{n:'Serre automatique',d:'Elle fait pousser des légumes, même la nuit.',el:1,t:20,cap:30,q:'Que faire pousser ?',opts:()=>VEG},
+  distri:{n:'Machine à goûter',d:'Elle prépare de bonnes choses à manger.',el:2,t:25,cap:20,q:'Que préparer ?',opts:()=>SNK},
+  recycleur:{n:'Recycleur',d:'Il transforme 5 blocs dont tu n’as plus besoin en 1 dollar Balis.',el:1,t:5,cap:200,q:'Que recycler ?',opts:()=>RECY},
+  fete:{n:'Machine à fête',d:'Des confettis et de la musique, dès que tu es à côté !',el:1,t:10},
+  propulseur:{n:'Propulseur',d:'Marche dessus : il te lance très haut dans les airs, et tu retombes en douceur.',el:0,t:0},
+  plaque:{n:'Plaque de téléportation',d:'Pose au moins deux plaques sur la même planète, et passe de l’une à l’autre.',el:2,pas:1},
+  batterie:{n:'Batterie géante',d:'Elle garde 500 d’électricité en plus.',el:0,pas:1}};
+const MQ_ID={},MQ_MAX=80;for(const k in MQ)MQ_ID[ID[k]]=k;
+for(const [out,i] of [['foreuse',{acier:4,cuivre:2}],['fabri',{acier:4,cuivre:2,cristal:1}],['serre',{verre:4,acier:1,mousse:1}],['distri',{acier:3,verre:1,cuivre:1}],['recycleur',{acier:3,cuivre:1,roche:4}],['fete',{acier:1,neonRose:2}],['propulseur',{acier:2,neon:1}],['plaque',{acier:1,cristal:2}],['batterie',{cuivre:4,or:1}]])RECIPES.push({out,n:1,in:i});
+SHOPS.elec.buy.push(['foreuse',30],['fabri',35],['serre',25],['distri',25],['recycleur',20],['fete',15],['propulseur',15],['plaque',25],['batterie',25]);
+SHOPS.elec.titre='Centrale de Volta · électricité et machines';
+function elecMax(){return ELEC_MAX+500*Object.values(machS()).filter(m=>m.k==='batterie').length;}
+// toutes les machines posées : « planète:x,y,z » → {k:sorte, on, o:{chose:nombre}, r:choix, p:avancement, s:état}
+function machS(){const t=S.stats;if(!t.mach||typeof t.mach!=='object')t.mach={};
+  if(t.machNP!==BASE_NP){if(t.machNP){const d=BASE_NP-t.machNP,o={};for(const k in t.mach){const i=k.indexOf(':'),pi=+k.slice(0,i);o[(pi>=t.machNP?pi+d:pi)+k.slice(i)]=t.mach[k];}t.mach=o;}t.machNP=BASE_NP;}return t.mach;}
+const mqKey=(x,y,z)=>PI_CUR+':'+x+','+y+','+z,mqPi=k=>+k.split(':')[0],mqXyz=k=>k.split(':')[1].split(',').map(Number),mqSac=m=>{let n=0;for(const k in m.o)n+=m.o[k];return n;};
+const mqNom=(k,n)=>k==='dollars'?n+' $B':n+' '+BLOCKS[ID[k]].name.toLowerCase();
+function mqNew(x,y,z,k){const M=machS();if(Object.keys(M).length>=MQ_MAX){warn('mkmax','Tu as déjà '+MQ_MAX+' machines : celle-ci ne marchera pas. Enlèves-en une autre d’abord !');return null;}
+  const D=MQ[k],m=M[mqKey(x,y,z)]={k,on:1,o:{},p:0,s:''};if(D.opts){const o=D.opts();m.r=k==='fabri'?null:o[0];}return m;}
+// vider le sac d'une machine dans la soute ; dit combien de choses on a ramassées
+function mqPrend(m){let n=0;const L=[];for(const k in m.o){const c=m.o[k];if(!c)continue;n+=c;L.push(mqNom(k,c));if(k==='dollars')earn(c);else if(ID[k])addInv(ID[k],c);}m.o={};if(n){S.stats.machR=(S.stats.machR||0)+n;renderHotbar();checkContracts();}mqPrend.t=L.join(', ');return n;}
+{const o=setBlock;setBlock=function(x,y,z,id){const pr=get(x,y,z),r=o.apply(this,arguments);if(DRM||edits.get(idx(x,y,z))!==id)return r;const M=machS(),k=mqKey(x,y,z);
+    if(M[k]&&MQ_ID[id]!==M[k].k){const n=mqPrend(M[k]);if(n)toast('Dans la machine, il y avait : '+mqPrend.t+'.',3500,true);delete M[k];}
+    if(MQ_ID[id]&&!M[k]){const m=mqNew(x,y,z,MQ_ID[id]);if(m&&!S.stats['mkv_'+m.k]){S.stats['mkv_'+m.k]=1;toast(MQ[m.k].n+' : '+MQ[m.k].d+(m.k==='propulseur'?'':' '+(isTouch?'Touche « Agir »':'Appuie sur U')+' devant elle pour la régler.'),6500,true);}}return r;};}
+// ce qu'il y a sous la foreuse
+function mqSous(x,y,z){const L={};for(let dy=1;y-dy>0;dy++)for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const id=get(x+dx,y-dy,z+dz);if(!id)continue;const b=BLOCKS[id];if(!b.raw||b.liq||b.food||b.loot||b.core||!isFinite(b.hard)||HIDDEN.has(id)||b.tier>S.tier)continue;L[b.key]=(L[b.key]||0)+(b.hard>=.55?6:1);}
+  return Object.fromEntries(Object.entries(L).sort((a,b)=>b[1]-a[1]).slice(0,14));}
+const mqAdd=(m,k,n)=>{m.o[k]=(m.o[k]||0)+n;S.stats.machN=(S.stats.machN||0)+n;};
+// prendre des ingrédients : d'abord la soute, puis les sacs des autres machines
+function mqIngr(L,me){if(S.mode==='libre')return true;const V=Object.values(machS()).filter(m=>m!==me);for(const k in L){let n=S.inv[ID[k]]||0;for(const m of V)n+=m.o[k]||0;if(n<L[k])return false;}
+  for(const k in L){let n=L[k];const a=Math.min(n,S.inv[ID[k]]||0);S.inv[ID[k]]=(S.inv[ID[k]]||0)-a;n-=a;for(const m of V){if(!n)break;const c=Math.min(n,m.o[k]||0);if(c){m.o[k]-=c;if(!m.o[k])delete m.o[k];n-=c;}}}mqIngr.d=1;return true;}
+const mqPanne=k=>{if(!S.panne||mqPi(k)!==0)return false;const [x,,z]=mqXyz(k);return x>=3&&x<=158&&z>=5&&z<=80;};
+function machTick(dt){const M=machS(),lib=S.mode==='libre';elecS();mqIngr.d=0;
+  for(const key in M){const m=M[key],D=MQ[m.k];if(!D||D.pas||!D.t)continue;if(!m.on){m.s='Arrêtée';continue;}
+    if(mqPanne(key)){m.s='Panne de courant';continue;}if(D.cap&&mqSac(m)>=D.cap){m.s='Sac plein';continue;}
+    if(m.k==='foreuse'){const [x,y,z]=mqXyz(key);if(!m.l&&mqPi(key)===PI_CUR&&!DRM)m.l=mqSous(x,y,z);if(!m.l||!Object.keys(m.l).length){m.s='Rien à forer ici';continue;}}
+    if(m.k==='fete'){const [x,y,z]=mqXyz(key);if(mqPi(key)!==PI_CUR||DRM||Math.hypot(x-pos.x,y-pos.y,z-pos.z)>14){m.s='Attend du monde';continue;}}
+    if(D.opts&&!m.r){m.s='Choisis quoi faire';continue;}if(!lib&&S.elec<D.el){m.s='Plus d’électricité';continue;}
+    m.s='En marche';m.p+=dt;let tour=0;while(m.p>=D.t&&tour++<5){m.p-=D.t;if(!lib&&S.elec<D.el)break;
+      if(m.k==='foreuse'){let t=0;for(const k in m.l)t+=m.l[k];t*=Math.random();for(const k in m.l){t-=m.l[k];if(t<=0){mqAdd(m,k,1);break;}}}
+      else if(m.k==='fabri'){const r=RECIPES.find(r=>r.out===m.r);if(!r||!mqIngr(r.in,m)){m.s='Il manque : '+(r?Object.keys(r.in).map(k=>mqNom(k,r.in[k])).join(', '):'la recette');m.p=0;break;}mqAdd(m,m.r,r.n);S.stats.crafted[ID[m.r]]=(S.stats.crafted[ID[m.r]]||0)+r.n;}
+      else if(m.k==='recycleur'){if(!mqIngr({[m.r]:5},m)){m.s='Il manque : '+mqNom(m.r,5);m.p=0;break;}mqAdd(m,'dollars',1);}
+      else if(m.k==='serre'||m.k==='distri')mqAdd(m,m.r,1);
+      if(!lib)S.elec=Math.max(0,S.elec-D.el);if(D.cap&&mqSac(m)>=D.cap)break;}}
+  if(mqIngr.d)renderHotbar();}
+/* --- les roues qui tournent au-dessus des machines : vert, ça marche ; orange, elle attend ; rouge, arrêtée --- */
+const MG={g:null,key:'',L:[]},MGG=new THREE.BoxGeometry(.3,.1,.3),MGM={v:new THREE.MeshBasicMaterial({color:'#5adf6a'}),o:new THREE.MeshBasicMaterial({color:'#ffb040'}),r:new THREE.MeshBasicMaterial({color:'#ff4a4a'})};
+const mqCol=m=>!m.on?'r':m.s==='En marche'||!MQ[m.k].t?'v':'o';
+function mqRoues(){const M=machS(),K=DRM?[]:Object.keys(M).filter(k=>mqPi(k)===PI_CUR&&!MQ[M[k].k].pas),key=PI_CUR+K.join(';');
+  if(key!==MG.key){MG.key=key;if(MG.g)scene.remove(MG.g);MG.g=new THREE.Group();scene.add(MG.g);MG.L=K.map(k=>{const [x,y,z]=mqXyz(k),o=new THREE.Mesh(MGG,MGM.v);o.position.set(x+.5,y+1.3,z+.5);MG.g.add(o);return{o,k};});}
+  for(const r of MG.L){const m=M[r.k];if(m)r.o.material=MGM[mqCol(m)];}}
+let mqLast=performance.now(),mqC=0,mqF=0,mqProp=0;
+// marcher sur un propulseur : hop, dans les airs
+function mqSaut(now){if(!inShip&&!ride&&onGround&&!DRM){const m=machS()[mqKey(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z))];if(m&&m.k==='propulseur'&&m.on){vel.y=Math.sqrt(2*G*14);onGround=false;mqProp=now+9000;tone(300,.35,'sine',.05,4);burst(Math.floor(pos.x),pos.y,Math.floor(pos.z),'#63f3ff');}}}
+(function mqLoop(){requestAnimationFrame(mqLoop);const now=performance.now(),dt=Math.min(2,(now-mqLast)/1000);mqLast=now;if(!S||!S.cal||!playing)return;
+  try{mqC+=dt;if(mqC>=1){machTick(mqC);mqC=0;mqRoues();mqLive();}
+    for(const r of MG.L)if(r.o.material===MGM.v)r.o.rotation.y+=dt*4;
+    mqSaut(now);
+    mqF-=dt;if(mqF<=0){mqF=1.2;const M=machS();for(const r of MG.L){const m=M[r.k];if(m&&m.k==='fete'&&m.on&&m.s==='En marche'){const [x,y,z]=mqXyz(r.k);burst(x,y+1.5,z,pick(['#ff4fd8','#ffd23a','#63f3ff','#5adf6a','#ff7a3a']));tone(pick([523,587,659,784,880]),.18,'triangle',.03);}}}
+  }catch(e){console.error('machines',e);}})();
+{const h=hurt;hurt=function(n,msg){if(performance.now()<mqProp&&/tomb|chute|haut|atterr/i.test(msg||''))return;return h.apply(this,arguments);};}
+/* --- se servir d'une machine --- */
+const mqVise=()=>!inShip&&!ride&&!npcFocus&&!DRM&&target&&MQ_ID[target.id]&&!nearBed()&&!kartNear();
+{const u=useAction;useAction=function(){if(!mqVise())return u.apply(this,arguments);const {x,y,z}=target,k=mqKey(x,y,z),m=machS()[k]||mqNew(x,y,z,MQ_ID[target.id]);if(!m)return;pcOpen('machines',{solo:1,m:k,addr:'machine://'+m.k});};
+  const f=friendPrompt;friendPrompt=function(){const p=f.apply(this,arguments);if(p||!mqVise())return p;const m=machS()[mqKey(target.x,target.y,target.z)],k=MQ_ID[target.id];return (isTouch?'« Agir »':'U')+' : '+(k==='plaque'?'se téléporter':MQ[k].n.toLowerCase())+(m&&MQ[k].t?' ('+(m.s||'en marche').toLowerCase()+(mqSac(m)?', '+mqSac(m)+' dans le sac':'')+')':'');};}
+function mqTele(k){const [x,y,z]=mqXyz(k);if(mqPi(k)!==PI_CUR)return;if(get(x,y,z)!==ID.plaque||SOLID[get(x,y+1,z)]||SOLID[get(x,y+2,z)]){toast('Il n’y a pas la place au-dessus de cette plaque.',3000);return;}if(!elecPay(MQ.plaque.el,'la téléportation'))return;
+  closeTalk();burst(Math.floor(pos.x),pos.y+.5,Math.floor(pos.z),'#a66bff');pos.x=x+.5;pos.y=y+1.02;pos.z=z+.5;vel.x=vel.y=vel.z=0;setSafe();markAll(pos.x,pos.y,pos.z);burst(x,y+1.5,z,'#63f3ff');tone(500,.5,'sine',.05,3);S.stats.machTp=(S.stats.machTp||0)+1;}
+/* --- la page « Mes machines », sur l'ordinateur et devant chaque machine --- */
+const mqEtat=m=>MQ[m.k].pas?(m.k==='batterie'?'Pleine d’énergie':'Prête'):!MQ[m.k].t?(m.on?'En marche':'Arrêtée'):(m.on?m.s||'En marche':'Arrêtée');
+const mqDit=m=>{const L=Object.keys(m.o).filter(k=>m.o[k]).map(k=>mqNom(k,m.o[k]));return MQ[m.k].cap?'Sac ('+mqSac(m)+' sur '+MQ[m.k].cap+') : '+(L.join(', ')||'vide'):'';};
+function mqLive(){if($('#pc').hidden||pcSite!=='machines')return;const M=machS();document.querySelectorAll('#pcBody [data-mk]').forEach(e=>{const m=M[e.dataset.mk];if(!m)return;const t=e.dataset.w==='s'?mqEtat(m):mqDit(m);if(e.textContent!==t)e.textContent=t;});const e=$('#mqElec');if(e)e.textContent=mqElec();}
+const mqElec=()=>'Électricité : '+(S.mode==='libre'?'sans limite':Math.floor(elecS())+' sur '+elecMax());
+function mqCarte(b,k,m,seule){const D=MQ[m.k],c=pcCard(b,''),[x,y,z]=mqXyz(k),pi=mqPi(k),L=(w,t)=>{const e=el_('div',w==='s'?'':'pc-sub',esc(t));e.dataset.mk=k;e.dataset.w=w;return e;};
+  if(seule)c.append(el_('div','pc-sub',esc(D.d)));else c.append(el_('b','',esc(D.n)),el_('div','pc-sub',esc((PLANETS[pi]?PLANETS[pi].name:'?')+(pi===PI_CUR?' · à '+Math.round(Math.hypot(x-pos.x,z-pos.z))+' pas de toi':''))));
+  c.append(L('s',mqEtat(m)));if(D.cap)c.append(L('o',mqDit(m)));
+  if(D.opts){const s=document.createElement('select');s.className='cb-in';s.setAttribute('aria-label',D.q);s.innerHTML='<option value="">'+esc(D.q)+'</option>'+D.opts().map(o=>'<option value="'+o+'"'+(o===m.r?' selected':'')+'>'+esc(BLOCKS[ID[o]].name)+'</option>').join('');s.addEventListener('change',()=>{m.r=s.value||null;m.p=0;m.s='';pcRefresh();});c.append(s);
+    if(m.k==='fabri'&&m.r){const r=RECIPES.find(r=>r.out===m.r);c.append(el_('div','pc-sub',esc('Il faut : '+Object.keys(r.in).map(i=>mqNom(i,r.in[i])).join(', '))));}}
+  const B=[];if(D.cap)B.push(pcBtn('Ramasser',()=>{const n=mqPrend(m);toast(n?'Tu as ramassé : '+mqPrend.t+'.':'Le sac est encore vide.',3000,!!n);pcRefresh();},true));
+  if(!D.pas)B.push(pcBtn(m.on?'Arrêter':'Mettre en marche',()=>{m.on=m.on?0:1;m.s='';pcRefresh();},!D.cap));if(B.length)c.append(pcRow(c,...B));
+  if(m.k==='plaque'&&seule){const M=machS(),P=Object.keys(M).filter(q=>q!==k&&M[q].k==='plaque'&&mqPi(q)===pi);if(!P.length)c.append(el_('div','pc-sub','Pose une autre plaque sur cette planète pour pouvoir te téléporter.'));
+    else c.append(pcRow(c,...P.slice(0,12).map((q,i)=>{const a=mqXyz(q);return pcBtn('Plaque à '+Math.round(Math.hypot(a[0]-x,a[2]-z))+' pas'+(a[1]>y+2?', en haut':a[1]<y-2?', en bas':''),()=>mqTele(q),!i);})));}}
+SITES.push(['machines','','Mes machines','Allume, règle et vide toutes tes machines']);
+SITE_R.machines=b=>{const M=machS(),K=Object.keys(M),one=pcOpt&&pcOpt.m;pcHead(b,'',one&&M[one]?MQ[M[one].k].n:'Mes machines','Elles travaillent pour toi, même quand tu es sur une autre planète','#5adf6a');const e=pcP(b,mqElec(),'dim');e.id='mqElec';
+  if(one&&M[one]){mqCarte(b,one,M[one],true);pcRow(b,pcBtn('Voir toutes mes machines',()=>pcGo('machines',{solo:1,addr:'ballisnet://machines'})));return;}
+  if(!K.length){pcP(b,'Tu n’as pas encore de machine. Fabrique une foreuse automatique à l’atelier (4 aciers et 2 cuivres), ou achète-la à l’électricienne Volta, à la centrale. Puis pose-la par terre !');}
+  else{pcRow(b,pcBtn('Tout ramasser',()=>{let n=0;for(const k of K)n+=mqPrend(M[k]);toast(n?'Tu as ramassé '+n+(n>1?' choses !':' chose !'):'Les sacs sont vides.',3000,!!n);pcRefresh();},true),pcBtn('Tout allumer',()=>{for(const k of K)M[k].on=1;pcRefresh();}),pcBtn('Tout arrêter',()=>{for(const k of K)M[k].on=0;pcRefresh();}));
+    for(const k of K)mqCarte(b,k,M[k],false);}
+  const c=pcCard(b,'');c.append(el_('b','','Commander tes machines avec CodingBalis'),el_('div','pc-sub','Un programme peut les allumer, les régler et vider leurs sacs tout seul.'));c.append(pcRow(c,pcBtn('Écrire ce programme',()=>{if(cbNew('Mon usine',CB_APPLIS.usine))pcGo('codingbalis');})));
+  const d=pcCard(b,'');d.append(el_('b','','Toutes les machines'));for(const k in MQ)d.append(el_('div','pc-sub','<b>'+esc(MQ[k].n)+'</b> · '+esc(MQ[k].d)));};
+CONTRACTS.push({id:'mach1',t:'Au travail, les machines !',d:'Pose 3 machines différentes (foreuse, serre, fabricateur…)',goal:3,val:()=>Math.min(3,Object.keys(MQ).filter(k=>S.stats['mkv_'+k]).length)},
+  {id:'mach2',t:'Mon usine',d:'Ramasse 100 choses fabriquées par tes machines',goal:100,val:()=>S.stats.machR||0});
+/* --- commander les machines avec CodingBalis --- */
+const MQ_T={foreuse:'foreuse',fabri:'fabricateur',serre:'serre',distri:'gouter',recycleur:'recycleur',fete:'fete',propulseur:'propulseur',plaque:'plaque',batterie:'batterie'};
+function cbMach(q,l){const M=machS(),K=Object.keys(M);if(q===undefined||q===null)return K.map(k=>M[k]);if(q instanceof Map)q=q.get('numero');if(typeof q==='number'){const k=K[Math.round(q)-1];if(!k)throw new CbErr('Tu n’as pas de machine numéro '+cbTxt(q)+'. Tu en as '+K.length+'.',l);return[M[k]];}
+  const t=cbN(cbTxt(q)).trim(),R=K.filter(k=>MQ_T[M[k].k]===t||M[k].k===t||cbN(MQ[M[k].k].n)===t).map(k=>M[k]);if(!R.length)throw new CbErr('Tu n’as pas de machine « '+cbTxt(q)+' ». Les sortes : '+Object.values(MQ_T).join(', ')+'.',l);return R;}
+for(const [n,d] of Object.entries({
+  masin:{n:[0,0],f:function*(){const M=machS();return Object.keys(M).map((k,i)=>{const m=M[k],p=PLANETS[mqPi(k)];return new Map([['numero',i+1],['type',MQ_T[m.k]],['marche',!!m.on],['etat',mqEtat(m)],['sac',mqSac(m)],['planete',p?p.name:'']]);});}},
+  vroum:{n:[0,1],f:function*(A,R,l){const L=cbMach(A[0],l);for(const m of L)m.on=1;return L.length;}},
+  chutt:{n:[0,1],f:function*(A,R,l){const L=cbMach(A[0],l);for(const m of L){m.on=0;m.s='';}return L.length;}},
+  pran:{n:[0,1],f:function*(A,R,l){let n=0;for(const m of cbMach(A[0],l))n+=mqPrend(m);return n;}},
+  regl:{n:[2,2],f:function*(A,R,l){const t=cbN(cbTxt(A[1])).trim();let n=0;for(const m of cbMach(A[0],l)){const D=MQ[m.k];if(!D.opts)continue;const o=D.opts().find(k=>cbN(k)===t||cbN(BLOCKS[ID[k]].name)===t);if(!o)throw new CbErr(D.n+' ne sait pas faire « '+cbTxt(A[1])+' ».',l);if(m.r!==o){m.r=o;m.p=0;m.s='';}n++;}if(!n)throw new CbErr('Cette machine n’a rien à régler.',l);return n;}},
+  elek:{n:[0,0],f:function*(){return S.mode==='libre'?elecMax():Math.floor(elecS());}}}))CB_BI.set(n,d);
+for(const [a,b] of [['machine','masin'],['machines','masin'],['allume','vroum'],['allumer','vroum'],['eteins','chutt'],['eteindre','chutt'],['ramasse','pran'],['ramasser','pran'],['regle','regl'],['regler','regl'],['electricite','elek']])if(!CB_FR[a])CB_FR[a]=b;
+CB_MOTS.push(['Commander tes machines',[['masin()','la liste de tes machines : m.type, m.numero, m.sac, m.marche, m.etat'],['vroum() · vroum("serre") · vroum(2)','met en marche toutes les machines, une sorte, ou le numéro 2'],['chutt("foreuse")','arrête'],['pran()','vide les sacs dans ta soute, et dit combien de choses'],['regl("serre", "carotte")','choisit ce que la machine fabrique'],['elek()','l’électricité qui te reste']]]);
+CB_APPLIS.usine=String.raw`~ mon usine : le programme surveille toutes mes machines
+gizo 64, 60
+kwi lon(masin()) = 0 { blip "Pose d'abord une machine !" }
+vroum()
+total <- 0
+zuzu yup {
+  flak "noir"
+  skrib 2, 2, "MON USINE", "jaune"
+  y <- 10
+  zum m @ masin() {
+    ~ un sac bien rempli : on le vide
+    kwi m.sac >= 10 { total <- total + pran(m.numero) }
+    kwi y < 48 {
+      kwi m.etat = "En marche" { teinte <- "vert" } ba { teinte <- "orange" }
+      pavu 2, y, 3, 5, teinte
+      skrib 7, y, bou(gro(m.type), 1, 9) + " " + m.sac, "blanc"
+      y <- y + 7
+    }
+  }
+  skrib 2, 53, "TOTAL " + total, "cyan"
+  dodo 1
+}`;
+CBX.unshift([/machine|usine/,'Mon usine',()=>CB_APPLIS.usine]);CBX_G[2][5].push('Mon usine');CBX_G[2][6].push('mon usine de machines');CB_EX.push(['Mon usine',CB_APPLIS.usine]);
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);

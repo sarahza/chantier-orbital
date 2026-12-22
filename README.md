@@ -51,7 +51,7 @@ blip "Et voilà !"
 - **Fais-toi embaucher à l'Atelier !** Passe l'entretien avec Pixelle, la chef des programmeurs, puis aide son équipe : trouve les fautes, vérifie des programmes, choisis les meilleurs, code des exemples. C'est ton travail qui fait sortir les nouvelles versions, et toute la ville en parle : « Elle est trop bien, la nouvelle version ! C'est l'avenir ! »
 - **Apprends-lui tes programmes**, demande-lui de changer ton code (« plus vite », « en bleu », « 5 vies ») ou de réparer tes fautes. C'est un petit programme du jeu, pas une vraie intelligence artificielle : il ne connaît que certaines choses.
 - **Bidul**, un petit robot volant, construit dans ton monde ce que tu programmes. « Annuler la construction » remet tout comme avant.
-- **11 leçons** pour apprendre, **12 programmes tout prêts** et **7 défis** qui rapportent des dollars Balis.
+- **11 leçons** pour apprendre, **13 programmes tout prêts** et **7 défis** qui rapportent des dollars Balis.
 - Tu t'es trompé ? Le jeu te dit à quelle ligne et t'aide à corriger.
 - Pour l'ouvrir : un ordinateur, la touche **C**, ou le bouton « Code » en haut de l'écran.
 
@@ -92,6 +92,8 @@ Au nord de Balis s'étend **Balisland**, une vraie ville vivante !
 - **Des maladies rigolotes** (le balhume, la rebondite, les taches bleues…) que le docteur et le Sirop Balis guérissent.
 - **Des chocolats et des bonbons** magiques qui font courir plus vite, sauter plus haut ou briller. Attention à la gourmandise : trop de sucre, et c'est le mal de ventre !
 - **L'électricité** : toutes les machines en ont besoin. Elle vient de la centrale, des éoliennes et des panneaux solaires. Et quand il y a une panne, aide l'électricienne Volta à rebrancher les fils !
+- **Des machines qui travaillent pour toi** : la foreuse automatique cherche des minerais, le fabricateur fabrique, la serre fait pousser des légumes, la machine à goûter prépare des bonnes choses, et le recycleur change tes vieux blocs en dollars Balis. Il y a aussi des plaques de téléportation, un propulseur qui te lance dans les airs, une machine à fête et une batterie géante.
+- **Mon usine** : règle toutes tes machines depuis l'ordinateur, sur le site « Mes machines », ou écris un programme CodingBalis qui les commande.
 - **Des consoles** (la Ballis, la BalisStation et la Balis Mini), avec plein de jeux vidéo en 3D.
 - **Des rêves** : le soir, dors dans ton lit en guimauve et pars dans l'un des 5 mondes de rêve.
 
