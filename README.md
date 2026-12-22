@@ -32,6 +32,27 @@ En bonus, hors du jeu : **LeftControl**, un agent IA qui vit dans ton ordinateur
 - **Le marché des planètes** : fabrique une planète et vends-la à l'autre joueur. Il la paie en Interspace, et elle part chez lui avec tout ce que tu as construit dessus.
 - **Des cadeaux** : donne des Interspace à l'autre joueur.
 
+## 🤖 CodingBalis, un vrai langage de programmation
+
+Dans les ordinateurs du jeu, tu peux **programmer** ! CodingBalis est un langage inventé rien que pour les Ballis : tous ses mots sont nouveaux.
+
+```
+~ une ligne en travers de l'écran
+flak "bleu"
+zum x : 1 -> 24 {
+  piks x, x, "jaune"
+  dodo 0.05
+}
+blip "Et voilà !"
+```
+
+- **Un écran à programmer** : dessine point par point et fabrique tes propres jeux, avec les flèches ou les boutons.
+- **L'Extracodeur code tout seul** : dis-lui « un serpent », « un cœur rose » ou « une tour de 12 en verre », et il écrit le programme devant toi. Il sait aussi réparer beaucoup de fautes. C'est un petit programme du jeu, pas une vraie intelligence artificielle : il ne connaît que certaines choses.
+- **Bidul**, un petit robot volant, construit dans ton monde ce que tu programmes. « Annuler la construction » remet tout comme avant.
+- **9 leçons** pour apprendre, **9 programmes tout prêts** et **7 défis** qui rapportent des dollars Balis.
+- Tu t'es trompé ? Le jeu te dit à quelle ligne et t'aide à corriger.
+- Pour l'ouvrir : un ordinateur, la touche **C**, ou le bouton « Code » en haut de l'écran.
+
 ## 💎 L'Interspace, la monnaie de l'espace
 
 - Gagne des Interspace en **libérant les planètes** envahies par des extraterrestres dangereux : détruis leurs cœurs de colonie !
@@ -103,6 +124,7 @@ Au nord de Balis s'étend **Balisland**, une vraie ville vivante !
 | U | Parler aux Ballis, monter dans un Coin-Coin, utiliser une machine, caresser tes animaux |
 | B | Bureau scientifique |
 | P | Changer de vue |
+| C | CodingBalis : programmer l'ordinateur et le robot Bidul |
 | H | Retour à la base |
 | Échap ou bouton « Menu » | Pause et menu (aussi sur téléphone) |
 
