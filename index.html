@@ -795,6 +795,11 @@ blk('reacteur','Réacteur à antimatière',{hard:.5,color:'#c86bff',glow:true});
 blk('duplic','Duplicateur',{hard:.5,color:'#7a3aff',glow:true});
 blk('champ','Champ de force',{hard:.5,color:'#3affb0',glow:true});
 blk('foreuseT','Foreuse à thorix',{hard:.5,color:'#3affb0'});
+blk('mer','Biole',{hard:.5,color:'#ff9a2e',cat:1,liq:true,hard:Infinity});
+blk('vedette','Vedette rapide',{hard:.5,color:'#e8402f'});
+blk('sousMarin','Sous-marin',{hard:.5,color:'#2aa8a0'});
+blk('bathy','Bathyscaphe quantique',{hard:.5,color:'#5a3ab0'});
+blk('perle','Perle des abysses',{hard:.5,color:'#f0e8ff',glow:true,raw:true,hard:.5});
 const OPAQ=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)OPAQ[i]=BLOCKS[i].cat===0?1:0;
 const SOLID=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)SOLID[i]=BLOCKS[i].liq||BLOCKS[i].pass?0:1;
 const GONE=new Set(['moquette','papierPeint','plafond','neonBR','caisse','sortie','moquetteBleue','papierFete','lampeRouge','amande','tuyau','carrelage','murBlanc',
@@ -1175,6 +1180,9 @@ const atlas=document.createElement('canvas');atlas.width=TS*ACOLS;atlas.height=T
   T('duplic',mc('#1c1040',(x,y)=>(x>2&&x<7||x>8&&x<13)&&y>4&&y<11?(x<8?'#ffe14d':'#9a5aff'):y===13?'#ffffff':null));
   T('champ',mc('#0c3a3a',(x,y)=>{const d=Math.hypot(x-7.5,y-10);return y<11&&(d>5&&d<6.4||d<2)?'#3affb0':null;}));
   T('foreuseT',mc('#1a5a44',(x,y)=>y<4?((x+y)%4<2?'#12201c':'#3affb0'):y>5&&Math.abs(x-7.5)<(14-y)*.55?(y%2?'#c8ffe8':'#3affb0'):null));
+  // version 76 : la mer
+  T('mer',(x,y)=>(x+y*3)%7?'#ff9a2e':'#ffc070');T('vedette',mc('#7ac8f0',(x,y)=>y>8&&y<13&&x>12-y&&x<15?(y===9?'#e8402f':'#f4f6f8'):y>5&&y<9&&x>6&&x<11?'#bfe6ff':null));
+  T('sousMarin',mc('#1a3a5a',(x,y)=>y>6&&y<12&&x>1&&x<14?(x<5?'#bfefff':(x%4===2&&y===9)?'#fff6c0':'#2aa8a0'):y>3&&y<7&&x>6&&x<10?'#ffb52e':null));T('bathy',mc('#1a1040',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<3.4?'#bfefff':d<5?'#5a3ab0':d<6.4&&(x+y)%3===0?'#c86bff':null;}));T('perle',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<5.5?(Math.hypot(x-5.5,y-5.5)<1.8?'#ffffff':(x+y)%3?'#e8dcff':'#f8f0ff'):(x+y)%2?'#3a3a5a':'#2c2c4a';});
   T('batterie',mc('#2a3038',(x,y)=>y>=2&&y<=13&&x>=3&&x<=12?(y%3===1?'#2a3038':y<5?'#5adf6a':'#ffd23a'):null));
 })();
 
@@ -2046,6 +2054,7 @@ function genPlanet(Pl,R){
   const liq=liqKey?ID[liqKey]:0;if(!liq)sea=0;
   const snowy=natural&&SNOWABLE.has(Pl.kind),snowAll=snowy&&tp<-.62,snowLine=snowy&&tp<-.3?Pl.hb+Pl.ha*.3:Infinity;
   const dry=tp>.55&&Pl.top==='herbe';
+  merLift(Pl,hm);
   const padH=Math.max(Math.round(hm[BASE.x+BASE.z*W]),sea+1);BASE.y=padH+1;
   flattenPad(hm,padH);
   const top=ID[Pl.top],sub=ID[Pl.sub],stone=ID[Pl.stone],beach=Pl.beach?ID[Pl.beach]:sub,subD=Pl.subD||4;
@@ -3066,6 +3075,7 @@ function updateSky(dt){
   // sous le dôme de la planète oubliée : une brume verte et épaisse, on s'y perd vite
   if(P.oubliee&&inDome(camera.position.x,camera.position.y,camera.position.z)){skyCol.lerp(_c2.set('#5a9a68'),.7);renderer.setClearColor(skyCol,1);scene.fog.color.copy(skyCol);scene.fog.near=4;scene.fog.far=34;}
   if(P.prof)profFog();
+  if(P.mer)merFog();
   // dans une étoile : tout brille, et un brouillard de feu cache l'horizon
   if(P.sun){SKYO.sun.visible=false;SKYO.sun2.visible=false;_c1.set('#fff4e0').multiplyScalar(1.1);for(let k=0;k<3;k++)MATS[k].color.copy(_c1);LIT.L=1.1;sunLight.intensity=.9;amb.intensity=.75;
     skyCol.set(STARS[P.star].col).lerp(_c2.set('#ff6a1a'),.4);renderer.setClearColor(skyCol,1);scene.fog.color.copy(skyCol);scene.fog.near=10;scene.fog.far=80;}
@@ -5535,8 +5545,8 @@ function updateBallis(dt,inp){CROUCH=crouchKeys()&&!inShip&&!ride&&gravAt(pos.y)
   const prevVy=vel.y,wasGround=onGround;
   const bx=Math.floor(pos.x),bz=Math.floor(pos.z);
   const bodyId=get(bx,Math.floor(pos.y+.5),bz),feetId=get(bx,Math.floor(pos.y+.05),bz);
-  const inWater=bodyId===ID.eau||bodyId===ID.gaz,feetWater=feetId===ID.eau||feetId===ID.gaz,onJelly=get(bx,Math.floor(pos.y-.3),bz)===ID.gelee;
-  if(feetWater&&!wasWater&&bodyId===ID.eau)sfxSplash();wasWater=feetWater;
+  const inWater=bodyId===ID.eau||bodyId===ID.gaz||bodyId===ID.mer,feetWater=feetId===ID.eau||feetId===ID.gaz||feetId===ID.mer,onJelly=get(bx,Math.floor(pos.y-.3),bz)===ID.gelee;
+  if(feetWater&&!wasWater&&(bodyId===ID.eau||bodyId===ID.mer))sfxSplash();wasWater=feetWater;
   if(bodyId===ID.lave||feetId===ID.lave||bodyId===ID.plasma||feetId===ID.plasma){
     const now=performance.now()/1000;for(let k=0;k<10;k++)puff(pos.x,pos.y+.3,pos.z,k%2?'#ffb547':'#ff6a1f',(Math.random()-.5)*4,2+Math.random()*3,(Math.random()-.5)*4,.6,1.2);
     if(now-lavaT<1.5){spawnHome();toast('Aïe, c’est chaud ! Ballis retourne à l’aire de lancement.',3000);}
@@ -13758,7 +13768,7 @@ function elecMax(){return ELEC_MAX+500*Object.values(machS()).filter(m=>m.k==='b
 function machS(){const t=S.stats;if(!t.mach||typeof t.mach!=='object')t.mach={};
   if(t.machNP!==BASE_NP){if(t.machNP){const d=BASE_NP-t.machNP,o={};for(const k in t.mach){const i=k.indexOf(':'),pi=+k.slice(0,i);o[((pi>=1e5?pi-1e5:pi)>=t.machNP?pi+d:pi)+k.slice(i)]=t.mach[k];}t.mach=o;}t.machNP=BASE_NP;}return t.mach;}
 // sous terre, chaque planète a ses propres machines : 100000 + le numéro de la planète
-const mqPl=()=>PI_CUR===PROFP?1e5+profH():PI_CUR,mqLieu=pi=>pi>=1e5?'Profondeurs de '+(PLANETS[pi-1e5]||P).name:PLANETS[pi]?PLANETS[pi].name:'?';
+const mqPl=()=>PI_CUR===PROFP?(P.abysse?3e5:1e5)+profH():PI_CUR,mqLieu=pi=>pi>=3e5?'Abysses de '+(PLANETS[pi-3e5]||P).name:pi>=1e5?'Profondeurs de '+(PLANETS[pi-1e5]||P).name:PLANETS[pi]?PLANETS[pi].name:'?';
 const mqKey=(x,y,z)=>mqPl()+':'+x+','+y+','+z,mqPi=k=>+k.split(':')[0],mqXyz=k=>k.split(':')[1].split(',').map(Number),mqSac=m=>{let n=0;for(const k in m.o)n+=m.o[k];return n;};
 const mqNom=(k,n)=>k==='dollars'?n+' $B':n+' '+BLOCKS[ID[k]].name.toLowerCase();
 function mqNew(x,y,z,k){const M=machS();if(Object.keys(M).length>=MQ_MAX){warn('mkmax','Tu as déjà '+MQ_MAX+' machines : celle-ci ne marchera pas. Enlèves-en une autre d’abord !');return null;}
@@ -13931,13 +13941,13 @@ GONE.add(ID.puits);HIDDEN.add(ID.puits);
 /* --- descendre et remonter --- */
 let profR=null,profBusy=false,profZ=-1;
 const profE=()=>S.stats.profE||(S.stats.profE={});
-function profRange(){const e=S.pedits[PROFP];if(e&&e.length)profE()[profH()]=e;S.pedits[PROFP]=[];}
+function profRange(){const e=S.pedits[PROFP];if(e&&e.length)profE()[profK()]=e;S.pedits[PROFP]=[];}
 function profSwap(how){for(const f of fallers)scene.remove(f.o);fallers.length=0;endEvent();clearMeteors();
   if(P.prof){const h=profH(),x=Math.max(5,Math.min(W-6,Math.floor(pos.x))),z=Math.max(5,Math.min(D-6,Math.floor(pos.z)));S.pedits[PROFP]=planetEditsArray();profRange();clearChunks();enterPlanet(h);clearMining();lavaT=-9;shipM.visible=true;tower.visible=true;parkShip();
     if(profR&&profR.h===h)[sh.x,sh.y,sh.z,sh.yaw]=profR.sh;profR=null;
     // on ressort au fond du trou ; la roche se referme sous les pieds de Ballis, sinon il retomberait
     if(how==='haut'){for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++)if(!get(x+a,0,z+c))setBlock(x+a,0,z+c,ID.rocheProf);for(let y=1;y<3;y++)if(get(x,y,z))setBlock(x,y,z,0);pos.x=x+.5;pos.y=1.02;pos.z=z+.5;setSafe();}else spawnHome();}
-  else{const h=PI_CUR;profR={h,sh:[sh.x,sh.y,sh.z,sh.yaw]};S.machFrom=h;S.pedits[h]=planetEditsArray();profRange();S.stats.profH=h;S.pedits[PROFP]=profE()[h]||[];delete profE()[h];
+  else{const h=PI_CUR;profR={h,sh:[sh.x,sh.y,sh.z,sh.yaw]};S.machFrom=h;S.pedits[h]=planetEditsArray();profRange();S.stats.profH=h;S.pedits[PROFP]=profE()[profK()]||[];delete profE()[profK()];
     // on arrive juste en dessous du trou (un trou déjà creusé tout près sert encore)
     const T=S.stats.profT=S.stats.profT||{},L=T[h]=T[h]||[],x=Math.max(6,Math.min(W-7,Math.floor(pos.x))),z=Math.max(6,Math.min(D-7,Math.floor(pos.z)));let t=L.find(q=>Math.abs(q[0]-x)<4&&Math.abs(q[1]-z)<4);if(!t){t=[x,z];L.push(t);if(L.length>30)L.shift();}
     const Pl=PLANETS[PROFP];Pl.g=Math.max(.2,PLANETS[h].g);Pl.name='Profondeurs de '+PLANETS[h].name;clearChunks();enterPlanet(PROFP);clearMining();lavaT=-9;
@@ -14226,6 +14236,289 @@ let k76=0,cur76=null,vu76=null;const c76=new THREE.Color('#1c2a3c');
 setInterval(()=>{try{if(!S||!playing||sleeping||!P.prof)return;const n=salle76(pos),col=n&&TH76_C[n.th]?TH76_C[n.th][1]:'#8ad8ff';
     for(let k=0;k<(n?3:1);k++){const x=pos.x+(Math.random()-.5)*20,y=pos.y+Math.random()*7-1,z=pos.z+(Math.random()-.5)*20;if(Math.hypot(x-camera.position.x,z-camera.position.z)>4&&!get(Math.floor(x),Math.floor(y),Math.floor(z)))puff(x,y,z,col,(Math.random()-.5)*.5,.15+Math.random()*.25,(Math.random()-.5)*.5,3.2,.38,.995);}
     if(n&&n!==vu76){vu76=n;if(TH76_N[n.th]&&!n.vu){n.vu=1;bigText(TH76_N[n.th],1.8);}}}catch(e){console.error('beauté',e);}},220);
+
+/* ================= Version 76 : la mer de biole, les océans rares, les bateaux et les abysses ================= */
+// n : le nom, c : la couleur, e : l'effet, m : la profondeur en mètres, pf : la profondeur en blocs, ab : la profondeur des abysses
+const MERS={0:{n:'la mer de Biole',c:'#ffa414',p:'#ffc838',e:'biole',m:60,pf:7,cote:'S',ext:40},
+  4:{n:'la mer Mirage',c:'#f2c04a',e:'or',m:140,pf:8},7:{n:'l’océan de Cristal',c:'#9a7aff',e:'cristal',m:1500,pf:14,ab:6200},
+  9:{n:'la mer Grenadine',c:'#ff4f8a',e:'sucre',m:90,pf:7},13:{n:'la mer Boing',c:'#6aff8a',e:'ressort',m:210,pf:9},
+  14:{n:'l’océan Prisme',c:'#ff6ad8',e:'arc',m:1900,pf:14,ab:7400},17:{n:'la mer de Plombe',c:'#7a8694',e:'plomb',m:2300,pf:15,ab:9800},
+  22:{n:'la mer Plume',c:'#dfe6ff',e:'plume',m:320,pf:10},29:{n:'l’océan Chantant',c:'#ff9af0',e:'musique',m:450,pf:11},
+  36:{n:'la mer Collante',c:'#b8e02a',e:'colle',m:180,pf:8},41:{n:'la mer Douceline',c:'#ffe08a',e:'soin',m:120,pf:8},
+  47:{n:'la mer Pétillante',c:'#8af0ff',e:'bulle',m:600,pf:12},53:{n:'la mer des Braises',c:'#ff5a2a',e:'brulant',m:260,pf:9},
+  71:{n:'l’océan d’Encre',c:'#3a3a9a',e:'encre',m:2600,pf:15,ab:11200},82:{n:'la mer Turbo',c:'#2affd8',e:'vite',m:380,pf:10},
+  88:{n:'la mer Câline',c:'#ffb0c8',e:'calme',m:75,pf:6},108:{n:'l’océan Foudre',c:'#4a7aff',e:'eclair',m:1700,pf:14,ab:8300}};
+{const L=[];for(let i=347;i<BASE_NP;i++){const q=PLANETS[i];if(canExplore(q)&&!q.liquid&&!/nuages/.test(q.label||''))L.push(i);}
+  [{n:'la mer Givrée',c:'#b0f4ff',e:'glacial',m:520,pf:12},{n:'l’océan Tournant',c:'#1aa88a',e:'courant',m:2100,pf:15,ab:8900},{n:'l’océan Costaud',c:'#c83a4a',e:'force',m:800,pf:13},{n:'l’océan Luciole',c:'#d8ff5a',e:'clair',m:2400,pf:15,ab:10400},{n:'la mer Piquante',c:'#8ad800',e:'acide',m:290,pf:9}].forEach((m,k)=>{if(L.length>4)MERS[L[Math.floor((k+.5)*L.length/5)]]=m;});}
+const MER_FX={biole:'se boit : elle nourrit et elle soigne Ballis',or:'on y trouve des $B en nageant',cristal:'des cristaux poussent partout au fond',sucre:'sucrée : elle nourrit Ballis',ressort:'elle te fait bondir très haut hors du liquide',arc:'elle change de couleur sans arrêt',plomb:'très lourde : on coule vite',plume:'très légère : on remonte tout seul',musique:'elle joue de la musique quand on nage',colle:'collante : on avance lentement',soin:'elle soigne Ballis',bulle:'on peut y respirer !',brulant:'brûlante : mets la combinaison isotherme',encre:'noire comme l’encre : on n’y voit presque rien',vite:'on y nage et on y navigue très vite',calme:'ses créatures n’attaquent jamais',eclair:'électrique : elle recharge tes batteries, mais elle picote',glacial:'glaciale : mets la combinaison isotherme',courant:'ses courants t’emportent',force:'elle rend Ballis plus fort pendant une minute',clair:'elle brille : on y voit très loin',acide:'elle pique : reste dans ton bateau'};
+const merMaj=t=>t[0].toUpperCase()+t.slice(1);
+HIDDEN.add(ID.mer);
+// une planète trop basse est un peu surélevée, pour que son océan soit vraiment profond (sauf si le joueur y a déjà construit)
+function merLift(Pl,hm){const M=MERS[Pl.i];if(!M||!S||!S.stats)return;const t=S.stats.merH=S.stats.merH||{};if(t[Pl.i]==null)t[Pl.i]=(S.pedits[Pl.i]||[]).length?0:Math.max(0,(M.ab?17:14)-Math.round(hm[BASE.x+BASE.z*W]));const k=t[Pl.i];if(k)for(let i=0;i<hm.length;i++)hm[i]=Math.min(GBOT-6,hm[i]+k);}
+/* --- la couleur du liquide : une seule sorte de bloc, repeinte sur chaque planète --- */
+function merPeint(M){const g=atlas.getContext('2d'),t=BLOCKS[ID.mer].t,ox=(t%ACOLS)*TS,oy=Math.floor(t/ACOLS)*TS,c=new THREE.Color(M.p||M.c),w=new THREE.Color('#ffffff');g.clearRect(ox,oy,TS,TS);
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const k=(x+Math.round(Math.sin((y+x*.4)*.8)*2)+y*3)%11,q=M.e==='arc'?new THREE.Color().setHSL(((x+y)/32+.05)%1,.8,.65):c.clone();if(k===0)q.lerp(w,.55);else if(k<3)q.lerp(w,.25);else if(k>8)q.multiplyScalar(.94);
+    g.fillStyle='rgba('+Math.round(q.r*255)+','+Math.round(q.g*255)+','+Math.round(q.b*255)+',.84)';g.fillRect(ox+x,oy+y,1,1);}
+  tex.needsUpdate=true;BLOCKS[ID.mer].color=M.c;BLOCKS[ID.mer].name=merMaj(M.n);}
+/* --- la mer, creusée au bord de la planète --- */
+const merXZ=(c,u,v)=>c==='S'?[u,159-v]:c==='N'?[u,v]:c==='E'?[159-v,u]:[v,u],merUV=(c,x,z)=>c==='S'?[x,159-z]:c==='N'?[x,z]:c==='E'?[z,159-x]:[z,x];
+const MER_DIR={S:'au sud',N:'au nord',E:'à l’est',O:'à l’ouest'};
+// ce que le joueur avait déjà construit à cet endroit reste sur une île
+function merGarde(i,c,ext){const t=S.stats.merI=S.stats.merI||{};if(!t[i]){const o={},e=S.pedits[i]||[];for(let k=0;k<e.length;k+=2){const x=e[k]%W,z=Math.floor(e[k]/W)%D;if(merUV(c,x,z)[1]<ext+12)o[(x>>2)+','+(z>>2)]=1;}t[i]=Object.keys(o);}return t[i].map(s=>s.split(',').map(n=>+n*4+2));}
+function stampMer(i){if(P.prof)return;const M=MERS[i];P.mer=null;P.fosse=null;P.port=null;if(!M||!S)return;
+  const sd=((planetSeed(i,S.seed)>>>0)%997)*.37,R=mulberry32((planetSeed(i,S.seed)^0x3E12)|0),Y=BASE.y-2,ext=M.ext||56,pf=Math.min(M.pf,Y-2);let c=M.cote;
+  const po=(P.pois||[]).map(p=>[p.x,p.z,(p.r||9)+3]);
+  if(!c){const n={S:0,N:0,O:0,E:.5};for(const [x,z] of po){if(z>90)n.S++;if(z<70)n.N++;if(x>90)n.E++;if(x<70)n.O++;}c=['S','N','O','E'].sort((a,b)=>n[a]-n[b])[0];}
+  P.mer=M;P.merCote=c;P.merTop=Y+1;P.merM=M.m/pf;merPeint(M);
+  const mer=ID.mer,sb=i===0?ID.sableDore:ID[P.beach]||ID.sableDore,st=ID[P.stone]||ID.roche;
+  const G=new Float32Array(W*D).fill(1),prot=(X,Z,r0,r1)=>{for(let z=Math.max(0,Math.floor(Z-r1));z<=Math.min(D-1,Z+r1);z++)for(let x=Math.max(0,Math.floor(X-r1));x<=Math.min(W-1,X+r1);x++){const d=Math.hypot(x-X,z-Z);G[x+z*W]=Math.min(G[x+z*W],Math.max(0,Math.min(1,(d-r0)/(r1-r0))));}};
+  for(const [x,z] of merGarde(i,c,ext))prot(x,z,5,9);for(const [x,z,r] of po)prot(x,z,r,r+5);
+  const cote=u=>{const a=Math.min(1,Math.max(0,(Math.abs(u-80)-12)/12));return ext+(vnoise(u*.07,sd,1.5)-.5)*14*a;};
+  let F=null;const I=[];if(M.ab){let bq=-1;for(const u of [46,114,30,130,56,104])for(const v of [23,30,16]){const [X,Z]=merXZ(c,u,v);let q=0;for(let b=-9;b<=9;b+=3)for(let a=-9;a<=9;a+=3)q+=G[X+a+(Z+b)*W];q+=R()*2;if(q>bq){bq=q;F={u,v,r:7};}}const [X,Z]=merXZ(c,F.u,F.v);for(let b=-15;b<=15;b++)for(let a=-15;a<=15;a++)if(Math.hypot(a,b)<15&&X+a>1&&Z+b>1&&X+a<W-2&&Z+b<D-2)G[X+a+(Z+b)*W]=1;}for(let k=0;k<3;k++){const u=16+R()*128,v=8+R()*(ext-26),r=3+R()*3.5;if(Math.abs(u-80)<20||F&&Math.hypot(u-F.u,v-F.v)<24)continue;I.push([u,v,r]);}
+  const sommet=(x,z)=>{for(let y=54;y>0;y--){const v=world[idx(x,y,z)];if(v&&SOLID[v]&&v!==ID.bois&&v!==ID.feuilles&&v!==ID.cactus)return y;}return 1;};
+  const colonne=(x,z,fl,eau)=>{for(let y=1;y<=fl;y++){const k=idx(x,y,z);if(y>fl-2)world[k]=sb;else if(!world[k]||!SOLID[world[k]])world[k]=st;}for(let y=fl+1;y<=54;y++)world[idx(x,y,z)]=eau&&y<=Y?mer:0;};
+  const FL=new Int16Array(W*D);
+  for(let v=0;v<ext+18;v++)for(let u=0;u<160;u++){const [x,z]=merXZ(c,u,v),g=G[x+z*W];if(g<=0)continue;const t=cote(u)-v;
+    if(t>0){let d=pf*Math.pow(Math.min(1,t/(12+pf*1.4)),.8)*(.7+.6*vnoise(x*.06,sd+9,z*.06));d=Math.min(pf,d);
+      for(const [a,b,r] of I){const q=Math.hypot(u-a,v-b)-r;if(q<9)d=Math.min(d,Math.max(-2,q*1.1));}
+      if(F){const q=Math.hypot(u-F.u,v-F.v);if(q<F.r){world[idx(x,0,z)]=mer;colonne(x,z,0,1);FL[x+z*W]=0;continue;}if(q<F.r+7)d=Math.max(d,pf*(1-(q-F.r)/9));}
+      const fl=Math.max(1,Math.round(Y-d*g));colonne(x,z,fl,1);FL[x+z*W]=fl;}
+    else if(t>-14){const h=sommet(x,z),lim=Math.round(Y+1-t*.7);if(h<Y+1)colonne(x,z,Y+1,0);else if(h>lim&&g>=1)colonne(x,z,lim,0);}}
+  if(F){const [x,z]=merXZ(c,F.u,F.v);P.fosse={x:x+.5,z:z+.5,r:F.r};}
+  /* le fond : coraux, lumières, perles, et une épave */
+  const pose=(x,y,z,id)=>{if(x>1&&z>1&&x<W-2&&z<D-2&&y>0&&y<=Y&&world[idx(x,y,z)]===mer)world[idx(x,y,z)]=ID[id];};
+  const CR=['givrix','pyrix','sonix','solarix','cristal'];
+  for(let k=0;k<420;k++){const u=3+R()*154|0,v=2+R()*(ext-4)|0,[x,z]=merXZ(c,u,v),fl=FL[x+z*W];if(!fl||Y-fl<2)continue;const r=R(),dp=Y-fl;
+    if(r<.42){const h=1+(R()*Math.min(3,dp-1)|0);for(let y=1;y<=h;y++)pose(x,fl+y,z,'corail');}else if(r<.62)pose(x,fl+1,z,'champiLum');else if(r<.8)pose(x,fl+1,z,'mousseLum');else if(r<.86&&dp>4)pose(x,fl+1,z,'perle');else if(M.e==='cristal')pose(x,fl+1,z,CR[R()*5|0]);}
+  {const u=F&&F.u<80||!F&&R()<.5?118:42,v=Math.round(ext*.45),[X,Z]=merXZ(c,u,v),fl=FL[X+Z*W];if(fl&&Y-fl>3&&G[X+Z*W]>=1){for(let a=-5;a<=5;a++)for(let b=-2;b<=2;b++){const w=Math.abs(a)>3?1:2;if(Math.abs(b)>w)continue;const e=Math.abs(b)===w||Math.abs(a)===5;pose(X+a,fl+1,Z+b,'planche');if(e&&(a*7+b*3)%5)pose(X+a,fl+2,Z+b,'planche');}pose(X-2,fl+2,Z,'coffre');for(let y=2;y<6;y++)pose(X+1,fl+y,Z,'bois');}}
+  for(const [a,b,r] of I){if(r<4.5)continue;const [x,z]=merXZ(c,Math.round(a),Math.round(b)),y=sommet(x,z);if(y>Y&&G[x+z*W]>=1)world[idx(x,y+1,z)]=ID.coffre;}
+  /* le port */
+  const B=(u,y,v,id)=>{const [x,z]=merXZ(c,u,v);if(x<1||z<1||x>W-2||z>D-2||y<1||y>H-1)return;if(G[x+z*W]<=0)return;world[idx(x,y,z)]=id;},pieu=(u,v)=>{const [x,z]=merXZ(c,u,v);for(let y=Y;y>0&&!SOLID[get(x,y,z)];y--)B(u,y,v,ID.bois);};
+  const gd=i===0,w=gd?2:1,L=gd?21:13;
+  for(let v=ext+4;v>=ext-L;v--){for(let u=80-w;u<=80+w;u++){B(u,Y+1,v,ID.planche);for(let y=2;y<7;y++)B(u,Y+y,v,0);}if((ext-v+40)%5===0)for(const u of [80-w,80+w]){pieu(u,v);B(u,Y+2,v,ID.bois);B(u,Y+3,v,ID.neon);}}
+  if(gd){for(let v=ext-L;v<=ext-L+2;v++)for(let u=72;u<=88;u++)B(u,Y+1,v,ID.planche);for(const u of [72,88]){pieu(u,ext-L);B(u,Y+2,ext-L,ID.bois);B(u,Y+3,ext-L,ID.lampeRouge);}
+    // la cabane du capitaine
+    for(let u=86;u<=92;u++)for(let v=ext+3;v<=ext+8;v++){for(let y=Y;y>0&&y>Y-4;y--){const [x,z]=merXZ(c,u,v);if(!SOLID[get(x,y,z)])B(u,y,v,sb);}const e=u===86||u===92||v===ext+3||v===ext+8;for(let y=1;y<=6;y++)B(u,Y+y,v,y===1?ID.planche:y===6?ID.orange:e&&y<6?(y===3&&(u+v)%3===0?ID.verre:ID.murBlanc):0);}
+    for(let y=2;y<4;y++){B(86,Y+y,ext+5,0);B(86,Y+y,ext+6,0);}B(89,Y+5,ext+5,ID.neon);
+    // le phare
+    for(let y=1;y<=17;y++)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){if(Math.abs(a)+Math.abs(b)>3)continue;if(y===1)for(let q=Y;q>1;q--){const [x,z]=merXZ(c,66+a,ext+b);if(!SOLID[get(x,q,z)])B(66+a,q,ext+b,sb);}const e=Math.abs(a)===2||Math.abs(b)===2;B(66+a,Y+y,ext+b,y===17?ID.orange:y>14?(e?ID.verre:ID.neon):(y>>2)%2?ID.orange:ID.murBlanc);}
+    // des lampes, de la base jusqu'au port
+    for(let z=BASE.z+14;z<158-ext;z+=7){const x=84,y=groundY(x,z);if(y>4&&y<45&&!get(x,y,z)&&!get(x,y+1,z)){world[idx(x,y,z)]=ID.acier;world[idx(x,y+1,z)]=ID.neon;}}}
+  P.port={m:gd?[[75,ext-13],[85,ext-13]]:[[84,ext-9]],u:80,v:ext};}
+{const o=stampWorld;stampWorld=function(i){const r=o.apply(this,arguments);try{stampMer(i);}catch(e){console.error('mer',e);}return r;};
+  // le liquide rebouche tout de suite les trous qu'on creuse au fond
+  const b=breakBlock;breakBlock=function(t){const r=b.apply(this,arguments);if(t&&P.mer&&!P.abysse&&t.y<P.merTop&&!get(t.x,t.y,t.z)&&[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0]].some(([x,y,z])=>get(t.x+x,t.y+y,t.z+z)===ID.mer))setBlock(t.x,t.y,t.z,ID.mer);return r;};
+  const c=profChute;profChute=function(){if(!profBusy&&!P.prof&&P.mer&&get(Math.floor(pos.x),0,Math.floor(pos.z))===ID.mer){if(P.fosse&&Math.hypot(pos.x-P.fosse.x,pos.z-P.fosse.z)<P.fosse.r+1){warn('fosse','Les abysses commencent ici ! Il faut un bathyscaphe quantique pour descendre plus bas.');return false;}return profOk(PI_CUR)&&profGo('creuse');}return c.apply(this,arguments);};}
+/* --- sous la surface : profondeur, pression, oxygène --- */
+const merIn=(x,y,z)=>P.abysse?y<119:!!P.mer&&get(Math.floor(x),Math.floor(y),Math.floor(z))===ID.mer;
+const merProf=y=>P.abysse?Math.round(P.mer.m+Math.max(0,117-y)*(P.mer.ab-P.mer.m)/104):P.mer?Math.max(0,Math.round((P.merTop-y)*P.merM)):0;
+const merTete=()=>!inShip&&!DRM&&merIn(pos.x,pos.y+PH*.8,pos.z),merLim=()=>S.stats.masque?250:100;
+UPGRADES.push({key:'masqueO2',icon:'oxygene',name:'Masque d’oxygène',desc:'De l’oxygène illimité, partout : sous la mer comme dans l’espace. Ballis plonge aussi jusqu’à 250 mètres.',in:{verre:2,reservoir:2,cuivre:3},done:()=>!!S.stats.masque,lock:()=>null,apply:()=>{S.stats.masque=1;}});
+let merSous=false;
+{const o=envNow;envNow=function(){const e=o.apply(this,arguments);if(!S||DRM)return e;const f=nef&&NEF[nef.t].ferme;if(f){e.air=nef.o2>0;e.t=0;e.shelter=nef.o2>0;}else if(merSous){e.air=P.mer&&P.mer.e==='bulle'&&!P.abysse;if(P.abysse)e.t=0;}if(S.stats.masque)e.air=true;return e;};
+  const w=svWarn;svWarn=function(k,m,...a){if(merSous||nef&&NEF[nef.t].ferme){if(k==='o2')m='Oxygène bas ! Remonte vite à la surface. Avec le masque d’oxygène, il est illimité.';if(k==='o20')m='Plus d’oxygène ! Remonte tout de suite à la surface !';}return w.call(this,k,m,...a);};
+  const h=hurt;hurt=function(n){if(nef&&NEF[nef.t].ferme){if(S.mode!=='libre')nef.hp-=n*.6;shake=Math.max(shake,.35);tone(120,.25,'sawtooth',.06,.5);warn('nefH2','La coque a pris un coup ! Remonte à la surface pour la réparer.');return;}return h.apply(this,arguments);};}
+/* --- les effets : chaque océan a le sien --- */
+let merT=0,merForce=0;
+{const o=updateBallis;updateBallis=function(dt,inp){const w=!DRM&&P.mer&&!P.abysse&&merIn(pos.x,pos.y+.5,pos.z),e=w&&P.mer.e;o.apply(this,arguments);if(!w)return;
+    if(e==='vite'){moveAxis('x',vel.x*dt*1.1);moveAxis('z',vel.z*dt*1.1);}else if(e==='colle'){const k=Math.exp(-7*dt);vel.x*=k;vel.z*=k;vel.y*=Math.exp(-2*dt);}
+    else if(e==='plume')vel.y+=13*dt;else if(e==='plomb')vel.y-=(inp.up?5:15)*dt;
+    else if(e==='courant'){const a=performance.now()/9000;moveAxis('x',Math.cos(a)*1.8*dt);moveAxis('z',Math.sin(a)*1.8*dt);}
+    else if(e==='ressort'&&inp.up&&pos.y+1>P.merTop-.4){moveAxis('y',1);vel.y=17;tone(420,.2,'sine',.05,2);}};}
+function merEffet(e){ // deux fois par seconde, quand Ballis est dans le liquide
+  const sv=S.sv,sur=S.mode!=='libre';if(e==='soin')sv.hp=Math.min(100,sv.hp+3);else if(e==='biole')sv.hp=Math.min(100,sv.hp+.5);else if(e==='sucre')sv.food=Math.min(100,sv.food+1.5);
+  else if(e==='brulant'||e==='glacial'){if(!S.suit){drain(1.6);warn('merT',e==='brulant'?'Ce liquide est brûlant ! Il te faut la combinaison isotherme (à l’atelier).':'Ce liquide est glacial ! Il te faut la combinaison isotherme (à l’atelier).');}}
+  else if(e==='acide'){drain(1.8);warn('merA','Aïe, ça pique ! Remonte dans ton bateau.');}
+  else if(e==='eclair'){S.elec=Math.min(elecMax(),(S.elec||0)+6);if(Math.random()<.07){drain(3);tone(1400,.08,'square',.04,.4);for(let k=0;k<8;k++)puff(pos.x,pos.y+.5,pos.z,'#fff27a',(Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*5,.3,.8);}}
+  else if(e==='or'){if(Math.hypot(vel.x,vel.z)>1&&Math.random()<.05){S.money=(S.money||0)+1;tone(1200,.1,'triangle',.05,1.4);toast('Tu as trouvé 1 $B qui flottait !',1500);}}
+  else if(e==='musique'){if(Math.hypot(vel.x,vel.z)>.8)tone([523,587,659,784,880,1047][Math.random()*6|0],.35,'sine',.05,1);}
+  else if(e==='force'){merForce=60;V51.jump=Math.max(V51.jump||0,60);}}
+/* --- boire --- */
+let boitT=0;
+const merBord=()=>{if(!P.mer||P.abysse||inShip||ride||DRM)return false;if(merIn(pos.x,pos.y+.2,pos.z))return true;const d=lookDir();for(let t=.5;t<3.6;t+=.4){const x=pos.x+d[0]*t,y=pos.y+EYE+d[1]*t,z=pos.z+d[2]*t,v=get(Math.floor(x),Math.floor(y),Math.floor(z));if(v===ID.mer)return true;if(v&&SOLID[v])return false;}return false;};
+function merBoire(){const n=performance.now();if(n<boitT)return;boitT=n+500;const e=P.mer.e,sv=S.sv;for(let k=0;k<3;k++)setTimeout(()=>tone(500+k*90,.07,'sine',.05,.7),k*110);for(let k=0;k<6;k++)puff(pos.x,pos.y+.8,pos.z,P.mer.c,(Math.random()-.5)*2,1.5,(Math.random()-.5)*2,.4,.7);
+  if(e==='biole'){sv.food=Math.min(100,sv.food+12);sv.hp=Math.min(100,sv.hp+15);S.stats.biole=(S.stats.biole||0)+1;checkContracts();toast(S.stats.biole===1?'Miam, de la biole ! Elle est extra propre : pas besoin de la filtrer. C’est la boisson préférée des Ballis.':'Glou glou ! Que c’est bon, la biole !',S.stats.biole===1?5000:1500);}
+  else if(e==='sucre'||e==='soin'){sv.food=Math.min(100,sv.food+8);sv.hp=Math.min(100,sv.hp+6);toast('Glou glou ! '+merMaj(P.mer.n)+', c’est délicieux !',1800);}
+  else if(e==='bulle')toast('Ça pétille ! Hic !',1500);else toast('Beurk ! '+merMaj(P.mer.n)+' ne se boit pas. La biole de Balis est bien meilleure.',2600);}
+/* --- les bateaux --- */
+const NEF={barque:{n:'Barque',sp:5.5,w:.9,h:1.1,seat:.3,tir:.4},vedette:{n:'Vedette rapide',sp:14,w:1,h:1.2,seat:.4,tir:.45},
+  sousMarin:{n:'Sous-marin',sp:8,vs:4.5,w:1.1,h:2,seat:.5,tir:1.5,ferme:1,max:2500,hp:100,air:240},bathy:{n:'Bathyscaphe quantique',sp:7.5,vs:5,w:1.3,h:2.6,seat:.75,tir:1.9,ferme:1,max:1e9,hp:180,air:480}};
+let nef=null;const NEFS=[],nefL=()=>S.stats.nefs||(S.stats.nefs=[]),nefPl=()=>PI_CUR===PROFP?(P.abysse?'a':'g')+profH():PI_CUR;
+RECIPES.push({out:'vedette',n:1,in:{acier:6,verre:2,cuivre:3}},{out:'sousMarin',n:1,in:{acier:10,verre:4,reservoir:2,cuivre:4}},{out:'bathy',n:1,in:{sousMarin:1,titane:6,thorix:4,ombrix:2}});
+const NEFM={bo:ML(0xa86a3a),bo2:ML(0x7a4a26),ro:ML(0xe8402f),bl:ML(0xf4f6f8),gr:ML(0x5a6470),ja:ML(0xffb52e),tu:ML(0x2aa8a0),tu2:ML(0x1a7a78),vi:ML(0x5a3ab0),vi2:ML(0x3a2478),q:MBc(0xc86bff),q2:MBc(0x63f3ff),lum:MBc(0xfff6c0),vt:new THREE.MeshLambertMaterial({color:0xbfefff,transparent:true,opacity:.3,depthWrite:false})};
+function nefModele(t){const g=new THREE.Group(),b=grp(g,0,0,0),N=NEFM,S2=[-1,1];g.userData.b=b;
+  if(t==='barque'){bx(b,1.5,.2,3,N.bo2,0,.1,0);for(const s of S2)bx(b,.16,.5,3,N.bo,s*.75,.4,0);bx(b,1.5,.5,.16,N.bo,0,.4,1.5);bx(b,1.1,.5,.16,N.bo,0,.4,-1.6);bx(b,.6,.4,.3,N.bo,0,.45,-1.8);bx(b,1.4,.1,.4,N.bo,0,.42,.7);g.userData.r=S2.map(s=>{const r=grp(b,s*.8,.6,0);bx(r,1.7,.08,.08,N.bo2,s*.7,-.1,0);bx(r,.5,.06,.26,N.bo2,s*1.6,-.12,0);return r;});}
+  else if(t==='vedette'){bx(b,1.7,.45,3.4,N.bl,0,.3,.1);bx(b,1.3,.4,.8,N.bl,0,.34,-1.9);bx(b,.7,.32,.5,N.ro,0,.38,-2.4);bx(b,1.74,.14,3.2,N.ro,0,.46,.1);bx(b,1.4,.5,.1,N.vt,0,.85,-.8);bx(b,1.2,.3,.4,N.gr,0,.6,-.6);for(const s of S2){bx(b,.12,.24,2.4,N.bl,s*.8,.62,.5);bx(b,.4,.6,.5,N.gr,s*.4,.3,1.95);}bx(b,.2,.2,.1,N.lum,0,.5,-2.66);}
+  else if(t==='sousMarin'){bx(b,1.9,1.5,3.2,N.tu,0,.95,.7);bx(b,1.5,1.9,2.8,N.tu,0,.95,.7);bx(b,1.4,1.1,.8,N.tu2,0,.95,2.6);bx(b,1.5,1.4,1.4,N.vt,0,1.05,-1.5);bx(b,1.6,.24,1.5,N.ja,0,.2,-1.4);bx(b,.8,.7,1,N.ja,0,2.1,.5);bx(b,.14,.7,.14,N.gr,0,2.7,.5);bx(b,.34,.16,.16,N.gr,0,3,.42);for(const s of S2){bx(b,.08,.5,.5,N.lum,s*.97,1.1,0);bx(b,.08,.5,.5,N.lum,s*.97,1.1,1.2);bx(b,.8,.12,.6,N.ja,s*1.2,.9,2);bx(b,.24,.24,.12,N.lum,s*.5,.3,-2.2);}const h=g.userData.h=grp(b,0,.95,3.1);bx(h,1.3,.2,.1,N.gr,0,0,0);bx(h,.2,1.3,.1,N.gr,0,0,0);}
+  else{bx(b,2,1.7,2,N.vt,0,1.5,-.2);bx(b,2.3,.4,2.4,N.vi,0,.45,0);bx(b,1.7,.35,1.8,N.vi2,0,.2,0);bx(b,2.1,.35,2.1,N.vi,0,2.5,-.1);bx(b,1.2,.4,1.2,N.vi2,0,2.85,-.1);bx(b,.4,.4,.4,N.q,0,3.2,-.1);bx(b,1.7,1.7,.7,N.vi,0,1.5,1.15);for(const s of S2){bx(b,.28,1.7,.28,N.vi2,s*1,1.5,-1.15);bx(b,.5,.5,1.3,N.vi2,s*1.4,.7,.2);bx(b,.3,.3,.1,N.lum,s*1.4,.7,-.5);const r=grp(b,s*.6,.35,-1.3);bx(r,.12,.12,.8,N.gr,0,0,-.3);bx(r,.3,.1,.2,N.ja,0,0,-.75);}
+    const a=g.userData.an=grp(b,0,1.5,0);for(let k=0;k<12;k++){const q=k/12*6.283;bx(a,.22,.22,.22,k%2?N.q:N.q2,Math.cos(q)*2.1,0,Math.sin(q)*2.1);}}
+  return g;}
+function nefCree(t,x,y,z,yw){return{t,pl:nefPl(),x,y,z,yaw:yw||0,o2:NEF[t].air||0,hp:NEF[t].hp||1};}
+function nefPose(v){if(!v.g)return;v.g.position.set(v.x,v.y+(v.bo||0),v.z);v.g.rotation.y=v.yaw;}
+// les bateaux de la planète où on est ; les autres rentrent dans la soute
+function merSetup(){setTimeout(()=>{if(P.mer&&!P.prof&&!inShip&&!ride&&!DRM&&pos.y<P.merTop+4&&merUV(P.merCote,pos.x,pos.z)[1]<P.port.v+18&&collidesBox(pos.x,pos.y,pos.z,PW,PH)){for(let y=Math.floor(pos.y);y<60;y++)if(!collidesBox(pos.x,y+.02,pos.z,PW,PH)){pos.y=y+.02;break;}}},400);for(const v of NEFS){if(v.g)scene.remove(v.g);delete v.g;}NEFS.length=0;if(!S||DRM)return;const L=nefL(),k=nefPl(),h=PI_CUR===PROFP?profH():PI_CUR;let ran=0;
+  // après un rechargement, le bathyscaphe resté dans les abysses attend à la surface
+  if(P.fosse&&!P.prof)for(const v of L)if(v.pl==='a'+PI_CUR){v.pl=PI_CUR;v.x=P.fosse.x;v.z=P.fosse.z;v.y=P.merTop-NEF.bathy.tir;}
+  for(let i=L.length-1;i>=0;i--){const v=L[i];if(v===nef||v.t==='barque'||v.pl===h||v.pl==='a'+h)continue;L.splice(i,1);if(S.mode!=='libre'){addInv(ID[v.t],1);ran++;}}
+  if(ran){renderHotbar();setTimeout(()=>toast('Ton bateau est rangé dans ta soute : tu peux le remettre à la mer quand tu veux.',3500),2500);}
+  if(P.port&&P.mer&&!P.prof)P.port.m.forEach(([u,w],n)=>{if(L.filter(v=>v.t==='barque'&&v.pl===k).length>n)return;for(let q=w;q>5;q--){const [x,z]=merXZ(P.merCote,u,q);if(!nefOk({t:'barque'},x+.5,P.merTop-.4,z+.5))continue;L.push(nefCree('barque',x+.5,P.merTop-.4,z+.5,Math.PI));break;}});
+  for(const v of L)if(v.pl===k){v.vx=v.vy=v.vz=0;Object.defineProperty(v,'g',{value:nefModele(v.t),enumerable:false,writable:true,configurable:true});scene.add(v.g);nefPose(v);NEFS.push(v);}
+  if(P.abysse&&!NEFS.some(v=>v.t==='bathy')){const v=nefCree('bathy',80.5,108,80.5,0);L.push(v);Object.defineProperty(v,'g',{value:nefModele('bathy'),enumerable:false,writable:true,configurable:true});scene.add(v.g);NEFS.push(v);}}
+{const o=spawnKarts;spawnKarts=function(){const r=o.apply(this,arguments);try{merSetup();}catch(e){console.error('bateaux',e);}return r;};}
+function nefOk(v,x,y,z){const T=NEF[v.t];if(x<4||z<4||x>W-4||z>D-4||collidesBox(x,y,z,T.w,T.h))return false;return P.abysse||get(Math.floor(x),Math.floor(Math.min(y+.4,P.merTop-.5)),Math.floor(z))===ID.mer;}
+const nefPres=()=>{if(!S||inShip||ride||DRM)return null;let b=null,bd=3.9;for(const v of NEFS){const d=Math.hypot(v.x-pos.x,v.y+.6-pos.y,v.z-pos.z);if(d<bd){bd=d;b=v;}}return b;};
+function nefMonte(v){nef=v;ride=v;v.vx=v.vy=v.vz=0;clearMining();vel.x=vel.y=vel.z=0;yaw=v.yaw;tone(420,.14,'triangle',.05,1.3);const T=NEF[v.t];S.stats.nefV=S.stats.nefV||{};
+  if(!S.stats.nefV[v.t]){S.stats.nefV[v.t]=1;checkContracts();toast('À bord ! Avance avec les flèches (ou le joystick), et regarde où tu veux aller. '+(T.ferme?'Espace pour monter, Maj pour descendre. ':'')+(isTouch?'« Agir »':'U')+' pour sortir.',7000,true);}}
+function nefSort(){const v=nef,T=NEF[v.t];if(P.abysse){toast('Impossible de sortir ici : la pression est énorme ! Remonte d’abord.',3000);return;}
+  let b=null,bd=1e9;for(let r=1.6;r<5;r+=.7)for(let k=0;k<16;k++){const a=k/16*6.283,x=v.x+Math.cos(a)*r,z=v.z+Math.sin(a)*r;for(let y=P.merTop+3;y>=P.merTop;y--){if(!SOLID[get(Math.floor(x),y-1,Math.floor(z))]||collidesBox(x,y+.02,z,PW,PH))continue;const d=Math.hypot(r,y-v.y);if(d<bd&&Math.abs(y-v.y)<4){bd=d;b=[x,y+.02,z];}break;}}
+  if(!b){if(T.ferme&&merProf(v.y+1)>merLim()&&S.mode!=='libre'){toast('Trop profond pour sortir : la pression est trop forte ! Remonte d’abord.',3000);return;}b=[v.x+Math.cos(v.yaw)*2,v.y+.3,v.z-Math.sin(v.yaw)*2];if(collidesBox(b[0],b[1],b[2],PW,PH))b=[v.x,v.y+T.h+.1,v.z];}
+  nef=null;ride=null;[pos.x,pos.y,pos.z]=b;vel.x=vel.y=vel.z=0;if(!merIn(pos.x,pos.y,pos.z))setSafe();}
+function nefTick(dt){const v=nef,T=NEF[v.t];if(ride!==v){nef=null;return;}
+  const i=uiOpen()||sleeping?{f:0,s:0}:readInput(),e=P.mer&&!P.abysse&&P.mer.e,k=(keys.KeyX?1.5:1)*(e==='vite'?1.6:e==='colle'?.55:1),maxY=P.abysse?118:P.merTop-T.tir,sous=!!T.ferme&&v.y<maxY-.5;
+  const tr=((yaw-v.yaw+Math.PI*3)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;v.yaw+=tr*Math.min(1,dt*2.6);
+  const f=Math.max(-.5,Math.min(1,i.f)),cp=sous?Math.cos(pitch):1,sp=f*T.sp*k*cp,q=Math.min(1,dt*2.4),si=Math.max(-1,Math.min(1,i.s))*T.sp*.35*k;
+  v.vx+=(-Math.sin(v.yaw)*sp+Math.cos(v.yaw)*si-v.vx)*q;v.vz+=(-Math.cos(v.yaw)*sp-Math.sin(v.yaw)*si-v.vz)*q;
+  if(e==='courant'){const a=performance.now()/9000;v.vx+=Math.cos(a)*dt*2;v.vz+=Math.sin(a)*dt*2;}
+  if(T.ferme){const vy=((i.up?1:0)-(i.down?1:0))*T.vs+(sous||pitch<-.3?Math.sin(pitch)*f*T.sp*.9:0);v.vy+=(vy-v.vy)*q;}else v.vy=0;
+  const libre=!nefOk(v,v.x,v.y,v.z);
+  for(const a of ['x','z']){const o=v[a];v[a]+=v['v'+a]*dt;if(!nefOk(v,v.x,v.y,v.z)&&!libre){v[a]=o;if(Math.abs(v['v'+a])>5)tone(90,.15,'sine',.06,.6);v['v'+a]*=-.25;}}
+  if(T.ferme){const o=v.y;v.y=Math.min(maxY,v.y+v.vy*dt);if(!libre&&!nefOk(v,v.x,v.y,v.z)){v.y=o;v.vy=0;}
+    if(P.abysse){if(v.y>115.5){merGo('haut');return;}}
+    else if(v.y<2.2&&P.fosse&&Math.hypot(v.x-P.fosse.x,v.z-P.fosse.z)<P.fosse.r+1){if(v.t==='bathy'){merGo('bas');return;}v.y=2.2;warn('fosse','Les abysses commencent ici ! Il faut un bathyscaphe quantique pour descendre plus bas.');}
+    if(v.y<1.1)v.y=1.1;}
+  else v.y=maxY;
+  const t=performance.now()/1000,m=merProf(v.y+1);v.bo=sous?0:Math.sin(t*1.7)*.06;
+  if(T.ferme&&S.mode!=='libre'){if(sous&&!S.stats.masque)v.o2=Math.max(0,v.o2-dt);else v.o2=Math.min(T.air,v.o2+dt*40);
+    if(m>T.max){v.hp-=dt*7;shake=Math.max(shake,.12);warn('nefP','La coque craque ! Ce sous-marin ne résiste pas en dessous de '+T.max+' mètres. Il faut un bathyscaphe quantique.');}else if(!sous)v.hp=Math.min(T.hp,v.hp+dt*4);
+    if(v.o2>0&&v.o2<30)warn('nefO','Bientôt plus d’air à bord ! Remonte à la surface.');
+    if(v.hp<=0){v.hp=T.hp*.5;bigText('Coque percée !',2);toast('Ton '+T.n.toLowerCase()+' est remonté tout seul à la surface. Ballis rentre à la base.',5000);goHome();return;}}
+  pos.x=v.x;pos.y=v.y+v.bo+T.seat;pos.z=v.z;vel.x=vel.y=vel.z=0;nefPose(v);
+  const b=v.g.userData.b,hs=Math.hypot(v.vx,v.vz);b.rotation.z=Math.max(-.25,Math.min(.25,-tr*.3))+(sous?0:Math.sin(t*1.3)*.03);b.rotation.x=sous?pitch*.35*f:hs/T.sp*.06;
+  if(v.g.userData.r)v.g.userData.r.forEach((r,n)=>{r.rotation.y=Math.sin(t*3.2)*.55*(n?1:-1)*Math.min(1,hs);});if(v.g.userData.h)v.g.userData.h.rotation.z+=dt*(1+hs*2.5);if(v.g.userData.an){v.g.userData.an.rotation.y+=dt*(1+hs*.4);v.g.userData.an.rotation.x=Math.sin(t*.7)*.35;}
+  if(hs>2&&Math.random()<dt*hs*2.2)puff(v.x+Math.sin(v.yaw)*2+(Math.random()-.5),sous?v.y+1:P.merTop+.1,v.z+Math.cos(v.yaw)*2+(Math.random()-.5),sous?'#e8fbff':'#ffffff',(Math.random()-.5),sous?1.4:.8,(Math.random()-.5),sous?1.2:.6,sous?.5:.9);}
+{const k=kartTick;kartTick=function(dt){k.apply(this,arguments);if(DRM)return;if(nef)nefTick(dt);merTick(dt);};
+  const t=toggleRide;toggleRide=function(k){if(nef&&ride===nef){nefSort();return;}return t.apply(this,arguments);};
+  const u=useAction,f=friendPrompt,A=()=>isTouch?'« Agir »':'U';
+  useAction=function(){if(nef&&ride===nef){nefSort();return;}if(!npcFocus){const v=nefPres();if(v){nefMonte(v);return;}if(!f()&&merBord()){merBoire();return;}}return u.apply(this,arguments);};
+  friendPrompt=function(){if(nef&&ride===nef)return A()+' : sortir ('+NEF[nef.t].n+')';if(!npcFocus){const v=nefPres();if(v)return A()+' : monter à bord ('+NEF[v.t].n+')';}const r=f.apply(this,arguments);return r||(P.mer&&merBord()?A()+' : '+(P.mer.e==='biole'?'boire de la biole':'goûter'):r);};
+  const p=tryPlace;tryPlace=function(){const id=S.hotbar[S.sel],ty=Object.keys(NEF).find(k=>ID[k]&&ID[k]===id);if(!ty)return p.apply(this,arguments);if(DRM||ride)return false;
+    if(!P.mer||P.abysse){warn('nefN','Il faut une mer ou un océan pour mettre un bateau à l’eau. Il y a la mer de Biole, au sud de Balis.');return false;}if(!has(id)){warn('nefH','Tu n’en as plus.');return false;}
+    const d=lookDir(),l=Math.hypot(d[0],d[2])||1,T=NEF[ty],tmp={t:ty};for(let r=2.4;r<13;r+=.6){const x=pos.x+d[0]/l*r,z=pos.z+d[2]/l*r;let y=P.merTop-T.tir;if(!nefOk(tmp,x,y,z))continue;
+      const L=nefL(),o=L.find(v=>v.t===ty&&v.pl===PI_CUR);if(o&&S.mode==='libre'){o.x=x;o.y=y;o.z=z;o.yaw=yaw;nefPose(o);}else{L.push(nefCree(ty,x,y,z,yaw));if(S.mode!=='libre')S.inv[id]--;merSetup();renderHotbar();}
+      sfxSplash();toast(T.n+' à la mer ! Approche-toi et appuie sur '+(isTouch?'« Agir »':'U')+' pour monter.',3000);return true;}
+    warn('nefL','Regarde vers la mer, et approche-toi du bord'+(T.ferme?', là où c’est assez profond':'')+'.');return false;};
+  const c=etrDist;etrDist=function(){return nef?{barque:6.5,vedette:8,sousMarin:9.5,bathy:9}[nef.t]*(ETR.on?1.15:1):c();};
+  const g=goHome;goHome=function(){if(nef){nef=null;ride=null;}return g.apply(this,arguments);};}
+/* --- descendre dans les abysses, et remonter --- */
+const profK=()=>S.stats.profMer?'m'+profH():profH();
+{const o=genProf;genProf=function(Pl){Pl.abysse=!!(S&&S.stats.profMer&&MERS[profH()]&&MERS[profH()].ab);Pl.mer=Pl.abysse?MERS[profH()]:null;Pl.fosse=Pl.port=null;if(Pl.abysse)genAbysse(Pl);else o.apply(this,arguments);};
+  const s=profSwap;profSwap=function(how){if(P.prof&&P.abysse){const h=profH(),v=nefL().find(v=>v.t==='bathy'&&v.pl==='a'+h);nef=null;ride=null;if(v)v.pl=h;s.call(this,'base');S.stats.profMer=0;PLANETS[PROFP].abysse=false;PLANETS[PROFP].mer=null;
+        if(v&&P.fosse){v.x=P.fosse.x;v.z=P.fosse.z;v.y=how==='haut'?4:P.merTop-NEF.bathy.tir;nefPose(v);if(how==='haut'&&NEFS.includes(v)){nefMonte(v);pos.x=v.x;pos.y=v.y+.75;pos.z=v.z;}}return;}
+    if(!P.prof){profRange();S.stats.profMer=how==='abysse'?1:0;}if(how!=='abysse')return s.apply(this,arguments);
+    const h=PI_CUR,t=S.stats,T=JSON.stringify((t.profT||{})[h]||[]),n=t.prof||0,u=(t.profV||{})[h],v=nef;nef=null;ride=null;v.pl='a'+h;v.x=v.z=80.5;v.y=110;s.call(this,'creuse');t.prof=n;if(!u)delete t.profV[h];t.profT[h]=JSON.parse(T);
+    P.name='Abysses de '+PLANETS[h].name;t.abV=t.abV||{};t.abV[h]=1;if(NEFS.includes(v))nefMonte(v);pos.x=v.x;pos.y=v.y+.75;pos.z=v.z;checkContracts();};
+  const i=inBaseDome;inBaseDome=function(){return !P.abysse&&i.apply(this,arguments);};}
+function merGo(how){if(profBusy||warp||DRM||sleeping)return;profBusy=true;sleeping=true;clearInputs();const f=$('#sleepFade');f.style.opacity=1;tone(how==='bas'?300:160,.9,'sine',.05,how==='bas'?.35:2.4);
+  setTimeout(()=>{try{profSwap(how==='bas'?'abysse':'haut');}catch(e){console.error('abysses',e);}setTimeout(()=>{f.style.opacity=0;sleeping=false;profBusy=false;bigText(how==='bas'?'Les abysses':merMaj(P.mer?P.mer.n:'la surface'),2.4);
+    if(how==='bas')toast('Tu es dans les abysses de '+PLANETS[profH()].name+', à '+merProf(110)+' mètres ! Ici, seul le bathyscaphe quantique résiste. Pour remonter, monte tout en haut (Espace).',8000,true);},300);},600);}
+/* --- le monde des abysses --- */
+function genAbysse(Pl){SEEDH=profSeed();const R=mulberry32((profSeed()^0x0CEA)|0),PF=ID.rocheProf,AB=ID.rocheAbysse,SO=ID.socle,SN=ID.sableNoir,hm=new Int16Array(W*D);LUZ=null;BASE.y=100;
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){const ed=x<2||z<2||x>W-3||z>D-3,ra=Math.abs(vnoise(x*.025,5.5,z*.025)-.5),h=Math.max(4,Math.floor(8+fbm2(x*.03,z*.03)*34-(ra<.06?(.06-ra)*190:0)));hm[x+z*W]=h;
+    for(let y=0;y<H;y++)world[x+W*(z+D*y)]=ed||y<2||y>123?SO:y>120?PF:y>h?0:y===h?SN:y>26?PF:AB;}
+  const met=(x,y,z,id)=>{if(x>2&&z>2&&x<W-3&&z<D-3&&y>1&&y<119)world[idx(x,y,z)]=id;},h=(x,z)=>hm[Math.max(0,Math.min(W-1,x|0))+Math.max(0,Math.min(D-1,z|0))*W],al=()=>8+R()*(W-16)|0,loin=(x,z,r)=>Math.hypot(x-80,z-80)>r;
+  const L=[ID.champiLum,ID.mousseLum,ID.sonix,ID.givrix];
+  for(let n=0;n<700;n++){const x=al(),z=al(),y=2+R()*Math.max(1,h(x,z)-3)|0,id=[ID.titane,ID.diamant,ID.or,ID.saphir,ID.rubis][R()*5|0];for(let k=0;k<4;k++)if(y+(k&1)<h(x,z))met(x+(k>>1),y+(k&1),z,id);}
+  // des aiguilles de roche géantes, avec des lumières tout en haut
+  for(let n=0;n<17;n++){const x=al(),z=al(),r=2.5+R()*3.5,t=44+R()*46;if(!loin(x,z,16))continue;for(let y=2;y<t;y++){const q=r*(1-(y/t)*.72)+Math.sin(y*.5+n)*.4;for(let c=-7;c<=7;c++)for(let a=-7;a<=7;a++)if(Math.hypot(a,c)<q&&!get(x+a,y,z+c))met(x+a,y,z+c,y>30?PF:AB);if(y%9===4){const a=R()*6.283;met(Math.round(x+Math.cos(a)*q),y,Math.round(z+Math.sin(a)*q),L[n%4]);}}for(let k=0;k<5;k++)met(x+(k%3)-1,(t|0)+(k>>1),z+(k&1),L[n%4]);}
+  // des arches
+  for(let n=0;n<6;n++){const x=al(),z=al(),r=9+R()*7,w=R()*3.14;if(!loin(x,z,12))continue;const y=Math.min(h(x+Math.cos(w)*r,z+Math.sin(w)*r),h(x-Math.cos(w)*r,z-Math.sin(w)*r))-1;for(let t=0;t<=3.15;t+=.05){const X=x+Math.cos(t)*Math.cos(w)*r,Z=z+Math.cos(t)*Math.sin(w)*r,Y=y+Math.sin(t)*r*1.2;for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++)met(Math.round(X+a),Math.round(Y+b),Math.round(Z+c),PF);if(R()<.2)met(Math.round(X),Math.round(Y-2),Math.round(Z),ID.mousseLum);}}
+  // des forêts de coraux qui brillent
+  for(let n=0;n<26;n++){const X=al(),Z=al();for(let k=0;k<22;k++){const x=Math.round(X+(R()-.5)*17),z=Math.round(Z+(R()-.5)*17),y=h(x,z)+1,t=1+(R()*6|0),id=R()<.45?ID.corail:L[(n+k)%2];if(get(x,y,z))continue;for(let q=0;q<t;q++)met(x,y+q,z,id===ID.corail?ID.corail:q===t-1?id:ID.corail);}}
+  // des cheminées qui soufflent des bulles chaudes
+  Pl.vents=[];for(let n=0;n<9;n++){const x=al(),z=al(),y=h(x,z),t=5+R()*6|0;for(let q=0;q<t;q++){const r=2.6-q*.28;for(let c=-3;c<=3;c++)for(let a=-3;a<=3;a++)if(Math.hypot(a,c)<r)met(x+a,y+q,z+c,ID.obsidienne);}met(x,y+t,z,ID.pyrix);Pl.vents.push([x+.5,y+t+1.2,z+.5]);}
+  // des ruines très anciennes, avec un trésor
+  for(let n=0;n<4;n++){const q=R()*6.283,l=24+R()*36,x=80+Math.cos(q)*l|0,z=80+Math.sin(q)*l|0;const y=h(x,z);for(let c=-9;c<=9;c++)for(let a=-9;a<=9;a++){if(Math.hypot(a,c)>9.4)continue;for(let q=1;q<=y;q++)if(!get(x+a,q,z+c))met(x+a,q,z+c,AB);met(x+a,y,z+c,ID.pierreAncienne);for(let q=1;q<13;q++)met(x+a,y+q,z+c,0);}
+    for(let k=0;k<8;k++){const a=k/8*6.283,X=Math.round(x+Math.cos(a)*7),Z=Math.round(z+Math.sin(a)*7),t=4+R()*6|0;for(let q=1;q<=t;q++)met(X,y+q,Z,ID.pierreAncienne);if(k%2)met(X,y+t+1,Z,ID.solarix);}
+    for(let q=1;q<=2;q++)for(let c=-2+q;c<=2-q;c++)for(let a=-2+q;a<=2-q;a++)met(x+a,y+q,z+c,ID.quartz);met(x,y+3,z,ID.coffre);}
+  const tas=(id,n,t)=>{for(let k=0;k<n;k++){const x=al(),z=al(),y=h(x,z)+1;if(get(x,y,z)||!get(x,y-1,z))continue;for(let q=0;q<t;q++)met(x+(q&1),y+(q>>1),z,id);}};tas(ID.thorix,16,3);tas(ID.ombrix,13,2);tas(ID.perle,42,1);
+  for(let y=100;y<119;y++)for(let c=-5;c<=5;c++)for(let a=-5;a<=5;a++)met(80+a,y,80+c,0);
+  Pl.salles=[];Pl.nid=null;Pl.CH=[];luz76();}
+/* --- la couleur sous la surface --- */
+const merCol=new THREE.Color();let merFog=()=>{};
+{const v=()=>{const M=P.mer;if(M.e==='arc')merCol.setHSL((performance.now()/20000)%1,.75,.62);else merCol.set(M.c);return merCol;};
+  merFog=function(){if(!P.mer||DRM)return;const y=camera.position.y;
+    if(P.abysse){const d=Math.max(0,Math.min(1,(117-y)/105)),c=v();skyCol.copy(c).multiplyScalar(.62-.36*d);_c1.set('#ffffff').lerp(c,.22).multiplyScalar(2-.35*d);scene.fog.near=12;scene.fog.far=(P.mer.e==='encre'?46:P.mer.e==='clair'?105:82)-14*d;}
+    else if(merIn(camera.position.x,y,camera.position.z)){const d=Math.max(0,Math.min(1,(P.merTop-y)*P.merM/2600)),c=v(),e=P.mer.e;skyCol.copy(c).multiplyScalar(.82-.5*d);_c1.set('#ffffff').lerp(c,.4).multiplyScalar(.95-.35*d);scene.fog.near=1;scene.fog.far=e==='encre'?9:e==='clair'?64:32-10*d;}
+    else return;renderer.setClearColor(skyCol,1);scene.fog.color.copy(skyCol);for(let k=0;k<3;k++)MATS[k].color.copy(_c1);};}
+/* --- les créatures des mers et des abysses --- */
+Object.assign(MOBT,{
+  bulleur:{name:'Bulleur',hp:4,sp:1.5,calm:1,passive:1,mer:1,fly:1,w:1,h:1,drop:[],col:'#e8fbff',grp:'p'},
+  nagidou:{name:'Nagidou',hp:3,sp:3,calm:1,passive:1,mer:1,fly:1,w:.7,h:.6,drop:[],col:'#ffd23a',grp:'p'},
+  croktou:{name:'Croktou',hp:9,sp:4.2,aggro:12,mer:1,fly:1,dmg:9,w:1.2,h:1,drop:[['perle',1]],col:'#ff8a3a',grp:'p'},
+  lanterneau:{name:'Lanterneau',hp:4,sp:1.4,calm:1,passive:1,mer:1,fly:1,w:1,h:1.4,drop:[],col:'#fff27a',grp:'p'},
+  ruban:{name:'Ruban électrique',hp:20,sp:6,aggro:22,mer:1,fly:1,dmg:12,w:1,h:.9,drop:[['perle',2],['solarix',2]],col:'#63f3ff',grp:'p'},
+  cloche:{name:'Cloche-lune',f:1,hp:16,sp:1.6,aggro:13,mer:1,fly:1,dmg:14,w:2.2,h:2.6,drop:[['sonix',3],['perle',1]],col:'#ff9ae4',grp:'p'},
+  gobenuit:{name:'Gobe-nuit',hp:34,sp:5,aggro:24,mer:1,fly:1,dmg:18,w:2.8,h:2.4,drop:[['ombrix',2],['perle',3]],col:'#9a5aff',grp:'p'},
+  colosse:{name:'Colosse des abysses',hp:160,sp:3.2,aggro:30,mer:1,fly:1,dmg:32,w:7.5,h:6,drop:[['perle',15],['thorix',12],['ombrix',8],['diamant',5]],col:'#3affb0',grp:'p'}});
+Object.assign(MOBM,{mb:new THREE.MeshLambertMaterial({color:0xe8fbff,transparent:true,opacity:.6,depthWrite:false}),mN:[ML(0xffd23a),ML(0xff6a8a),ML(0x5adf8a),ML(0x6a9aff)],mNf:ML(0xffffff),mc:ML(0xc85a2a),mc2:ML(0x8a3414),ml:ML(0x3a4a6a),mlG:MBc(0xfff27a),mr:ML(0x1a5a8a),mrG:MBc(0x63f3ff),mh:ML(0xc87ab8),mhG:MBc(0xffc8f0),mg:ML(0x2c2448),mg2:ML(0x463a70),mgG:MBc(0xb88aff),mk:ML(0x24544e),mk2:ML(0x18403a),mkG:MBc(0x3affb0),mI:MBc(0x101018)});
+{const o=makeMob;makeMob=function(type){if(!MOBT[type]||!MOBT[type].mer)return o.apply(this,arguments);const g=new THREE.Group(),b=grp(g,0,0,0),a={b},M=MOBM,S2=[-1,1],B=a.body=grp(b,0,MOBT[type].h/2,0),oeil=(z,x,y,t,m)=>{for(const s of S2){bx(B,t,t,.08,m||M.mNf,s*x,y,z);bx(B,t*.45,t*.55,.06,M.mI,s*x,y,z-.05);}};
+    if(type==='bulleur'){bx(B,.9,.9,.9,M.mb,0,0,0);bx(B,.4,.4,.4,M.mhG,0,0,.1);oeil(-.47,.2,.1,.18);a.f=S2.map(s=>{const f=grp(B,s*.45,0,0);bx(f,.4,.1,.5,M.mb,s*.2,0,0);return f;});}
+    else if(type==='nagidou'){const m=M.mN[Math.random()*4|0];bx(B,.5,.45,.7,m,0,0,0);bx(B,.3,.2,.3,M.mNf,0,-.18,0);oeil(-.37,.14,.06,.13);a.f=S2.map(s=>{const f=grp(B,s*.25,0,.1);bx(f,.45,.06,.3,m,s*.22,0,0);return f;});a.q=grp(B,0,0,.35);bx(a.q,.08,.5,.3,m,0,0,.15);}
+    else if(type==='croktou'){bx(B,1.1,.55,1.1,M.mc,0,.2,0);bx(B,.8,.2,.8,M.mc2,0,.55,.05);a.m=grp(B,0,-.02,.4);bx(a.m,1.05,.3,1.05,M.mc2,0,-.2,-.42);oeil(-.57,.3,.3,.2,M.mlG);a.f=S2.map(s=>{const f=grp(B,s*.55,.05,.1);bx(f,.55,.1,.5,M.mc,s*.26,0,0);return f;});a.q=grp(B,0,.15,.55);bx(a.q,.12,.6,.4,M.mc2,0,0,.2);}
+    else if(type==='lanterneau'){bx(B,.8,.8,.8,M.ml,0,-.1,0);bx(B,.55,.5,.84,M.mlG,0,-.1,0);bx(B,.5,.2,.5,M.ml,0,.4,0);oeil(-.44,.2,-.05,.14);a.t=[];for(let k=0;k<4;k++){const f=grp(B,(k&1?.25:-.25),-.5,k>1?.25:-.25);bx(f,.08,.7,.08,M.mlG,0,-.35,0);a.t.push(f);}}
+    else if(type==='ruban'){bx(B,.9,.7,1,M.mr,0,0,0);bx(B,.94,.14,.8,M.mrG,0,.2,0);oeil(-.52,.24,.05,.2,M.mrG);a.segs=[];for(let k=0;k<9;k++){const w=grp(g,0,0,(k+1)*1.05),r=1-k*.07;bx(w,.8*r,.6*r,.9,M.mr,0,.45,0);bx(w,.2,.12,.92,M.mrG,0,.45+.34*r,0);bx(w,1.7*r,.05,.4,M.mrG,0,.45,0);a.segs.push(w);}}
+    else if(type==='cloche'){bx(B,1.3,.4,1.3,M.mh,0,1,0);bx(B,1.8,.8,1.8,M.mh,0,.5,0);bx(B,2.2,.4,2.2,M.mh,0,0,0);bx(B,2.24,.12,2.24,M.mhG,0,-.18,0);oeil(-.93,.4,.5,.26);a.m=grp(B,0,.2,0);bx(a.m,.14,1,.14,M.mhG,0,-.5,0);bx(a.m,.5,.4,.5,M.mhG,0,-1.1,0);a.t=[];for(let k=0;k<4;k++){const f=grp(B,k&1?.9:-.9,-.2,k>1?.9:-.9);bx(f,.12,1.2,.12,M.mh,0,-.6,0);a.t.push(f);}}
+    else if(type==='gobenuit'){bx(B,2.6,1.2,2.4,M.mg,0,.5,.1);bx(B,2,.5,2,M.mg2,0,1.2,.2);a.m=grp(B,0,-.1,1);bx(a.m,2.5,.7,2.3,M.mg2,0,-.4,-.9);bx(B,2.1,.1,1.8,M.mgG,0,-.12,0);oeil(-1.14,.7,.7,.4,M.mgG);a.f=S2.map(s=>{const f=grp(B,s*1.3,.4,.2);bx(f,1.1,.16,1,M.mg2,s*.5,0,0);return f;});a.q=grp(B,0,.4,1.3);bx(a.q,.3,1.6,1,M.mg2,0,0,.5);const l=grp(B,0,1.4,-.6);bx(l,.1,.9,.1,M.mg2,0,.4,0);bx(l,.34,.34,.34,M.mgG,0,.95,-.2);}
+    else{bx(B,6,3.4,7,M.mk,0,0,0);bx(B,5,4.4,5.6,M.mk,0,.1,.2);bx(B,4,.8,4.6,M.mk2,0,2.5,.3);for(let k=0;k<4;k++)bx(B,.8,1.2-k*.2,.8,M.mkG,0,3.2-k*.15,-1.4+k*1.3);oeil(-3.55,1.7,.7,.8,M.mkG);bx(B,3,.24,.1,M.mI,0,-.7,-3.52);for(const s of S2)for(let k=0;k<3;k++)bx(B,.1,.5,.9,M.mkG,s*3.05,.2,-1.8+k*1.8);a.f=S2.map(s=>{const f=grp(B,s*3,-.4,.4);bx(f,3.4,.4,2.6,M.mk2,s*1.6,0,0);bx(f,1,.42,2,M.mkG,s*3,0,0);return f;});a.q=grp(B,0,.2,3.4);bx(a.q,1.4,1.6,2,M.mk,0,0,1);bx(a.q,4,.4,1.6,M.mk2,0,0,2.6);}
+    return{g,a};};
+  const s=mobStep;mobStep=function(m,dt,dx,dz,dist){const T=m.T;if(!T.mer||m.stun>0||m.leave)return s.apply(this,arguments);m.t+=dt;m.cd-=dt;if(m.flash>0)m.flash-=dt;
+    const ty=pos.y+.5,dy=ty-(m.y+T.h/2),d=Math.hypot(dx,dy,dz),calme=T.passive||inShip||P.mer&&P.mer.e==='calme',vu=!calme&&(P.abysse||merSous||nef||merIn(pos.x,pos.y,pos.z))&&d<T.aggro&&!sleeping;let gx,gy,gz,sp=T.sp;
+    if(vu&&m.cd<.6){gx=pos.x;gy=ty-T.h/2;gz=pos.z;}else{m.orb+=dt*.35;if(!m.g0||m.wt<0){m.wt=4+Math.random()*5;const a=Math.random()*6.283,r=4+Math.random()*9;m.g0=[(vu?pos.x:m.x)+Math.cos(a)*r,m.y+(Math.random()-.5)*6,(vu?pos.z:m.z)+Math.sin(a)*r];}m.wt-=dt;[gx,gy,gz]=m.g0;sp*=vu?.9:.5;}
+    if(!P.abysse)gy=Math.min(gy,P.merTop-T.h-.2);const ex=gx-m.x,ey=gy-m.y,ez=gz-m.z,l=Math.hypot(ex,ey,ez)||1,k=Math.min(1,dt*2.2),v=Math.min(sp,l*1.5);m.vx+=(ex/l*v-m.vx)*k;m.vy+=(ey/l*v-m.vy)*k;m.vz+=(ez/l*v-m.vz)*k;
+    const bon=(x,y,z)=>merIn(x,y+T.h*.5,z)&&merIn(x,y+.05,z)&&!collidesBox(x,y,z,Math.min(1.6,T.w*.45),T.h*.8);
+    for(const a of ['x','y','z']){const o=m[a];m[a]+=m['v'+a]*dt;if(!bon(m.x,m.y,m.z)){m[a]=o;m['v'+a]*=-.3;if(a!=='y')m.vy+=dt*6;if(!vu)m.wt=Math.min(m.wt,.4);}}
+    const hs=Math.hypot(m.vx,m.vz);if(hs>.25){const w=((Math.atan2(-m.vx,-m.vz)-m.yaw+Math.PI*3)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;m.yaw+=w*Math.min(1,dt*3);}
+    if(vu&&m.cd<=0&&d<T.w*.5+(nef?2.6:1.3)){m.cd=1.7;m.vx-=dx/(dist||1)*5;m.vz-=dz/(dist||1)*5;hurt(T.dmg,'Aïe ! '+T.name+' attaque Ballis !');if(m.type==='ruban'||m.type==='cloche')for(let q=0;q<10;q++)puff(pos.x,pos.y+.6,pos.z,T.col,(Math.random()-.5)*6,(Math.random()-.5)*6,(Math.random()-.5)*6,.35,1);}
+    if(m.type==='bulleur'&&d<1.9&&merSous&&m.cd<=0){m.cd=6;S.sv.o2=Math.min(S.o2max,S.sv.o2+40);tone(900,.2,'sine',.05,1.5);toast('Le Bulleur t’a donné une grosse bulle d’air !',1800);}
+    const A=m.a,t=m.t,q=1+hs*.6;A.body.rotation.x=Math.max(-.5,Math.min(.5,m.vy*.12));if(A.f)A.f.forEach((f,n)=>{f.rotation.z=Math.sin(t*3*q/Math.sqrt(T.w))*.45*(n?1:-1);});if(A.q)A.q.rotation.y=Math.sin(t*4*q/Math.sqrt(T.w))*.4;if(A.t)A.t.forEach((f,n)=>{f.rotation.x=Math.sin(t*2+n)*.3;f.rotation.z=Math.cos(t*1.6+n*2)*.2;});if(A.m)A.m.rotation.x=m.type==='cloche'?Math.sin(t*2.5)*.4:vu&&d<T.w+4?.25+Math.sin(t*7)*.2:.05;if(A.segs)b75(m);placeMob(m);};
+  const p=mobProfile;mobProfile=function(){if(P.abysse)return null;return p.apply(this,arguments);};}
+let merSp=2,merVu=0,colT=0;
+function merPeuple(){const max=P.abysse?13:7,n=mobs.filter(m=>m.T.mer);for(const m of n)if(Math.hypot(m.x-pos.x,m.y-pos.y,m.z-pos.z)>(m.type==='colosse'?95:62))removeMob(m);if(n.length>=max)return;
+  const M=P.mer,h=PI_CUR===PROFP?profH():PI_CUR;let L;if(P.abysse){const b=pos.y<70;L=b?['lanterneau','lanterneau','ruban','ruban','cloche','gobenuit','gobenuit','nagidou']:['lanterneau','lanterneau','nagidou','nagidou','cloche','ruban'];}else L=M.m>=200&&M.e!=='calme'?['nagidou','nagidou','bulleur','croktou']:['nagidou','nagidou','nagidou','bulleur'];
+  if(P.abysse&&pos.y<62&&Date.now()-colT>9e5&&!mobs.some(m=>m.type==='colosse')&&Math.random()<.12)L=['colosse'];const t=L[Math.random()*L.length|0],T=MOBT[t];
+  for(let k=0;k<12;k++){const a=Math.random()*6.283,r=(P.abysse?18:9)+Math.random()*18,x=pos.x+Math.cos(a)*r,z=pos.z+Math.sin(a)*r,y=P.abysse?Math.max(6,Math.min(110,pos.y+(Math.random()-.5)*20)):P.merTop-T.h-.5-Math.random()*4;if(x<5||z<5||x>W-5||z>D-5||!merIn(x,y,z)||!merIn(x,y+T.h*.8,z)||collidesBox(x,y,z,T.w*.6,T.h))continue;
+    const nb=t==='nagidou'?4:1;for(let q=0;q<nb;q++){const X=x+(q&1)*1.2,Z=z+(q>>1)*1.2;if(merIn(X,y,Z)&&!collidesBox(X,y,Z,T.w*.5,T.h))spawnMob(t,X,y,Z);}
+    if(t==='colosse'){colT=Date.now();bigText('Le Colosse des abysses !',2.4);tone(42,1.6,'sine',.12,.6);toast('Il est énorme ! Tire avec le pistolet laser, ou remonte vite.',4500);}break;}}
+/* --- le panneau de plongée --- */
+const MHUD=document.createElement('div');MHUD.id='mer77';MHUD.hidden=true;MHUD.style.cssText='position:fixed;left:50%;top:92px;transform:translateX(-50%);padding:6px 11px;border-radius:8px;background:rgba(10,18,30,.82);color:#fff;font:700 13px sans-serif;pointer-events:none;z-index:6;text-align:center;white-space:nowrap';
+MHUD.innerHTML='<div></div><div style="height:6px;border-radius:3px;background:#24344a;margin-top:4px;overflow:hidden"><i style="display:block;height:6px"></i></div><div style="font-weight:600;font-size:12px;margin-top:3px"></div>';document.body.appendChild(MHUD);
+{const st=document.createElement('style');st.textContent='#mer77[hidden]{display:none!important}body.etroit #mer77{font-size:11px!important;padding:4px 8px!important;top:128px!important}';document.head.appendChild(st);}
+const merN=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' ');
+function merHud(){const f=nef&&NEF[nef.t].ferme,on=S&&playing&&!DRM&&!sleeping&&P.mer&&(merSous||f);MHUD.hidden=!on;if(!on)return;const y=f?nef.y+1:pos.y+PH*.8,m=merProf(y),lim=f?NEF[nef.t].max:merLim(),p=1+m/10,r=lim>1e6?Math.min(.9,m/12000):Math.min(1,m/lim),C=MHUD.children;
+  C[0].textContent=merN(m)+' m · pression '+merN(p);C[1].firstChild.style.width=Math.round(r*100)+'%';C[1].firstChild.style.background=r>=1?'#ff3a4a':r>.75?'#ffb52e':'#3ad8b0';
+  C[2].textContent=f?(S.stats.masque||S.mode==='libre'?'air illimité':'air '+Math.floor(nef.o2/60)+' min '+String(Math.floor(nef.o2%60)).padStart(2,'0'))+' · coque '+Math.max(0,Math.round(nef.hp/NEF[nef.t].hp*100))+' %':S.stats.masque||S.mode==='libre'?'air illimité':r>=1?'Trop profond ! Remonte !':'air '+Math.round(S.sv.o2/S.o2max*100)+' %';}
+let merH=0;
+function merTick(dt){if(!P.mer){merSous=false;if(!MHUD.hidden)MHUD.hidden=true;return;}
+  const f=nef&&NEF[nef.t].ferme;if(P.abysse&&!nef&&!profBusy&&!sleeping&&!inShip){const v=NEFS.find(v=>v.t==='bathy');if(v){if(!nefOk(v,v.x,v.y,v.z)){v.x=v.z=80.5;v.y=110;}nefMonte(v);}}
+  merSous=!f&&merTete();
+  if(merSous&&S.mode!=='libre'){const m=merProf(pos.y+PH*.8),l=merLim();if(!S.stats.masque&&P.mer.e!=='bulle')S.sv.o2=Math.max(0,S.sv.o2-dt*3.2);if(m>l){drain(dt*(5+(m-l)/80));warn('press','La pression est trop forte ! Remonte. '+(S.stats.masque?'Plus bas, il faut un sous-marin.':'Avec le masque d’oxygène, tu peux descendre à 250 mètres.'));}}
+  if((merT-=dt)<0){merT=.5;if(!nef&&!inShip&&merIn(pos.x,pos.y+.4,pos.z))merEffet(P.mer.e);if(P.vents&&P.abysse)for(const [x,y,z] of P.vents)if(Math.hypot(x-pos.x,y-pos.y,z-pos.z)<50)for(let k=0;k<3;k++)puff(x+(Math.random()-.5),y,z+(Math.random()-.5),k?'#e8fbff':'#ff9a5a',(Math.random()-.5)*.5,2.5+Math.random()*2,(Math.random()-.5)*.5,2.4,.7,.995);
+    if((merSous||f&&(P.abysse||nef.y<P.merTop-3))&&Math.random()<.5)puff(pos.x+(Math.random()-.5)*.6,pos.y+1.2,pos.z+(Math.random()-.5)*.6,'#e8fbff',0,1.4,0,1.4,.4,.995);}
+  if((merSp-=dt)<0){merSp=P.abysse?1.1:2.2;if(!inShip&&(P.abysse||Math.hypot(...(([x,z])=>[x-pos.x,z-pos.z])(merXZ(P.merCote,Math.max(4,Math.min(155,merUV(P.merCote,pos.x,pos.z)[0])),Math.min(P.port.v-6,Math.max(4,merUV(P.merCote,pos.x,pos.z)[1])))))<26))merPeuple();}
+  if((merH-=dt)<0){merH=.15;merHud();
+    // la première fois au bord de chaque mer
+    if(!P.abysse&&!inShip&&merUV(P.merCote,pos.x,pos.z)[1]<P.port.v+6){const V=S.stats.merV=S.stats.merV||{};if(!V[PI_CUR]){V[PI_CUR]=1;bigText(merMaj(P.mer.n),2.6);toast(merMaj(P.mer.n)+' : '+MER_FX[P.mer.e]+'. Profondeur : '+merN(P.mer.m)+' mètres'+(P.mer.ab?', et des abysses en dessous !':'.'),7000,true);checkContracts();}}}}
+// on annonce la mer en arrivant sur la planète
+let merAn=-1;setInterval(()=>{try{if(!S||!playing||sleeping||DRM||uiOpen()||inShip||!P.mer||P.abysse||merAn===PI_CUR)return;const V=S.stats.merV||{};if(V[PI_CUR]){merAn=PI_CUR;return;}if(++merVu<(PI_CUR?4:14))return;merVu=0;merAn=PI_CUR;toast(PI_CUR?'Cette planète a un océan : '+P.mer.n+' ! Il est '+MER_DIR[P.merCote]+' de la base, avec une barque.':'Il y a une mer de biole au sud de la base ! Suis les lampes jusqu’au port : des barques t’attendent.',7000,true);}catch(e){}},1000);
+/* --- le capitaine du port, et la carte des océans --- */
+SHOPS.port={titre:'Cabane du Capitaine · bateaux et sous-marins',buy:[['vedette',40],['sousMarin',120],['reservoir',8],['verre',3]]};
+{const N=[{id:'capbiole',name:'Capitaine Glouglou',at:[4,37],perso:'savant',shop:'port',look:{fur:'#ffb070',helmet:'#2a5ad8',coat:'#f4f6f8'},hi:'Ohé, moussaillon ! Bienvenue au port de Balis. Les barques sont gratuites : saute dedans et va te promener !',
+    lines:['La biole est extra propre : on peut la boire tout de suite, sans la filtrer. J’en bois dix verres par jour !','Notre mer n’est pas très profonde : 60 mètres seulement. Mais il y a des océans bien plus profonds sur d’autres planètes !','Sous l’eau, surveille ton air et la pression. Avec le masque d’oxygène, l’air est illimité : il se fabrique à l’atelier.','Pour aller dans les abysses, il faut un bathyscaphe quantique. On le fabrique avec un sous-marin, du titane, du thorix et de l’ombrix.','La carte des océans est sur l’ordinateur. Il y en a '+(Object.keys(MERS).length-1)+' dans tout l’univers, tous différents !']}];
+  for(const n of N){NPCS.push(n);NPC_BY[n.id]=n;}}
+SITES.push(['oceans','','La carte des océans','Leurs noms, leurs couleurs et leurs secrets']);
+SITE_R.oceans=b=>{const V=S.stats.merV||{},A=S.stats.abV||{},K=Object.keys(MERS).map(Number).sort((x,y)=>x-y);pcHead(b,'','La carte des océans','Les océans sont rares. Tu en as vu '+K.filter(k=>V[k]).length+' sur '+K.length,'#ff9a2e');
+  for(const k of K){const M=MERS[k],r=el_('div','pc-sub','<span style="display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-2px;background:'+M.c+'"></span><b>'+esc(merMaj(M.n))+'</b> · planète '+esc(PLANETS[k].name)+' · '+merN(M.m)+' m'+(M.ab?' · abysses à '+merN(M.ab)+' m'+(A[k]?' (explorées !)':''):'')+'<br>'+(V[k]?esc(merMaj(MER_FX[M.e])):'Son effet est un secret : va le découvrir !'));r.style.margin='8px 0';b.append(r);}};
+CONTRACTS.push({id:'biole1',t:'Glou glou !',d:'Bois de la biole à la mer de Balis (touche U au bord)',goal:1,val:()=>S.stats.biole||0},{id:'mers3',t:'Marin des étoiles',d:'Découvre 3 mers ou océans',goal:3,val:()=>Object.keys(S.stats.merV||{}).length},{id:'abysse1',t:'Au fond du fond',d:'Descends dans des abysses avec le bathyscaphe quantique',goal:1,val:()=>Object.keys(S.stats.abV||{}).length});
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
