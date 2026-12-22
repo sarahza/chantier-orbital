@@ -46,10 +46,11 @@ zum x : 1 -> 24 {
 blip "Et voilà !"
 ```
 
-- **Un écran à programmer** : dessine point par point et fabrique tes propres jeux, avec les flèches ou les boutons.
-- **L'Extracodeur code tout seul** : dis-lui « un serpent », « un cœur rose » ou « une tour de 12 en verre », et il écrit le programme devant toi. Il sait aussi réparer beaucoup de fautes. C'est un petit programme du jeu, pas une vraie intelligence artificielle : il ne connaît que certaines choses.
+- **Un écran à programmer** : dessine, écris, fais bouger des personnages et fabrique tes propres jeux, avec les flèches ou les boutons, et en grand si tu veux.
+- **L'Extracodeur code tout seul, et il grandit** : au début, c'est Gribouille, tout petit, qui se trompe souvent. Plus tu codes, plus il apprend ! Entraîne-le pendant 7 générations : il passe des petits messages aux dessins, puis au serpent, au casse-briques, au vaisseau spatial, au labyrinthe et à une grande aventure avec des monstres.
+- **Apprends-lui tes programmes**, demande-lui de changer ton code (« plus vite », « en bleu », « 5 vies ») ou de réparer tes fautes. C'est un petit programme du jeu, pas une vraie intelligence artificielle : il ne connaît que certaines choses.
 - **Bidul**, un petit robot volant, construit dans ton monde ce que tu programmes. « Annuler la construction » remet tout comme avant.
-- **9 leçons** pour apprendre, **9 programmes tout prêts** et **7 défis** qui rapportent des dollars Balis.
+- **10 leçons** pour apprendre, **10 programmes tout prêts** et **7 défis** qui rapportent des dollars Balis.
 - Tu t'es trompé ? Le jeu te dit à quelle ligne et t'aide à corriger.
 - Pour l'ouvrir : un ordinateur, la touche **C**, ou le bouton « Code » en haut de l'écran.
 

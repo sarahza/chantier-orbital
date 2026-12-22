@@ -12344,6 +12344,354 @@ try{renderGalBtns();}catch(e){}
 /* --- un contrat pour les grands voyageurs --- */
 CONTRACTS.push({id:'galaxies7',t:'Grand voyageur',d:'Visite 4 des 7 nouvelles galaxies (Triangle, Sombrero, la Roue, Bonbons…)',goal:4,val:()=>GALS68.filter(g=>PLANETS.some(p=>p.gal===g&&S.visited[p.i])).length});
 
+/* ================= Version 70 : les grands jeux écrits en CodingBalis ================= */
+// Ces programmes sont de vrais programmes CodingBalis : l'Extracodeur les écrit quand il a assez grandi, et on peut tout y changer.
+const CB_JEUX={
+attrape:String.raw`~ je prépare l'écran et le héros
+gizo 48, 40
+x <- 22
+points <- 0 ; vies <- 3
+objets <- []
+attente <- 0
+vitesse <- @VIT@
+zuzu vies > 0 {
+  ~ les touches font bouger le héros
+  kwi pousk("gauche") { x <- maxi(1, x - 1.5) }
+  kwi pousk("droite") { x <- mini(44, x + 1.5) }
+  ~ de nouveaux objets tombent du ciel
+  attente <- attente - 1
+  kwi attente <= 0 {
+    plu objets, [dai(2, 45), 7]
+    attente <- maxi(8, 30 - points)
+  }
+  flak "@FOND@"
+  reste <- []
+  zum o @ objets {
+    o[2] <- o[2] + vitesse
+    kwi o[2] > 33 & abz(o[1] - x - 1) < 5 {
+      @TOUCHE@
+    } ba kwi o[2] > 39 {
+      @RATE@
+    } ba {
+      figu o[1], o[2], [" X ", "XXX", " X "], "@OBJET@"
+      plu reste, o
+    }
+  }
+  objets <- reste
+  ~ je dessine le héros et les points
+  figu x, 36, ["X   X", "XXXXX", "XnXnX", "XXXXX"], "@HEROS@"
+  figu x + 1, 38, ["n n"]
+  pavu 1, 1, 48, 6, "noir"
+  skrib 2, 1, points, "blanc"
+  skrib 34, 1, "V " + vies, "rouge"
+  zwip
+}
+skrib 8, 18, "PERDU !", "blanc"
+ding 180, 0.5
+blip "Tu as", points, "points !"`,
+briques:String.raw`~ je prépare les briques et la balle
+gizo 48, 40
+teintes <- ["rouge", "orange", "jaune", "vert", "cyan"]
+briques <- gril(8, 5, yup)
+reste <- 40 ; vies <- 3 ; points <- 0
+px <- 20
+bx <- 24 ; by <- 30 ; vx <- 0.4 ; vy <- -0.7
+zuzu vies > 0 & reste > 0 {
+  ~ la raquette suit les flèches
+  kwi pousk("gauche") { px <- maxi(1, px - 1.4) }
+  kwi pousk("droite") { px <- mini(40, px + 1.4) }
+  bx <- bx + vx
+  by <- by + vy
+  ~ la balle rebondit sur les murs
+  kwi bx < 1 { bx <- 1 ; vx <- abz(vx) }
+  kwi bx > 48 { bx <- 48 ; vx <- 0 - abz(vx) }
+  kwi by < 7 { by <- 7 ; vy <- abz(vy) }
+  ~ la balle touche la raquette
+  kwi vy > 0 & by >= 36 & by < 38 & bx >= px - 1 & bx <= px + 9 {
+    vy <- 0 - abz(vy) * 1.02
+    vx <- (bx - px - 4) / 6
+    ding 330, 0.03
+  }
+  ~ la balle casse les briques
+  cb <- plat((bx - 1) / 6) + 1
+  lb <- plat((by - 7) / 3) + 1
+  kwi lb >= 1 & lb <= 5 & cb >= 1 & cb <= 8 {
+    kwi briques[lb][cb] {
+      briques[lb][cb] <- nop
+      vy <- 0 - vy
+      reste <- reste - 1
+      points <- points + 10
+      ding 660, 0.03
+    }
+  }
+  kwi by > 41 {
+    vies <- vies - 1
+    bx <- px + 4 ; by <- 30 ; vx <- dai([-0.4, 0.4]) ; vy <- -0.7
+    ding 160, 0.2
+  }
+  ~ je dessine tout
+  flak "noir"
+  zum l : 1 -> 5 {
+    zum c : 1 -> 8 {
+      kwi briques[l][c] { pavu (c - 1) * 6 + 1, (l - 1) * 3 + 7, 5, 2, teintes[l] }
+    }
+  }
+  pavu px, 37, 9, 2, "blanc"
+  pavu bx, by, 2, 2, "rose"
+  skrib 2, 1, points, "blanc"
+  skrib 32, 1, "V " + vies, "rouge"
+  zwip
+}
+kwi reste = 0 { skrib 8, 24, "GAGNE !", "jaune" } ba { skrib 8, 24, "PERDU !", "rouge" }
+blip "Tu as", points, "points !"`,
+vaisseau:String.raw`~ je prépare l'espace, les étoiles et le vaisseau
+gizo 64, 48
+x <- 29 ; y <- 40
+tirs <- [] ; cailloux <- [] ; etoiles <- []
+zum 25 { plu etoiles, [dai(1, 64), dai(1, 48)] }
+points <- 0 ; vies <- 3 ; repos <- 0 ; attente <- 20 ; abri <- 0
+record <- stik("record vaisseau")
+kwi record = nix { record <- 0 }
+zuzu vies > 0 {
+  ~ le pilote : flèches pour bouger, espace pour tirer
+  kwi pousk("gauche") { x <- maxi(1, x - 1.5) }
+  kwi pousk("droite") { x <- mini(58, x + 1.5) }
+  kwi pousk("haut") { y <- maxi(10, y - 1) }
+  kwi pousk("bas") { y <- mini(43, y + 1) }
+  repos <- repos - 1
+  kwi pousk("espace") & repos <= 0 {
+    plu tirs, [x + 3, y - 2]
+    repos <- 7
+    ding 900, 0.03
+  }
+  ~ les cailloux arrivent, de plus en plus vite
+  attente <- attente - 1
+  kwi attente <= 0 {
+    plu cailloux, [dai(1, 60), 7, dai(3, 6), 0.4 + dai(0, 10) / 20 + points / 400]
+    attente <- maxi(7, 26 - points / 20)
+  }
+  flak "noir"
+  zum e @ etoiles {
+    e[2] <- e[2] + 0.3
+    kwi e[2] > 48 { e[2] <- 1 ; e[1] <- dai(1, 64) }
+    piks e[1], e[2], "gris"
+  }
+  ~ les tirs montent
+  gardes <- []
+  zum t @ tirs {
+    t[2] <- t[2] - 2
+    kwi t[2] > 6 { plu gardes, t ; pavu t[1], t[2], 1, 2, "jaune" }
+  }
+  tirs <- gardes
+  ~ les cailloux tombent : touchés par un tir, ou contre le vaisseau
+  abri <- abri - 1
+  gardes <- []
+  zum c @ cailloux {
+    c[2] <- c[2] + c[4]
+    vivant <- c[2] < 49
+    zum t @ tirs {
+      kwi vivant & t[1] >= c[1] & t[1] < c[1] + c[3] & t[2] < c[2] + c[3] & t[2] + 2 > c[2] {
+        vivant <- nop
+        t[2] <- -10
+        points <- points + 10
+        ding 220, 0.03
+      }
+    }
+    kwi vivant & abri <= 0 & c[1] < x + 6 & c[1] + c[3] > x & c[2] < y + 5 & c[2] + c[3] > y {
+      vivant <- nop
+      vies <- vies - 1
+      abri <- 45
+      ding 120, 0.2
+    }
+    kwi vivant { plu gardes, c ; pavu c[1], c[2], c[3], c[3], "marron" ; pavu c[1] + 1, c[2] + 1, 1, 1, "gris" }
+  }
+  cailloux <- gardes
+  kwi abri <= 0 | abri % 6 > 2 { figu x, y, ["   w   ", "  www  ", "  wcw  ", " wwwww ", " o o o "] }
+  pavu 1, 1, 64, 6, "bleu"
+  skrib 2, 1, points, "blanc"
+  skrib 48, 1, "V " + vies, "jaune"
+  zwip
+}
+skrib 19, 16, "PERDU !", "rouge"
+kwi points > record { stok "record vaisseau", points ; record <- points ; blip "Nouveau record !" }
+skrib 9, 26, "RECORD " + record, "jaune"
+blip "Tu as", points, "points. Record :", record`,
+labyrinthe:String.raw`~ je creuse un labyrinthe au hasard, jamais le même
+gizo 63, 51
+niveau <- 1
+mok creuser_tout() {
+  zum l : 1 -> 15 { zum c : 1 -> 21 { murs[l][c] <- yup } }
+  pile <- [[2, 2]]
+  murs[2][2] <- nop
+  zuzu lon(pile) > 0 {
+    ici <- pile[lon(pile)]
+    choix <- []
+    zum d @ [[0, -2], [2, 0], [0, 2], [-2, 0]] {
+      cx <- ici[1] + d[1] ; cy <- ici[2] + d[2]
+      kwi cx > 1 & cx < 21 & cy > 1 & cy < 15 { kwi murs[cy][cx] { plu choix, d } }
+    }
+    kwi lon(choix) = 0 { moin(pile) } ba {
+      d <- dai(choix)
+      murs[ici[2] + d[2] / 2][ici[1] + d[1] / 2] <- nop
+      murs[ici[2] + d[2]][ici[1] + d[1]] <- nop
+      plu pile, [ici[1] + d[1], ici[2] + d[2]]
+    }
+  }
+}
+murs <- gril(21, 15, yup)
+zuzu niveau <= 5 {
+  creuser_tout()
+  x <- 2 ; y <- 2
+  ~ les flèches font avancer Ballis jusqu'à la sortie jaune
+  zuzu x <> 20 | y <> 14 {
+    t <- tuch()
+    dx <- 0 ; dy <- 0
+    kwi t = "gauche" | pousk("gauche") { dx <- -1 }
+    ba kwi t = "droite" | pousk("droite") { dx <- 1 }
+    ba kwi t = "haut" | pousk("haut") { dy <- -1 }
+    ba kwi t = "bas" | pousk("bas") { dy <- 1 }
+    kwi !murs[y + dy][x + dx] { x <- x + dx ; y <- y + dy }
+    ~ je dessine les murs, la sortie et Ballis
+    flak "noir"
+    zum l : 1 -> 15 {
+      zum c : 1 -> 21 { kwi murs[l][c] { pavu c * 3 - 2, l * 3 - 2, 3, 3, "violet" } }
+    }
+    pavu 58, 40, 3, 3, "jaune"
+    pavu x * 3 - 2, y * 3 - 2, 3, 3, "orange"
+    piks x * 3 - 2, y * 3 - 1, "noir"
+    piks x * 3, y * 3 - 1, "noir"
+    skrib 2, 46, "NIVEAU " + niveau, "blanc"
+    zwip
+    kwi dx <> 0 | dy <> 0 { dodo 0.07 }
+  }
+  ding 880, 0.2
+  niveau <- niveau + 1
+}
+skrib 16, 22, "GAGNE !", "jaune"
+blip "Bravo, tu es sorti des 5 labyrinthes !"`,
+aventure:String.raw`~ LA GRANDE AVENTURE : les flèches pour courir et sauter
+gizo 64, 48
+larg <- 70 ; haut <- 12
+ciels <- ["cyan", "violet", "orange"]
+herbes <- ["vert", "rose", "jaune"]
+niveau <- 1 ; vies <- 3 ; pieces <- 0 ; gagne <- nop
+terre <- gril(larg, haut, 0)
+monstres <- []
+px <- 6 ; py <- 20 ; vy <- 0
+drapeau <- 0 ; dsol <- 0
+
+~ je fabrique un niveau au hasard : collines, trous, pièces et monstres
+mok fabrique() {
+  terre <- gril(larg, haut, 0)
+  monstres <- []
+  sol <- 10 ; plat_encore <- 8 ; trou <- 0
+  zum c : 1 -> larg {
+    kwi trou > 0 { trou <- trou - 1 ; kwi trou = 0 { plat_encore <- 4 } }
+    ba kwi plat_encore > 0 { plat_encore <- plat_encore - 1 }
+    ba kwi c < larg - 8 {
+      sort <- dai(1, 6)
+      kwi sort = 1 { trou <- 2 }
+      ba kwi sort = 2 { sol <- maxi(8, sol - 1) ; plat_encore <- 2 }
+      ba kwi sort = 3 { sol <- mini(11, sol + 1) ; plat_encore <- 2 }
+      ba kwi sort = 4 {
+        plat_encore <- 5
+        plu monstres, [c * 4 + 6, (sol - 1) * 4 - 3, 0.25 + niveau / 10, c * 4 + 2, c * 4 + 16]
+      }
+      ba { terre[sol - 2][c] <- 3 }
+    }
+    kwi trou = 0 {
+      zum l : sol -> haut { terre[l][c] <- 2 }
+      terre[sol][c] <- 1
+    }
+  }
+  drapeau <- (larg - 4) * 4 ; dsol <- (sol - 1) * 4
+  px <- 6 ; py <- 20 ; vy <- 0
+}
+~ est-ce qu'il y a un mur ici ?
+mok mur(x, y) {
+  c <- plat(x / 4) + 1 ; l <- plat(y / 4) + 1
+  kwi c < 1 | c > larg { rop yup }
+  kwi l < 1 | l > haut { rop nop }
+  rop terre[l][c] = 1 | terre[l][c] = 2
+}
+mok bloque(x, y) { rop mur(x, y) | mur(x + 2, y) | mur(x, y + 3) | mur(x + 2, y + 3) }
+mok perdre() {
+  vies <- vies - 1
+  ding 140, 0.3
+  px <- 6 ; py <- 20 ; vy <- 0
+}
+
+~ je dessine le ciel, le sol, les monstres et Ballis
+mok dessine() {
+  cam <- maxi(0, mini(larg * 4 - 64, px - 24))
+  flak ciels[niveau]
+  c0 <- plat(cam / 4)
+  zum l : 1 -> haut {
+    zum c : c0 + 1 -> mini(larg, c0 + 17) {
+      k <- terre[l][c]
+      sx <- (c - 1) * 4 - cam + 1 ; sy <- (l - 1) * 4 + 1
+      kwi k = 1 { pavu sx, sy, 4, 4, "marron" ; pavu sx, sy, 4, 1, herbes[niveau] }
+      ba kwi k = 2 { pavu sx, sy, 4, 4, "marron" }
+      ba kwi k = 3 { pavu sx + 1, sy + 1, 2, 2, "jaune" }
+    }
+  }
+  pavu drapeau - cam, dsol - 11, 1, 12, "blanc"
+  pavu drapeau - cam + 1, dsol - 11, 4, 3, "rouge"
+  zum m @ monstres { figu m[1] - cam + 1, m[2] + 1, [" uu ", "unnu", "u  u"] }
+  figu px - cam + 1, py + 1, ["mmm", "nmn", "mmm", "m m"]
+  pavu 1, 1, 64, 7, "noir"
+  skrib 2, 2, "N" + niveau, "blanc"
+  skrib 18, 2, "P" + pieces, "jaune"
+  skrib 48, 2, "V" + vies, "rouge"
+}
+
+fabrique()
+~ la boucle du jeu
+zuzu vies > 0 & !gagne {
+  kwi pousk("gauche") & !bloque(px - 1, py) { px <- px - 1 }
+  kwi pousk("droite") & !bloque(px + 1, py) { px <- px + 1 }
+  kwi pousk("haut") | pousk("espace") { kwi bloque(px, py + 1) { vy <- -3.2 } }
+  vy <- mini(3, vy + 0.3)
+  sens <- 1
+  kwi vy < 0 { sens <- -1 }
+  zum plat(abz(vy)) {
+    kwi bloque(px, py + sens) { vy <- 0 ; krak }
+    py <- py + sens
+  }
+  kwi py > 48 { perdre() }
+  ~ ramasser les pièces
+  tc <- plat((px + 1) / 4) + 1
+  zum tl @ [plat(py / 4) + 1, plat((py + 3) / 4) + 1] {
+    kwi tl >= 1 & tl <= haut {
+      kwi terre[tl][tc] = 3 { terre[tl][tc] <- 0 ; pieces <- pieces + 1 ; ding 1000, 0.05 }
+    }
+  }
+  ~ les monstres : saute dessus, sinon ils te font mal
+  reste <- [] ; aie <- nop
+  zum m @ monstres {
+    m[1] <- m[1] + m[3]
+    kwi m[1] < m[4] | m[1] > m[5] { m[3] <- 0 - m[3] ; m[1] <- m[1] + m[3] }
+    vivant <- yup
+    kwi px + 2 >= m[1] & px <= m[1] + 3 & py + 3 >= m[2] & py <= m[2] + 2 {
+      kwi vy > 0.5 { vivant <- nop ; vy <- -2 ; pieces <- pieces + 3 ; ding 300, 0.05 } ba { aie <- yup }
+    }
+    kwi vivant { plu reste, m }
+  }
+  monstres <- reste
+  kwi aie { perdre() }
+  ~ le drapeau termine le niveau
+  kwi px >= drapeau - 2 {
+    ding 880, 0.3
+    kwi niveau = 3 { gagne <- yup } ba { niveau <- niveau + 1 ; fabrique() }
+  }
+  dessine()
+  zwip
+}
+flak "noir"
+kwi gagne { skrib 18, 14, "GAGNE !", "jaune" } ba { skrib 18, 14, "PERDU !", "rouge" }
+skrib 10, 26, pieces + " PIECES", "blanc"
+blip "Ton aventure est finie, avec", pieces, "pièces !"`};
+
 /* ================= Version 69 : CodingBalis, le langage de programmation des Ballis ================= */
 // Un vrai langage, inventé pour le jeu : découpage en mots (cbLex), analyse (cbParse), puis exécution pas à pas (cbRun).
 // Les programmes calculent, écrivent, posent des questions, et pilotent Bidul, un petit robot qui construit dans le monde.
@@ -12352,7 +12700,7 @@ const CB_KEYS=new Set(['zum','zuzu','kwi','ba','mok','rop','krak','hop','yup','n
 const CB_FR={avance:'vru',avancer:'vru',recule:'vra',reculer:'vra',monte:'yop',monter:'yop',descend:'yap',descendre:'yap',gauche:'tik',droite:'tak',pose:'ploc',poser:'ploc',place:'ploc',creuse:'krok',creuser:'krok',casse:'krok',
   bloc:'sak',repete:'zum',repeter:'zum',pour:'zum',for:'zum',repeat:'zum',while:'zuzu',tantque:'zuzu',si:'kwi',if:'kwi',sinon:'ba',else:'ba',fonction:'mok',function:'mok',def:'mok',rends:'rop',retourne:'rop',return:'rop',
   ecris:'blip',ecrire:'blip',affiche:'blip',print:'blip',demande:'blop',input:'blop',stop:'krak',break:'krak',continue:'hop',vrai:'yup',true:'yup',faux:'nop',false:'nop',rien:'nix',null:'nix',attends:'dodo',attendre:'dodo',
-  wait:'dodo',pixel:'piks',dessine:'piks',dessiner:'piks',point:'piks',efface:'flak',effacer:'flak',clear:'flak',touche:'tuch',key:'tuch',sleep:'dodo',son:'ding',hasard:'dai',random:'dai',arrondi:'ron',round:'ron',racine:'rak',sqrt:'rak',longueur:'lon',len:'lon',ajoute:'plu',push:'plu',va:'zip',regarde:'mir',sin:'sino',cos:'kozi',min:'mini',max:'maxi'};
+  wait:'dodo',pixel:'piks',dessine:'piks',dessiner:'piks',point:'piks',efface:'flak',effacer:'flak',clear:'flak',touche:'tuch',key:'tuch',ecran:'gizo',screen:'gizo',carre:'pavu',rectangle:'pavu',rect:'pavu',figure:'figu',sprite:'figu',texte:'skrib',text:'skrib',image:'zwip',frame:'zwip',appuie:'pousk',clic:'klik',click:'klik',temps:'tem',time:'tem',floor:'plat',grille:'gril',grid:'gril',garde:'stok',save:'stok',load:'stik',sleep:'dodo',son:'ding',hasard:'dai',random:'dai',arrondi:'ron',round:'ron',racine:'rak',sqrt:'rak',longueur:'lon',len:'lon',ajoute:'plu',push:'plu',va:'zip',regarde:'mir',sin:'sino',cos:'kozi',min:'mini',max:'maxi'};
 const cbN=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/’/g,"'");
 class CbErr extends Error{constructor(msg,line){super(msg);this.line=line||0;}}
 function cbDist(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(q[j-1]+1,p[j]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[n];}
@@ -12436,7 +12784,7 @@ function cbParse(src){const T=cbLex(src);let p=0;const moks=new Map(),calls=[];l
   for(const c of calls){const b=CB_BI.get(c.n),m=moks.get(c.n);
     if(!b&&!m)throw new CbErr('Je ne connais pas le mot « '+c.n+' ».'+cbHint(c.n,[...CB_BI.keys(),...moks.keys(),...CB_KEYS]),c.l);
     const [a,z]=m?[m.P.length,m.P.length]:b.n;if(c.A.length<a||c.A.length>z)throw new CbErr('« '+c.n+' » veut '+(a===z?(a===0?'aucune valeur':a+(a>1?' valeurs':' valeur')):z>90?'au moins '+a+(a>1?' valeurs':' valeur'):z===a+1?a+' ou '+z+(z>1?' valeurs':' valeur'):'entre '+a+' et '+z+' valeurs')+', mais tu en donnes '+c.A.length+'.',c.l);}
-  return{B,moks,robot:calls.some(c=>CB_BI.has(c.n)&&CB_BI.get(c.n).bot),keys:calls.some(c=>c.n==='tuch'),calls};}
+  return{B,moks,robot:calls.some(c=>CB_BI.has(c.n)&&CB_BI.get(c.n).bot),keys:calls.some(c=>c.n==='tuch'||c.n==='pousk'),game:calls.some(c=>c.n==='zwip'),calls};}
 /* ---------- 4. les valeurs ---------- */
 function cbTxt(v,d){d=d||0;if(v===null||v===undefined)return 'nix';if(v===true)return 'yup';if(v===false)return 'nop';
   if(typeof v==='number')return isFinite(v)?String(Math.round(v*1e9)/1e9):'infini';if(typeof v==='string')return v;
@@ -12450,16 +12798,37 @@ function cbLong(s,l){if(s.length>20000)throw new CbErr('Ce texte est devenu beau
 // n : [minimum, maximum] de valeurs · bot : pilote le robot · f : ce que ça fait (R = le programme en route)
 const CB_COL={rouge:'#ff4d5e',orange:'#ff9a2a',jaune:'#ffd23a',vert:'#4fd06a',bleu:'#3a6bff',cyan:'#63f3ff',violet:'#9a5cff',rose:'#ff7ad0',marron:'#8a5a34',blanc:'#ffffff',gris:'#8a95a4',noir:'#0a0c14'};
 const CB_SW=32,CB_SH=24;
-function cbColr(v,l){const k=typeof v==='string'?cbN(v).trim():'';if(CB_COL[k])return CB_COL[k];const n=k&&cbNear(k,Object.keys(CB_COL));throw new CbErr('Je ne connais pas la couleur « '+cbTxt(v)+' ».'+(n?' Tu voulais dire « '+n+' » ?':' Il y a : '+Object.keys(CB_COL).join(', ')+'.'),l);}
-function cbScr(R){if(!R.scr){R.scr=new Array(CB_SW*CB_SH).fill(CB_COL.noir);R.dirtyScr=true;}return R.scr;}
+const cb32=h=>{const n=parseInt(h.slice(1),16);return (0xff000000|((n&255)<<16)|(n&0xff00)|(n>>16))>>>0;};
+const CB_C32={};for(const k in CB_COL)CB_C32[k]=cb32(CB_COL[k]);
+function cbColr(v,l){const k=typeof v==='string'?cbN(v).trim():'';if(k in CB_C32)return CB_C32[k];const n=k&&cbNear(k,Object.keys(CB_COL));throw new CbErr('Je ne connais pas la couleur « '+cbTxt(v)+' ».'+(n?' Tu voulais dire « '+n+' » ?':' Il y a : '+Object.keys(CB_COL).join(', ')+'.'),l);}
+function cbScr(R){if(!R.scr){R.sw=R.sw||CB_SW;R.sh=R.sh||CB_SH;R.scr=new Uint32Array(R.sw*R.sh).fill(CB_C32.noir);R.dirtyScr=true;}return R.scr;}
+function cbRect(R,x,y,w,h,c){const s=cbScr(R),W0=R.sw;x=Math.floor(x+1e-6)-1;y=Math.floor(y+1e-6)-1;const x0=Math.max(0,x),x1=Math.min(W0,x+w),y1=Math.min(R.sh,y+h);if(x1>x0)for(let j=Math.max(0,y);j<y1;j++)s.fill(c,j*W0+x0,j*W0+x1);R.dirtyScr=true;}
+// les lettres des dessins (figu) et les lettres de 3 points sur 5 (skrib)
+const CB_PAL={r:'rouge',o:'orange',j:'jaune',v:'vert',b:'bleu',c:'cyan',u:'violet',s:'rose',m:'marron',w:'blanc',g:'gris',n:'noir'};
+const CB_FONT={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247',
+  0:'75557',1:'26227',2:'61247',3:'61216',4:'55711',5:'74616',6:'34757',7:'71222',8:'75757',9:'75716','!':'22202','?':'61202',':':'02020','.':'00002',',':'00024','-':'00700','+':'02720','/':'11244',"'":'22000','%':'51245','=':'07070','>':'42124','<':'12421','(':'12221',')':'42224','*':'05250'};
+function cbMem(){try{const d=JSON.parse(localStorage.getItem('co-cb-memoire')||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{};}catch(e){return{};}}
 const CB_BI=new Map(Object.entries({
-  piks:{n:[3,3],scr:1,f:function*(A,R,l){const x=Math.round(cbNum(A[0],l,'piks')),y=Math.round(cbNum(A[1],l,'piks')),c=cbColr(A[2],l),s=cbScr(R);if(x>=1&&y>=1&&x<=CB_SW&&y<=CB_SH){s[(y-1)*CB_SW+x-1]=c;R.dirtyScr=true;}return null;}},
-  flak:{n:[0,1],scr:1,f:function*(A,R,l){cbScr(R).fill(A.length?cbColr(A[0],l):CB_COL.noir);R.dirtyScr=true;return null;}},
+  gizo:{n:[2,2],scr:1,f:function*(A,R,l){const w=Math.round(cbNum(A[0],l,'gizo')),h=Math.round(cbNum(A[1],l,'gizo'));if(w<8||h<8||w>128||h>96)throw new CbErr('L’écran va de 8 sur 8 à 128 sur 96 points.',l);R.sw=w;R.sh=h;R.scr=null;R.shown=null;cbScr(R);return null;}},
+  piks:{n:[3,3],scr:1,f:function*(A,R,l){const s=cbScr(R),x=Math.round(cbNum(A[0],l,'piks')),y=Math.round(cbNum(A[1],l,'piks')),c=cbColr(A[2],l);if(x>=1&&y>=1&&x<=R.sw&&y<=R.sh){s[(y-1)*R.sw+x-1]=c;R.dirtyScr=true;}return null;}},
+  flak:{n:[0,1],scr:1,f:function*(A,R,l){cbScr(R).fill(A.length?cbColr(A[0],l):CB_C32.noir);R.dirtyScr=true;return null;}},
+  pavu:{n:[5,5],scr:1,f:function*(A,R,l){for(let i=0;i<4;i++)cbNum(A[i],l,'pavu');cbRect(R,A[0],A[1],Math.max(0,Math.round(A[2])),Math.max(0,Math.round(A[3])),cbColr(A[4],l));return null;}},
+  figu:{n:[3,4],scr:1,f:function*(A,R,l){const x=cbNum(A[0],l,'figu'),y=cbNum(A[1],l,'figu'),d=A[2],c=A.length>3?cbColr(A[3],l):0;if(!Array.isArray(d))throw new CbErr('« figu » veut un dessin : une liste de textes, comme ["r r", " r "].',l);
+    for(let j=0;j<d.length&&j<96;j++){const t=String(d[j]);for(let i=0;i<t.length&&i<128;i++){const k=t[i];if(k===' '||k==='.')continue;if(c&&!(k in CB_PAL&&k==='n')){cbRect(R,x+i,y+j,1,1,c);continue;}if(!(k in CB_PAL))throw new CbErr('Dans un dessin, la lettre « '+k+' » n’est pas une couleur. Il y a : '+Object.entries(CB_PAL).map(e=>e[0]+' '+e[1]).join(', ')+'.',l);cbRect(R,x+i,y+j,1,1,CB_C32[CB_PAL[k]]);}}return null;}},
+  skrib:{n:[3,4],scr:1,f:function*(A,R,l){let x=Math.floor(cbNum(A[0],l,'skrib'));const y=Math.floor(cbNum(A[1],l,'skrib')),c=A.length>3?cbColr(A[3],l):CB_C32.blanc;for(const k of cbN(cbTxt(A[2])).toUpperCase().slice(0,64)){const g=CB_FONT[k];if(g)for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(+g[j]&(4>>i))cbRect(R,x+i,y+j,1,1,c);x+=4;}return null;}},
+  zwip:{n:[0,0],scr:1,f:function*(A,R){R.shown=cbScr(R).slice();R.dirtyScr=true;const n=performance.now();R.nf=Math.max(n-30,(R.nf||0)+33);yield{k:'zwip',t:R.nf};return null;}},
+  pousk:{n:[1,1],scr:1,f:function*(A,R,l){if(typeof A[0]!=='string')throw new CbErr('« pousk » veut le nom d’une touche. Exemple : pousk("haut")',l);cbScr(R);return R.held.has(cbN(A[0]).trim());}},
+  klik:{n:[0,0],scr:1,f:function*(A,R){cbScr(R);const k=R.klik||null;R.klik=null;return k;}},
+  tem:{n:[0,0],f:function*(A,R){return Math.round((performance.now()-R.t0)/10)/100;}},
+  plat:{n:[1,1],f:function*(A,R,l){return Math.floor(cbNum(A[0],l,'plat')+1e-9);}},
+  gril:{n:[3,3],f:function*(A,R,l){const w=Math.round(cbNum(A[0],l,'gril')),h=Math.round(cbNum(A[1],l,'gril'));if(w<1||h<1||w*h>20000)throw new CbErr('Cette grille est trop grande (ou trop petite).',l);return Array.from({length:h},()=>new Array(w).fill(A[2]));}},
+  stok:{n:[2,2],f:function*(A,R,l){const d=cbMem(),k=cbTxt(A[0]).slice(0,60);d[k]=A[1];let t='';try{t=JSON.stringify(d);}catch(e){}if(!t||t.length>60000)throw new CbErr('C’est trop gros pour être gardé en mémoire.',l);try{localStorage.setItem('co-cb-memoire',t);}catch(e){}return null;}},
+  stik:{n:[1,1],f:function*(A){const d=cbMem(),k=cbTxt(A[0]).slice(0,60);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null;}},
   tuch:{n:[0,0],scr:1,f:function*(A,R){cbScr(R);const k=R.key||null;R.key=null;return k;}},
   blip:{n:[0,99],f:function*(A,R){cbOut(R,A.map(v=>cbTxt(v)).join(' '));return null;}},
   blop:{n:[0,1],f:function*(A,R){const r=yield{k:'ask',q:A.length?cbTxt(A[0]):'?'};const t=String(r).trim();return t!==''&&isFinite(Number(t.replace(',','.')))?Number(t.replace(',','.')):t;}},
   dodo:{n:[1,1],f:function*(A,R,l){yield{k:'wait',s:Math.max(0,Math.min(60,cbNum(A[0],l,'dodo')))};return null;}},
-  ding:{n:[1,2],f:function*(A,R,l){const f=Math.max(40,Math.min(4000,cbNum(A[0],l,'ding'))),d=A.length>1?Math.max(.03,Math.min(2,cbNum(A[1],l,'ding'))):.2;tone(f,d,'triangle',.06);yield{k:'wait',s:d};return null;}},
+  ding:{n:[1,2],f:function*(A,R,l){const f=Math.max(40,Math.min(4000,cbNum(A[0],l,'ding'))),d=A.length>1?Math.max(.03,Math.min(2,cbNum(A[1],l,'ding'))):.2;tone(f,d,'triangle',.06);if(!R.P.game)yield{k:'wait',s:d};return null;}},
   dai:{n:[1,2],f:function*(A,R,l){let a=A.length>1?A[0]:1,b=A.length>1?A[1]:A[0];if(A.length===1&&Array.isArray(b))return b.length?b[Math.random()*b.length|0]:null;a=Math.round(cbNum(a,l,'dai'));b=Math.round(cbNum(b,l,'dai'));if(a>b)[a,b]=[b,a];return a+Math.floor(Math.random()*(b-a+1));}},
   ron:{n:[1,2],f:function*(A,R,l){const m=Math.pow(10,A.length>1?Math.max(0,Math.min(9,Math.round(cbNum(A[1],l,'ron')))):0);return Math.round(cbNum(A[0],l,'ron')*m)/m+0;}},
   rak:{n:[1,1],f:function*(A,R,l){const v=cbNum(A[0],l,'rak');if(v<0)throw new CbErr('« rak » ne marche pas avec un nombre négatif.',l);return Math.sqrt(v);}},
@@ -12559,14 +12928,14 @@ function*cbDo(R,E,B){for(const s of B){R.line=s.l;yield*cbTick(R);let r=null;con
 let CBR=null,CBL=null; // le programme en route, et le dernier programme fini (pour « Annuler la construction »)
 const CB_SPD=[['Lente',4],['Normale',14],['Rapide',60],['Turbo',400]];
 function cbOut(R,t,c){R.out.push({t:String(t).slice(0,600),c:c||''});R.nOut++;if(R.log.length<400)R.log.push(String(t).slice(0,200));if(R.out.length>200)R.out.splice(0,50);R.dirtyOut=true;}
-function cbStart(src){cbStop();const R={src,out:[],log:[],nOut:0,ops:0,depth:0,line:0,G:new Map(),hist:new Map(),rel:[],nP:0,nK:0,credit:1,until:0,ask:null,send:undefined,bot:null,state:'run',pi:PI_CUR,world:S,dirtyOut:true,snd:0};
+function cbStart(src){cbStop();const R={src,out:[],log:[],nOut:0,ops:0,depth:0,line:0,G:new Map(),hist:new Map(),rel:[],nP:0,nK:0,credit:1,until:0,ask:null,send:undefined,held:new Set(),t0:performance.now(),bot:null,state:'run',pi:PI_CUR,world:S,dirtyOut:true,snd:0};
   CBR=R;try{R.P=cbParse(src);R.gen=cbDo(R,null,R.P.B);}catch(e){R.P=R.P||{moks:new Map(),calls:[],robot:false};cbEnd(R,e);}return R;}
 function cbStop(){if(CBR&&CBR.state!=='end')cbEnd(CBR,null,true);}
 function cbEnd(R,e,stop){if(R.state==='end')return;R.state='end';R.ask=null;R.err=null;
   if(e){R.err=e instanceof CbErr?e:new CbErr(e instanceof RangeError?'Ce programme est trop compliqué pour Bidul !':'Oups, quelque chose s’est mal passé.',R.line);if(!(e instanceof CbErr)&&!(e instanceof RangeError))console.error('CodingBalis',e);cbOut(R,(R.err.line?'Ligne '+R.err.line+' : ':'')+R.err.message,'bad');tone(180,.25,'sawtooth',.04,.7);}
   else if(stop)cbOut(R,'Programme arrêté.','dim');
   else{const b=[];if(R.nP)b.push(R.nP+(R.nP>1?' blocs posés':' bloc posé'));if(R.nK)b.push(R.nK+(R.nK>1?' blocs creusés':' bloc creusé'));cbOut(R,'Fini !'+(b.length?' '+b.join(', ')+'.':''),'ok');tone(880,.1,'triangle',.05);setTimeout(()=>tone(1318,.15,'triangle',.05),90);}
-  CBL=R;cbHideT=performance.now()+4000;try{if(R.nP||R.nK){renderHotbar();checkContracts();if(R.world===S)save(true);}if(!e&&!stop)cbDefis(R);}catch(x){console.error('CodingBalis fin',x);}cbUi();}
+  CBL=R;cbHideT=performance.now()+4000;R.dirtyScr=true;if(R.err&&cbIsBig())cbBig(false);if(!e&&!stop)try{cbxGagne(R);}catch(x){console.error('Extracodeur',x);}try{if(R.nP||R.nK){renderHotbar();checkContracts();if(R.world===S)save(true);}if(!e&&!stop)cbDefis(R);}catch(x){console.error('CodingBalis fin',x);}cbUi();}
 function cbCanUndo(){return !!(CBL&&CBL.hist.size&&CBL.pi===PI_CUR&&CBL.world===S&&!(CBR&&CBR.state!=='end'));}
 function cbUndo(){if(!cbCanUndo())return;const R=CBL,lib=S.mode==='libre';let n=0;
   for(const h of [...R.hist.values()].reverse()){if(get(h.x,h.y,h.z)!==h.last)continue;const solid=h.prev&&SOLID[h.prev];if(!lib&&solid){if((S.inv[h.prev]||0)<1)continue;S.inv[h.prev]--;}
@@ -12578,11 +12947,11 @@ function cbStep(dt){const R=CBR;if(!R||R.state==='end')return;if(R.world!==S){cb
   try{for(let n=0;n<400;n++){if(performance.now()-now>8)break;
       if(R.pend){if(R.credit<1)break;R.credit-=1;R.pend=false;}
       const r=R.gen.next(R.send);R.send=undefined;if(r.done){cbEnd(R);break;}const y=r.value;
-      if(y.k==='act'){R.pend=true;continue;}if(y.k==='wait'){R.until=performance.now()+y.s*1000;break;}
+      if(y.k==='act'){R.pend=true;continue;}if(y.k==='zwip'){R.until=y.t;break;}if(y.k==='wait'){R.until=performance.now()+y.s*1000;break;}
       if(y.k==='ask'){R.state='ask';R.ask=y.q;cbOut(R,y.q,'ask');cbAskShow();break;}}
   }catch(e){cbEnd(R,e);}
   if(R.snd){if(R.snd===1)tone(480+Math.random()*120,.05,'sine',.03,1.3);else tone(180,.06,'square',.02,.6);R.snd=0;}}
-function cbAnswer(t){const R=CBR;if(!R||R.state!=='ask')return;cbOut(R,'> '+t,'me');R.send=t;R.ask=null;R.state='run';cbUi();}
+function cbAnswer(t){const R=CBR;if(!R||R.state!=='ask')return;R.held.clear();cbOut(R,'> '+t,'me');R.send=t;R.ask=null;R.state='run';cbUi();}
 let cbT0=performance.now(),cbHudT=0;
 (function cbLoop(){requestAnimationFrame(cbLoop);const now=performance.now(),dt=Math.min(.1,(now-cbT0)/1000);cbT0=now;
   try{if(S&&playing)cbStep(dt);const R=CBR;
@@ -12603,6 +12972,7 @@ function cbNew(n,c){if(CBP.L.length>=60){toast('Tu as déjà 60 programmes : sup
 const CB_LECONS=[
   ['Écrire un message','« blip » écrit un message. Un texte se met toujours entre guillemets. Tout ce qui suit une vague ~ est une note pour toi : Bidul ne la lit pas.','~ ceci est une note\nblip "Bonjour Balis !"\nblip "2 + 3 =", 2 + 3'],
   ['Dessiner sur l’écran','L’ordinateur a un écran de 32 points de large et 24 de haut. « piks x, y, "rouge" » allume un point (x compte vers la droite, y vers le bas) et « flak » efface tout.','flak "bleu"\nzum x : 1 -> 24 {\n  piks x, x, "jaune"\n  piks 25 - x, x, "rose"\n  dodo 0.05\n}'],
+  ['Un jeu qui bouge','« gizo » choisit la taille de l’écran. Dans la boucle du jeu, on regarde les touches avec « pousk », on dessine tout avec « figu » et « pavu », puis « zwip » montre l’image. Trouve l’étoile !','gizo 40, 30\nx <- 5 ; y <- 5 ; points <- 0\nex <- 30 ; ey <- 20\nzuzu points < 5 {\n  kwi pousk("gauche") { x <- x - 1 }\n  kwi pousk("droite") { x <- x + 1 }\n  kwi pousk("haut") { y <- y - 1 }\n  kwi pousk("bas") { y <- y + 1 }\n  kwi abz(x - ex) < 3 & abz(y - ey) < 3 {\n    points <- points + 1\n    ex <- dai(2, 36) ; ey <- dai(2, 26)\n    ding 880, 0.1\n  }\n  flak "bleu"\n  figu ex, ey, [" j ", "jjj", " j "]\n  figu x, y, ["m m", "mmm", "nmn"]\n  skrib 2, 24, points, "blanc"\n  zwip\n}\nblip "Gagné !"'],
   ['Piloter Bidul','Bidul est un petit robot volant. « sak » choisit son bloc et « ploc » le pose là où il est. « vru » avance, « vra » recule, « yop » monte, « yap » descend, « tik » tourne à gauche et « tak » à droite.','sak "verre"\nploc\nvru 2\nploc\ntak\nvru 2\nploc'],
   ['Répéter avec zum','« zum 10 { … } » fait 10 fois ce qui est entre les accolades. C’est beaucoup plus court que d’écrire 10 fois la même chose !','sak "brique"\nzum 10 {\n  ploc\n  yop\n}'],
   ['Les boîtes','Une boîte garde une valeur. « <- » range une valeur dedans. Avec « zum i : 1 -> 5 », la boîte i vaut 1, puis 2, puis 3… Ici, ça fait un escalier.','taille <- 8\nsak "planche"\nzum i : 1 -> taille {\n  ploc\n  yop\n  vru\n}\nblip "Escalier de", taille, "marches"'],
@@ -12616,6 +12986,7 @@ balle:'~ Une balle qui rebondit\nx <- 5 ; y <- 5\nvx <- 1 ; vy <- 1\nzum 600 {\n
 const CB_EX=[
   ['Le jeu du serpent',CB_ECRAN.serpent],
   ['La balle qui rebondit',CB_ECRAN.balle],
+  ['Casse-briques',CB_JEUX.briques],
   ['Une maison','~ Une petite maison : quatre murs, un toit, une porte et des fenêtres\nmok mur(l, h) {\n  zum h {\n    zum l { ploc ; vru }\n    vra l\n    yop\n  }\n  yap h\n}\n\nsak "brique"\nzum 4 {\n  mur(6, 4)\n  vru 6\n  tak\n}\n\n~ le toit\nsak "planche"\nzum x : 0 -> 6 {\n  zum z : 0 -> 6 {\n    zip x, 4, z\n    ploc\n  }\n}\n\n~ la porte\nzip 3, 0, 0 ; krok\nzip 3, 1, 0 ; krok\n\n~ les fenêtres\nzum x @ [0, 6] {\n  zip x, 2, 3\n  krok\n  ploc "verre"\n}\nblip "La maison est finie !"'],
   ['Une pyramide','t <- 11\nh <- 0\nsak "sable doré"\nzuzu t > 0 {\n  zum x : 0 -> t - 1 {\n    zum z : 0 -> t - 1 {\n      zip h + x, h, h + z\n      ploc\n    }\n  }\n  t <- t - 2\n  h <- h + 1\n}\nzip h - 1, h, h - 1\nploc "neon"'],
   ['Une tour ronde','~ sino et kozi servent à dessiner des cercles\nr <- 5\nzum y : 0 -> 7 {\n  zum a : 0 -> 350 : 10 {\n    zip ron(r * kozi(a)), y, r + ron(r * sino(a))\n    kwi y % 3 = 2 { ploc "neon" } ba { ploc "marbre" }\n  }\n}'],
@@ -12640,7 +13011,8 @@ function cbDefis(R){const D=cbDone(),N=CB_DEFIS.filter(d=>!D[d.id]&&d.ok(R));if(
 CONTRACTS.push({id:'cb1',t:'Codeur débutant',d:'Réussis un défi CodingBalis (touche C, ou l’ordinateur)',goal:1,val:()=>Object.keys((S.stats&&S.stats.cbD)||{}).length},
   {id:'cb7',t:'Maître de CodingBalis',d:'Réussis les 7 défis CodingBalis',goal:7,val:()=>Object.keys((S.stats&&S.stats.cbD)||{}).length});
 const CB_MOTS=[
-  ['L’écran de l’ordinateur',[['piks x, y, "rouge"','allume un point (x de 1 à 32, y de 1 à 24)'],['flak "bleu"','remplit tout l’écran (flak tout seul : noir)'],['tuch()','la dernière touche : "haut", "bas", "gauche", "droite", "espace", ou nix'],['les couleurs','rouge, orange, jaune, vert, bleu, cyan, violet, rose, marron, blanc, gris, noir']]],
+  ['Pour les grands jeux',[['gizo 64, 48','choisit la taille de l’écran (jusqu’à 128 sur 96)'],['zwip','montre l’image et attend la suivante (30 par seconde) : à mettre à la fin de la boucle du jeu'],['pousk("haut")','yup tant que la touche est appuyée (flèches, "espace", lettres)'],['pavu x, y, 5, 3, "vert"','un rectangle de 5 sur 3'],['figu x, y, ["r r", "rrr"]','un dessin : chaque lettre est une couleur (r rouge, o orange, j jaune, v vert, b bleu, c cyan, u violet, s rose, m marron, w blanc, g gris, n noir)'],['skrib x, y, "BRAVO", "jaune"','écrit sur l’écran'],['klik()','l’endroit touché sur l’écran : [x, y], ou nix'],['gril(10, 8, 0)','une grille de 10 sur 8 remplie de 0 ; grille[ligne][colonne]'],['plat(3.7)','enlève ce qui est après la virgule : 3'],['tem()','les secondes depuis le départ'],['stok "record", 50 · stik("record")','garde une valeur pour la prochaine fois · la retrouve']]],
+  ['L’écran de l’ordinateur',[['piks x, y, "rouge"','allume un point (sans gizo : x de 1 à 32, y de 1 à 24)'],['flak "bleu"','remplit tout l’écran (flak tout seul : noir)'],['tuch()','la dernière touche : "haut", "bas", "gauche", "droite", "espace", ou nix'],['les couleurs','rouge, orange, jaune, vert, bleu, cyan, violet, rose, marron, blanc, gris, noir']]],
   ['Bidul le robot',[['ploc','pose un bloc (ploc "verre" pour choisir lequel)'],['sak "verre"','choisit le bloc à poser'],['krok','creuse le bloc là où est Bidul'],['vru 3 · vra 3','avance · recule de 3'],['yop 3 · yap 3','monte · descend de 3'],['tik · tak','tourne à gauche · à droite'],['zip x, y, z','va à cet endroit, compté depuis le départ : à droite, en haut, devant'],['xix() yiy() ziz()','où est Bidul : à droite, en haut, devant'],['mir()','le nom du bloc là où est Bidul, ou nix']]],
   ['Parler et jouer du son',[['blip "Salut", 5','écrit un message'],['blop("Ton âge ?")','pose une question et donne la réponse'],['ding 440, 0.3','joue une note (hauteur, durée)'],['dodo 2','attend 2 secondes']]],
   ['Répéter et choisir',[['zum 5 { }','fait 5 fois'],['zum i : 1 -> 10 { }','compte de 1 à 10 (zum i : 0 -> 10 : 2 compte de 2 en 2)'],['zum x @ liste { }','prend chaque chose d’une liste'],['zuzu test { }','recommence tant que le test est vrai'],['kwi test { } ba { }','si… sinon… (ba kwi pour un autre test)'],['krak · hop','sort de la boucle · passe au tour suivant']]],
@@ -12666,6 +13038,9 @@ const CB_MOTS=[
 .cb-out .bad{color:#ff9a9a}.cb-out .ok{color:#8af0a0}.cb-out .dim{color:#8a95b0}.cb-out .ask{color:#ffd23a}.cb-out .me{color:#63f3ff}
 .cb-in{background:#0a0e17;color:#f4f0ff;border:1px solid var(--rule);border-radius:6px;padding:6px 8px;font-size:16px;min-width:0;flex:1 1 130px}
 .cb-scr{margin:8px 0;text-align:center}.cb-scr canvas{width:100%;max-width:420px;image-rendering:pixelated;border:3px solid #2a3348;border-radius:8px;display:block;margin:0 auto}.cb-pad{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;touch-action:manipulation}
+.cb-pad button{min-width:54px;min-height:48px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.cb-pad button.on{background:#ffd23a;color:#1e1a2e}
+.cb-big>*:not(.cb-scr):not(.cb-run):not(.cb-out){display:none}.cb-big .cb-out{height:52px;margin-top:8px}.cb-big .cb-scr canvas{max-width:min(100%,calc((min(640px,100dvh) - 290px)*var(--ar,1.33)));min-width:min(100%,200px)}
+.cb-xp{height:10px;border-radius:6px;background:#0a0e17;border:1px solid var(--rule);overflow:hidden;margin:8px 0}.cb-xp i{display:block;height:100%;background:#63f3ff}
 .cb-code{background:#0a0e17;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;margin:8px 0;overflow:auto;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;color:#e8ecf5}
 .cb-code .k{color:#ff8ad8}.cb-code .b{color:#63f3ff}.cb-code .s{color:#a8e06a}.cb-code .n{color:#ffb547}.cb-code .c{color:#7f8aa3}
 .cb-mots{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:4px 14px;margin:6px 0 14px;font-size:14px}.cb-mots code{color:#63f3ff;font-family:ui-monospace,Menlo,Consolas,monospace}
@@ -12691,26 +13066,35 @@ function cbConsole(){if(!cbE||!cbE.out.isConnected)return;const R=CBR||CBL;const
 function cbBar(){if(!cbE||!cbE.bar.isConnected)return;const B=cbE.bar;B.textContent='';const run=CBR&&CBR.state!=='end';
   if(run&&CBR.state==='ask'){const i=document.createElement('input');i.className='cb-in';i.maxLength=200;i.setAttribute('aria-label','Ta réponse');i.placeholder='Ta réponse';i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cbAnswer(i.value);}});
     B.append(i,pcBtn('Répondre',()=>cbAnswer(i.value),true));setTimeout(()=>{if(i.isConnected)i.focus();},0);}
+  if(run&&CBR.P.keys&&cbE.pad){const T=cbN(CBR.src),u=k=>T.includes('"'+k+'"'),Q=[...cbE.pad.children],any=Q.some(q=>u(q.dataset.k));for(const q of Q)q.hidden=any&&!u(q.dataset.k);}
+  if(CBR&&CBR.scr)B.append(pcBtn(cbIsBig()?'Voir le code':'Jouer en grand',()=>cbBig(!cbIsBig())));
   if(run)B.append(pcBtn('Arrêter',()=>cbStop()));else B.append(pcBtn('Lancer le programme',()=>cbLaunch(),true));
   if(!run&&CBL&&CBL.err&&CBL.src===cbProg().c)B.append(pcBtn('Réparer mon code',()=>{const x=cbRepair(cbProg().c);if(!x.fix.length){toast('L’Extracodeur ne sait pas réparer cette faute : regarde la ligne en rouge.',3500,true);return;}cbProg().c=x.c;cbE.t.value=x.c;cbKeep();CBR=CBL={src:'',out:x.fix.map(t=>({t:'Réparé, '+t,c:'ok'})).concat(x.ok?[]:[{t:'Il reste une faute, ligne '+(x.err?x.err.line:'?')+'.',c:'bad'}]),state:'end',hist:new Map(),log:[],nP:0,nK:0,P:{moks:new Map(),calls:[]},seen:true};cbUi();}));
   if(cbCanUndo())B.append(pcBtn('Annuler la construction',()=>cbUndo()));
   const s=document.createElement('select');s.className='cb-in';s.style.flex='0 1 auto';s.setAttribute('aria-label','Vitesse de Bidul');CB_SPD.forEach(([n],i)=>{const o=document.createElement('option');o.value=i;o.textContent='Vitesse : '+n.toLowerCase();s.append(o);});s.value=CBP.v;s.addEventListener('change',()=>{CBP.v=+s.value;cbKeep();});B.append(s);}
-// l'écran de 32 points sur 24 : visible dès que le programme dessine
+// l'écran du programme : visible dès qu'il dessine. Avec « zwip », on montre des images entières, sans clignoter
 function cbDraw(){if(!cbE||!cbE.scr.isConnected)return;const R=CBR,on=!!(R&&R.scr);if(cbE.scr.hidden===on){cbE.scr.hidden=!on;if(on)setTimeout(()=>{if(cbE&&cbE.scr.isConnected)cbE.scr.scrollIntoView({block:'nearest'});},0);}if(!on)return;R.dirtyScr=false;
-  cbE.pad.hidden=!(R.P.keys&&R.state!=='end');const g=cbE.cv.getContext('2d');for(let i=0;i<R.scr.length;i++){g.fillStyle=R.scr[i];g.fillRect((i%CB_SW)*10,(i/CB_SW|0)*10,10,10);}}
+  cbE.pad.hidden=!(R.P.keys&&R.state!=='end');const src=R.state!=='end'&&R.P.game&&R.shown?R.shown:R.scr,cv=cbE.cv;if(cv.width!==R.sw||cv.height!==R.sh){cv.width=R.sw;cv.height=R.sh;cv.style.setProperty('--ar',R.sw/R.sh);}
+  const g=cv.getContext('2d'),im=g.createImageData(R.sw,R.sh);new Uint32Array(im.data.buffer).set(src);g.putImageData(im,0,0);}
+// jouer en grand : on ne garde que l'écran et ses boutons
+function cbBig(on){const b=$('#pcBody');b.classList.toggle('cb-big',!!on);b.scrollTop=0;if(cbE&&cbE.scr.isConnected&&!on)cbE.scr.scrollIntoView({block:'nearest'});cbBar();}
+const cbIsBig=()=>$('#pcBody').classList.contains('cb-big');
 const CB_ARR={ArrowUp:'haut',ArrowDown:'bas',ArrowLeft:'gauche',ArrowRight:'droite',' ':'espace'};
-window.addEventListener('keydown',e=>{const k=CB_ARR[e.key];if(!k||!CBR||CBR.state!=='run'||!CBR.P.keys||$('#pc').hidden||!cbE||!cbE.t.isConnected||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;e.preventDefault();e.stopPropagation();CBR.key=k;},true);
+const cbKey=e=>CB_ARR[e.key]||(/^[a-z0-9]$/i.test(e.key)?e.key.toLowerCase():'');
+window.addEventListener('keydown',e=>{const k=cbKey(e);if(!k||!CBR||CBR.state!=='run'||!CBR.P.keys||e.ctrlKey||e.metaKey||e.altKey||$('#pc').hidden||!cbE||!cbE.t.isConnected||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;e.preventDefault();e.stopPropagation();CBR.key=k;CBR.held.add(k);},true);
+window.addEventListener('keyup',e=>{const k=cbKey(e);if(k&&CBR)CBR.held.delete(k);},true);
+window.addEventListener('blur',()=>{if(CBR)CBR.held.clear();});
 function cbUi(){cbBar();cbDraw();cbConsole();cbPaint();cbHud(true);}
 function cbLaunch(){initAudio();const R=cbStart(cbProg().c);cbKeep();cbUi();
   // si le programme pilote Bidul, on ferme l'ordinateur pour le regarder travailler
   if(R.state!=='end'&&R.P.robot){closeTalk();toast('Bidul se met au travail ! (C : revoir ton code)',3500,true);}
-  else if(R.err&&cbE)cbJump(R.err.line);else if(cbE&&R.P.keys&&document.activeElement)document.activeElement.blur();}
-function cbJump(l){if(!cbE||!l)return;cbE.t.scrollTop=Math.max(0,(l-4)*24);cbSync();}
+  else if(R.err&&cbE)cbJump(R.err.line);else if(cbE&&R.P.keys){if(document.activeElement)document.activeElement.blur();cbScr(R);cbBig(true);cbDraw();}}
+function cbJump(l){if(!cbE||!l)return;if(cbIsBig())cbBig(false);cbE.t.scrollTop=Math.max(0,(l-4)*24);cbSync();}
 function cbAskShow(){if(uiOpen()&&!$('#pc').hidden&&pcSite==='codingbalis'&&CBP.tab==='code')cbUi();else cbOpen();}
 function cbOpen(){if(!S||!playing)return;CBP.tab='code';if(!$('#pc').hidden){pcGo('codingbalis');return;}if(uiOpen())return;pcOpen('codingbalis');}
 function cbTry(n,c){if(!cbNew(n,c))return;pcGo('codingbalis');}
 SITES.push(['codingbalis','','CodingBalis','Écris tes programmes sur l’ordinateur']);
-SITE_R.codingbalis=b=>{cbE=null;pcHead(b,'','CodingBalis','Le langage pour coder dans les ordinateurs des Ballis','#ffd23a');
+SITE_R.codingbalis=b=>{cbE=null;b.classList.remove('cb-big');pcHead(b,'','CodingBalis','Le langage pour coder dans les ordinateurs des Ballis','#ffd23a');
   const T=el_('div','cb-tabs');for(const [k,n] of [['code','Mon code'],['extra','L’Extracodeur'],['apprendre','Apprendre'],['defis','Les défis'],['mots','Les mots']]){const x=pcBtn(n,()=>{CBP.tab=k;pcGo('codingbalis');},CBP.tab===k);x.setAttribute('aria-pressed',String(CBP.tab===k));T.append(x);}b.append(T);
   const code=(c,s)=>{const p=el_('pre','cb-code',cbColor(s));c.append(p);};
   if(CBP.tab==='extra'){cbxTab(b);return;}
@@ -12736,8 +13120,10 @@ SITE_R.codingbalis=b=>{cbE=null;pcHead(b,'','CodingBalis','Le langage pour coder
     if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();cbType('  ');}
     else if(e.key==='Enter'){e.preventDefault();const v=t.value.slice(0,t.selectionStart),ln=v.slice(v.lastIndexOf('\n')+1),ind=(ln.match(/^\s*/)||[''])[0],op=/\{\s*$/.test(ln),cl=t.value[t.selectionStart]==='}';if(op&&cl)cbType('\n'+ind+'  \n'+ind,ind.length+1);else cbType('\n'+ind+(op?'  ':''));}});
   const ky=el_('div','cb-keys');for(const [l,x,k] of [['{ }','{}',1],['<-','<- ',0],['->','-> ',0],['" "','""',1],['( )','()',1],['[ ]','[]',1],['~','~ ',0],['zum','zum ',0],['kwi','kwi ',0],['ploc','ploc',0]]){const q=document.createElement('button');q.type='button';q.textContent=l;q.addEventListener('click',()=>cbType(x,k));ky.append(q);}b.append(ky);
-  const bar=el_('div','pc-row');b.append(bar);const scr=el_('div','cb-scr'),cv=document.createElement('canvas'),pad=el_('div','cb-pad');cv.width=CB_SW*10;cv.height=CB_SH*10;cv.setAttribute('role','img');cv.setAttribute('aria-label','L’écran de ton programme');scr.hidden=true;
-  for(const [l,k] of [['Gauche','gauche'],['Haut','haut'],['Bas','bas'],['Droite','droite'],['Espace','espace']]){const q=pcBtn(l,()=>{});q.addEventListener('pointerdown',()=>{if(CBR)CBR.key=k;});pad.append(q);}scr.append(cv,pad);b.append(scr);
+  const bar=el_('div','pc-row cb-run');b.append(bar);const scr=el_('div','cb-scr'),cv=document.createElement('canvas'),pad=el_('div','cb-pad');cv.width=CB_SW;cv.height=CB_SH;cv.setAttribute('role','img');cv.setAttribute('aria-label','L’écran de ton programme');scr.hidden=true;
+  for(const [l,k] of [['Gauche','gauche'],['Haut','haut'],['Bas','bas'],['Droite','droite'],['Espace','espace'],['A','a'],['B','b']]){const q=pcBtn(l,()=>{}),off=()=>{if(CBR)CBR.held.delete(k);q.classList.remove('on');};q.dataset.k=k;q.addEventListener('pointerdown',e=>{e.preventDefault();if(CBR){CBR.key=k;CBR.held.add(k);}q.classList.add('on');});for(const t of ['pointerup','pointercancel','pointerleave'])q.addEventListener(t,off);q.addEventListener('contextmenu',e=>e.preventDefault());pad.append(q);}
+  cv.addEventListener('pointerdown',e=>{const R=CBR,c=cv.getBoundingClientRect(),bd=cv.clientLeft;if(R&&R.scr&&c.width)R.klik=[Math.max(1,Math.min(R.sw,Math.floor((e.clientX-c.left-bd)/cv.clientWidth*R.sw)+1)),Math.max(1,Math.min(R.sh,Math.floor((e.clientY-c.top-bd)/cv.clientHeight*R.sh)+1))];});
+  scr.append(cv,pad);b.append(scr);
   const out=el_('div','cb-out');out.setAttribute('aria-live','polite');b.append(out);cbE={t,h,g,out,bar,scr,cv,pad,ln:0};cbUi();};
 /* ---------- 11. le petit panneau pendant que Bidul travaille ---------- */
 const cbH=(()=>{const d=document.createElement('div');d.id='cbHud';d.hidden=true;d.innerHTML='<b></b><div class="l"></div><div class="r"></div>';document.body.appendChild(d);
@@ -12759,14 +13145,23 @@ function cbxBlock(t){let best=null,bl=0;for(const b of BLOCKS){if(!b||!cbCan(b.i
 const cbxCol=t=>Object.keys(CB_COL).filter(c=>new RegExp('\\b'+c+'e?s?\\b').test(t)||(c==='blanc'&&/\bblanche/.test(t))||(c==='violet'&&/\bviolette/.test(t))).sort((a,b)=>t.indexOf(a)-t.indexOf(b));
 const cbxLim=(v,d,a,b)=>Math.max(a,Math.min(b,Math.round(v===undefined?d:v)));
 // [ce qu'on cherche dans la phrase, nom du programme, le code]
+const cbxJeu=(t,N,b,C)=>{const ev=/evite|esquive|fui[rs]?\b|danger/.test(t),v=/vite|rapide|difficile/.test(t)?1:/lent|facile/.test(t)?.4:.6;const c=C.filter(k=>k!=='noir');
+  const rep={VIT:v,FOND:/nuit|espace|noir/.test(t)?'noir':(c[0]==='bleu'||c[1]==='bleu')?'gris':'bleu',HEROS:c[0]||'orange',OBJET:c[1]||(ev?'rouge':'jaune'),
+    TOUCHE:ev?'vies <- vies - 1\n      ding 160, 0.1':'points <- points + 1\n      ding 880, 0.05',RATE:ev?'points <- points + 1':'vies <- vies - 1\n      ding 160, 0.1'};
+  return CB_JEUX.attrape.replace(/@(\w+)@/g,(m,k)=>rep[k]);};
 const CBX=[
+  [/aventure|plateforme|\bsaute|monstre/,'La grande aventure',()=>CB_JEUX.aventure],
+  [/casse.*brique|brique.*jeu|jeu.*brique|raquette/,'Casse-briques',()=>CB_JEUX.briques],
+  [/vaisseau|asteroide|\btir|laser|extraterrestre/,'Le vaisseau',()=>CB_JEUX.vaisseau],
+  [/labyrinthe|perdu/,'Le labyrinthe',()=>CB_JEUX.labyrinthe],
+  [/attrape|evite|esquive|tombe/,'Mon jeu d’attrape',cbxJeu],
   [/combien (font|fait)|calcule|\d\s*[-+*x\/]\s*\d/,'Mon calcul',(t)=>{const m=t.replace(/fois|x/g,'*').replace(/plus/g,'+').replace(/moins/g,'-').replace(/divise par/g,'/').replace(/,/g,'.').match(/\d[\d\s.+*\/()-]*/);const e=m?m[0].trim().replace(/[-+*\/.(\s]+$/,''):'2 + 2';return 'blip "'+e+' =", '+e;}],
   [/table/,'Table de multiplication',(t,N)=>{const n=cbxLim(N[0],7,0,1000);return 'n <- '+n+'\nzum i : 1 -> 10 {\n  blip n, "x", i, "=", n * i\n}';}],
   [/rebours|decolle/,'Compte à rebours',(t,N)=>'zum i : '+cbxLim(N[0],10,1,100)+' -> 1 {\n  blip i\n  ding 440, 0.1\n  dodo 0.8\n}\nding 880, 0.6\nblip "Décollage !"'],
   [/devine/,'Devine le nombre',(t,N)=>CB_EX.find(e=>e[0]==='Devine le nombre')[1].replace(/50/g,cbxLim(N[N.length-1],50,2,100000))],
   [/serpent|snake/,'Le serpent',()=>CB_ECRAN.serpent],
   [/balle|rebond|ballon/,'La balle qui rebondit',(t,N,b,C)=>CB_ECRAN.balle.replace('"rouge"','"'+(C[0]||'rouge')+'"')],
-  [/etoile|neige|pluie|(?<!en )ciel/,'La nuit étoilée',(t,N,b,C)=>'flak "'+(/neige/.test(t)?'bleu':'noir')+'"\nzum '+cbxLim(N[0],80,1,700)+' {\n  piks dai(1, 32), dai(1, 24), "'+(C[0]||(/pluie/.test(t)?'cyan':'blanc'))+'"\n  dodo 0.03\n}'],
+  [/etoile|neige|pluie|(?<!en[ -])ciel/,'La nuit étoilée',(t,N,b,C)=>'flak "'+(/neige/.test(t)?'bleu':'noir')+'"\nzum '+cbxLim(N[0],80,1,700)+' {\n  piks dai(1, 32), dai(1, 24), "'+(C[0]||(/pluie/.test(t)?'cyan':'blanc'))+'"\n  dodo 0.03\n}'],
   [/arc.en.ciel/,'Arc-en-ciel',()=>'flak "cyan"\ncouleurs <- ["rouge", "orange", "jaune", "vert", "bleu", "violet"]\nzum k : 1 -> 6 {\n  r <- 17 - k\n  zum a : 0 -> 180 : 2 {\n    piks 16.5 + r * kozi(a), 22 - r * sino(a), couleurs[k]\n  }\n  dodo 0.2\n}'],
   [/coeur/,'Un cœur',(t,N,b,C)=>'flak "noir"\ndessin <- [" XX XX ", "XXXXXXX", "XXXXXXX", " XXXXX ", "  XXX  ", "   X   "]\nzum y : 1 -> 6 {\n  zum x : 1 -> 7 {\n    kwi dessin[y][x] = "X" {\n      ~ chaque case fait 3 points de côté\n      zum i : 0 -> 2 { zum j : 0 -> 2 { piks x * 3 + 3 + i, y * 3 + j, "'+(C[0]||'rouge')+'" } }\n      dodo 0.03\n    }\n  }\n}'],
   [/smiley|visage|sourire|bonhomme/,'Un visage',(t,N,b,C)=>'flak "bleu"\n~ la tête\nzum x : 1 -> 32 {\n  zum y : 1 -> 24 {\n    kwi (x - 16) ^ 2 + (y - 12) ^ 2 < 100 { piks x, y, "'+(C[0]||'jaune')+'" }\n  }\n}\n~ les yeux\nzum x @ [12, 20] {\n  piks x, 9, "noir"\n  piks x, 10, "noir"\n}\n~ le sourire\nzum a : 20 -> 160 : 5 {\n  piks 16 + 6 * kozi(a), 12 + 5 * sino(a), "noir"\n}'],
@@ -12786,11 +13181,46 @@ const CBX=[
   [/damier|sol\b|plancher/,'Un damier',(t,N,b)=>{const n=cbxLim(N[0],8,1,20)-1;return 'zum x : 0 -> '+n+' {\n  zum z : 0 -> '+n+' {\n    zip x, 0, z\n    kwi (x + z) % 2 = 0 { ploc "'+(b||'marbre')+'" } ba { ploc "ardoise" }\n  }\n}';}],
   [/\bmurs?\b/,'Un mur',(t,N,b)=>'sak "'+(b||'brique')+'"\nzum y : 0 -> '+(cbxLim(N[1],4,1,30)-1)+' {\n  zum z : 0 -> '+(cbxLim(N[0],8,1,40)-1)+' {\n    zip 0, y, z\n    ploc\n  }\n}'],
   [/tours?\b|poteau|colonne/,'Une tour',(t,N,b)=>'sak "'+(b||'brique')+'"\nzum '+cbxLim(N[0],10,1,60)+' {\n  ploc\n  yop\n}'],
-  [/\bjeu/,'Le serpent',()=>CB_ECRAN.serpent],
+  [/\bjeu/,'Mon jeu d’attrape',cbxJeu],
   [/bonjour|salut|coucou|message|\bdi[st]\b|ecri[st]/,'Dire bonjour',(t)=>'nom <- blop("Comment tu t’appelles ?")\nblip "Bonjour", nom, "!"\nding 660, 0.2']];
-const CBX_IDEES=['un serpent','une tour de 12 en verre','un cœur rose','une pyramide de 11','un drapeau rouge blanc vert','la table de 8','une balle bleue','une maison','un arc-en-ciel','devine le nombre','un visage','une boule de 5','compte à rebours de 5','un escalier de 10'];
-function cbExtra(q){const t=cbN(q).replace(/[^a-z0-9.,+*\/()\- ]/g,' ').replace(/\s+/g,' ').trim();if(!t)return null;
-  for(const [r,n,f] of CBX)if(r.test(t))return{n,c:'~ Écrit par l’Extracodeur : '+String(q).replace(/[\n~]/g,' ').slice(0,80)+'\n'+f(t,cbxNums(t),cbxBlock(t),cbxCol(t))+'\n'};
+/* --- Les générations : au début il est tout petit et se trompe ; en apprenant, il grandit --- */
+// [nom, ce qu'il sait faire de nouveau, données qu'il faut, prix, erreurs (sur 100), les programmes appris, des idées]
+const CBX_G=[
+  ['Gribouille','Des messages, des calculs et des tours. Il se trompe souvent !',0,0,40,['Dire bonjour','Compter','Mon calcul','Une tour'],['une tour de 6','combien font 12 x 4 ?','compte de 5 à 9','dis bonjour']],
+  ['Bricolo','Des murs, des escaliers, des tables et des devinettes.',3,20,25,['Table de multiplication','Compte à rebours','Lancer le dé','Un mur','Un escalier','Devine le nombre'],['la table de 8','un escalier de 10','un mur de 8 sur 3 en verre','devine le nombre','lance le dé 4 fois']],
+  ['Barbouille','Des dessins en couleurs, de la musique et des maisons.',8,40,15,['Un cœur','Un drapeau','Un visage','La nuit étoilée','Arc-en-ciel','Un dessin au hasard','Une mélodie','Une maison','Une pyramide','Un pont','Un cube','Un damier'],['un cœur rose','un drapeau rouge blanc vert','un arc-en-ciel','un visage','une maison','une pyramide de 11']],
+  ['Joujou','Ses premiers petits jeux, et des constructions rondes.',15,80,8,['Le serpent','La balle qui rebondit','Une tour ronde','Une boule','Un arbre'],['un serpent','une balle bleue','une boule de 5','un arbre','une tour ronde']],
+  ['Causette','Il discute : il explique son plan, il invente un jeu avec tes idées, et il change ton programme quand tu lui demandes.',25,150,4,['Mon jeu d’attrape'],['un jeu où un héros vert attrape des étoiles roses','un jeu rapide où on évite des boules rouges']],
+  ['Maestro','De grands jeux : casse-briques, vaisseau spatial, labyrinthe.',40,250,0,['Casse-briques','Le vaisseau','Le labyrinthe'],['un casse-briques','un vaisseau qui tire sur des cailloux','un labyrinthe']],
+  ['Galaxia','Une grande aventure : courir, sauter, ramasser des pièces, avec 3 niveaux et des monstres.',60,400,0,['La grande aventure'],['une grande aventure avec des monstres']]];
+const cbxGen=n=>{const i=CBX_G.findIndex(g=>g[5].includes(n));return i<0?1:i+1;};
+function cbxS(){const s=S.stats;if(!s.cbX||typeof s.cbX!=='object')s.cbX={};const x=s.cbX;x.g=Math.max(1,Math.min(CBX_G.length,x.g|0||1));x.d=Math.max(0,x.d|0);if(!Array.isArray(x.h))x.h=[];return x;}
+const cbxHash=t=>{let h=7;for(const c of t.replace(/\s+/g,' '))h=(h*31+c.charCodeAt(0))|0;return h;};
+let cbxLast=''; // le dernier programme écrit par l'Extracodeur : le relancer sans rien changer ne lui apprend rien
+function cbxGagne(R){const x=cbxS(),h=cbxHash(R.src);if(R.ops<3||R.src===cbxLast||x.h.includes(h))return 0;x.h.push(h);if(x.h.length>120)x.h.shift();x.d++;cbOut(R,'L’Extracodeur a appris quelque chose : +1 donnée.','dim');return 1;}
+// ce qu'on lui a appris soi-même : une phrase et un programme
+const CBX_A=(()=>{try{const d=JSON.parse(localStorage.getItem('co-cb-appris')||'[]');return Array.isArray(d)?d.filter(a=>a&&typeof a.q==='string'&&typeof a.c==='string').slice(0,40):[];}catch(e){return[];}})();
+const cbxMots=q=>cbN(q).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!/^(une|des|les|dans|avec|fais|moi|veux|jeu|que|qui|sur|mon|mes|son|ses|ton|tes)$/.test(w));
+function cbxTeach(q,c){const m=cbxMots(q);if(!m.length)return 'Donne-moi une phrase avec au moins un vrai mot.';try{cbParse(c);}catch(e){return 'Ton programme a une faute. Répare-le d’abord !';}
+  const o=CBX_A.find(a=>cbxMots(a.q).join()===m.join());if(o)o.c=c;else{if(CBX_A.length>=40)CBX_A.shift();CBX_A.push({q:q.trim().slice(0,80),c});const x=cbxS(),h=cbxHash('appris '+c);if(!x.h.includes(h)){x.h.push(h);x.d+=3;}}
+  try{localStorage.setItem('co-cb-appris',JSON.stringify(CBX_A));}catch(e){}return '';}
+// une faute d'étourderie, comme en font les petites générations (le bouton « Réparer mon code » sait la corriger)
+function cbxOups(c){const L=c.split('\n'),ok=[];L.forEach((l,i)=>{if(!/^\s*~/.test(l)&&/\b(blip|ploc|yop|zum|piks|dodo)\b/.test(l))ok.push(i);});if(!ok.length)return c;const i=ok[Math.random()*ok.length|0];
+  L[i]=L[i].replace(/\b(blip|ploc|yop|zum|piks|dodo)\b/,w=>({blip:'blipp',ploc:'plocc',yop:'yopp',zum:'repete',piks:'pikss',dodo:'dodoo'})[w]);const s=L.join('\n');return cbRepair(s).ok?s:c;}
+// il change le programme déjà écrit (génération 5) : couleurs, vitesse, taille, bloc
+function cbxChange(q,src){const t=cbN(q),C=cbxCol(t),b=cbxBlock(t);let n=0,s=src,say='';const nums=(re,f)=>{s=s.replace(re,(m,a,v)=>{const x=f(Number(v));if(x===Number(v))return m;n++;return a+x;});},r2=x=>Math.max(.01,Math.round(x*1000)/1000);
+  if(/vite|rapide|accelere/.test(t)){nums(/(\bdodo )(\d+(?:\.\d+)?)/g,v=>r2(v/2));nums(/(\bvitesse <- )(\d+(?:\.\d+)?)/g,v=>r2(v*1.5));say='C’est plus rapide.';}
+  else if(/lent|doucement|facile/.test(t)){nums(/(\bdodo )(\d+(?:\.\d+)?)/g,v=>r2(v*2));nums(/(\bvitesse <- )(\d+(?:\.\d+)?)/g,v=>r2(v/1.5));say='C’est plus lent.';}
+  else if(/\bvies?\b/.test(t)){const k=cbxNums(t)[0];nums(/(\bvies <- )(\d+)(?!\d| [-+])/g,v=>k?cbxLim(k,3,1,99):v+2);say='J’ai changé le nombre de vies.';}
+  else if(/grand|haut|gros|long|plus de/.test(t)||/petit|court|bas\b|moins/.test(t)){const up=!/petit|court|bas\b|moins/.test(t);let done=false;s=s.replace(/^(\s*(?:zum |[a-z]\w* <- ))(\d+)(?=\s*(?:\{|$))/m,(m,a,v)=>{done=true;const x=up?Math.ceil(v*1.5):Math.max(1,Math.floor(v/1.5));if(x!==+v)n++;return a+x;});if(!done)n=0;say=up?'C’est plus grand.':'C’est plus petit.';}
+  else if(C.length){const cnt={};for(const m of s.matchAll(/"([^"\n]+)"/g)){const k=cbN(m[1]);if(k in CB_C32&&k!=='noir'&&k!=='blanc')cnt[k]=(cnt[k]||0)+1;}const from=C.length>1?C[0]:Object.keys(cnt).filter(k=>k!==C[0]).sort((a,b)=>cnt[b]-cnt[a])[0],to=C.length>1?C[1]:C[0];
+    if(from)s=s.replace(new RegExp('"'+from+'"','g'),()=>{n++;return '"'+to+'"';});say='J’ai mis du '+to+' à la place du '+from+'.';}
+  else if(b){s=s.replace(/(\b(?:sak|ploc) )"[^"\n]+"/g,(m,a)=>{n++;return a+'"'+b+'"';});say='J’ai pris le bloc « '+b+' ».';}
+  return n&&s!==src?{c:s,say}:null;}
+// comprendre la demande : d'abord ce qu'on lui a appris, puis ce qu'il sait faire. Répond {n,c,g} (g : la génération qu'il faut)
+function cbExtra(q){const t=cbN(q).replace(/[^a-z0-9.,+*\/()\- ]/g,' ').replace(/\s+/g,' ').trim();if(!t)return null;const M=cbxMots(q);
+  const A=CBX_A.filter(a=>cbxMots(a.q).every(w=>M.includes(w))).sort((a,b)=>b.q.length-a.q.length)[0];if(A)return{n:A.q.slice(0,30),c:A.c,g:1,appris:true};
+  for(const [r,n,f] of CBX)if(r.test(t))return{n:n.slice(0,30),g:cbxGen(n),c:'~ Écrit par l’Extracodeur : '+String(q).replace(/[\n~]/g,' ').slice(0,80)+'\n'+f(t,cbxNums(t),cbxBlock(t),cbxCol(t))+'\n'};
   return null;}
 // Réparer : on relit le programme et on corrige la première faute, encore et encore, tant qu'on sait faire
 function cbRepair(src){let s=src,fix=[];for(let k=0;k<40;k++){try{cbParse(s);return{c:s,fix,ok:true};}catch(e){if(!(e instanceof CbErr))break;const L=s.split('\n'),i=Math.max(0,Math.min(L.length-1,e.line-1)),m=e.message;let o=null,x=m.match(/le mot « (.+?) »\..*(?:on dit|voulais dire) « (.+?) »/);
@@ -12803,17 +13233,42 @@ function cbRepair(src){let s=src,fix=[];for(let k=0;k<40;k++){try{cbParse(s);ret
   return{c:s,fix,ok:false};}
 // Le code s'écrit tout seul, lettre après lettre
 let cbTyT=0;
-function cbAuto(n,c){if(!cbNew(n,c))return;clearInterval(cbTyT);pcGo('codingbalis');const E=cbE;if(!E)return;let i=0;const st=Math.max(2,Math.ceil(c.length/110));E.t.readOnly=true;E.typ='';
+function cbAuto(n,c){if(!cbNew(n,c))return;clearInterval(cbTyT);pcGo('codingbalis');const E=cbE;if(!E)return;let i=0;const st=Math.max(2,Math.ceil(c.length/[190,160,130,110,95,85,85][cbxS().g-1]));cbxLast=c;E.t.readOnly=true;E.typ='';
   cbTyT=setInterval(()=>{if(cbE!==E||!E.t.isConnected){clearInterval(cbTyT);return;}i=Math.min(c.length,i+st);E.typ=c.slice(0,i);E.t.value=E.typ;E.t.scrollTop=1e6;cbPaint();if(i%3===0)tone(900+Math.random()*300,.02,'square',.008);
     if(i>=c.length){clearInterval(cbTyT);E.typ=null;E.t.readOnly=false;E.t.scrollTop=0;cbPaint();let P=null;try{P=cbParse(c);}catch(e){}
       if(P&&!P.robot)cbLaunch();else toast('C’est écrit ! Appuie sur « Lancer le programme » pour que Bidul construise.',4500,true);}},22);}
-function cbxTab(b){pcP(b,'Dis à l’Extracodeur ce que tu veux : il écrit le programme CodingBalis tout seul, devant toi. Tu peux ensuite le changer !');
-  const r=el_('div','pc-row'),i=document.createElement('input');i.className='cb-in';i.maxLength=120;i.placeholder='Exemple : une tour de 12 en verre';i.setAttribute('aria-label','Ce que tu veux programmer');const msg=el_('p','pc-sub','');msg.setAttribute('aria-live','polite');
-  const go=q=>{const x=cbExtra(q);if(!x){msg.textContent=q.trim()?'Je ne sais pas encore coder ça. Essaie une des idées en dessous !':'Écris d’abord ce que tu veux.';return;}cbAuto(x.n,x.c);};
+let cbxMsg='',cbxTr=null;
+const CBX_ET=['Je lis des milliers de lignes de code…','Je cherche ce qui se ressemble…','Je m’entraîne à deviner la suite…','Je corrige mes erreurs…','Je passe mon examen…'];
+function cbxCout(){return S.mode==='libre'?[0,0]:[CBX_G[cbxS().g][2],CBX_G[cbxS().g][3]];}
+function cbxTrain(){const x=cbxS();if(cbxTr||x.g>=CBX_G.length)return;const [d,p]=cbxCout();if(x.d<d||(S.money||0)<p)return;if(p){S.money-=p;updateMoney();}
+  const w=S;cbxTr={k:0,w};cbxMsg='';pcGo('codingbalis');const it=setInterval(()=>{if(S!==w){clearInterval(it);cbxTr=null;return;}cbxTr.k+=.02;tone(300+cbxTr.k*500,.03,'sine',.012);const i=$('#cbxBar'),m=$('#cbxEt');if(i)i.style.width=Math.min(100,cbxTr.k*100)+'%';if(m){const e=CBX_ET[Math.min(4,cbxTr.k*5|0)];if(m.textContent!==e)m.textContent=e;}
+    if(cbxTr.k>=1){clearInterval(it);cbxTr=null;x.g++;cbxMsg='J’ai grandi ! Je m’appelle maintenant '+CBX_G[x.g-1][0]+'. '+CBX_G[x.g-1][1];bigText('Extracodeur : génération '+x.g+' !',2.4);tone(1046,.2,'triangle',.05);save(true);checkContracts();if(!$('#pc').hidden&&pcSite==='codingbalis'&&CBP.tab==='extra')pcGo('codingbalis');}},90);}
+function cbxTab(b){const x=cbxS(),G=CBX_G[x.g-1],lib=S.mode==='libre';
+  pcP(b,'Dis à l’Extracodeur ce que tu veux : il écrit le programme CodingBalis tout seul, devant toi. Au début il est tout petit. Plus tu codes, plus il apprend !');
+  const c=pcCard(b,'');c.append(el_('b','',esc('Génération '+x.g+' : '+G[0])));
+  if(cbxTr){c.append(el_('div','pc-sub',''));c.lastChild.id='cbxEt';const z=el_('div','cb-xp','<i id="cbxBar" style="width:'+cbxTr.k*100+'%"></i>');c.append(z);pcP(c,'Il s’entraîne pour la génération suivante…','dim');return;}
+  c.append(el_('div','pc-sub',esc(G[4]>=15?'Il se trompe souvent : relis son code, ou touche « Réparer mon code ».':G[4]?'Il se trompe encore parfois : relis toujours son code.':'Il ne fait presque plus d’erreurs. Relis quand même son code : même les grands peuvent se tromper !')));
+  const r=el_('div','pc-row'),i=document.createElement('input');i.className='cb-in';i.maxLength=120;i.placeholder='Exemple : '+G[6][0];i.setAttribute('aria-label','Ce que tu veux programmer');const msg=el_('p','pc-sub','');msg.setAttribute('aria-live','polite');msg.textContent=cbxMsg;cbxMsg='';
+  const go=q=>{const e=cbExtra(q);if(!e){msg.textContent=q.trim()?'Je ne sais pas coder ça. Essaie une idée en dessous, ou apprends-le-moi !':'Écris d’abord ce que tu veux.';return;}
+    if(e.g>x.g){msg.textContent='« '+e.n+' » : c’est trop difficile pour moi ! Il faut la génération '+e.g+' ('+CBX_G[e.g-1][0]+'). Entraîne-moi !';return;}
+    const faux=!e.appris&&Math.random()*100<G[4]?cbxOups(e.c):e.c;
+    if(x.g>=5&&!e.appris){const pl=e.c.split('\n').slice(1).filter(l=>/^\s*~ /.test(l)).map(l=>l.replace(/^\s*~ /,'')).slice(0,6);if(pl.length){msg.textContent='Mon plan : '+pl.join(' ; ')+'.';setTimeout(()=>{if(msg.isConnected)cbAuto(e.n,faux);},1800);return;}}
+    cbAuto(e.n,faux);};
+  const change=q=>{const e=cbxChange(q,cbProg().c);if(!e){msg.textContent='Je n’ai pas trouvé comment changer ça dans « '+cbProg().n+' ». Essaie « plus vite », « plus grand », « en bleu » ou « 5 vies ».';return;}cbAuto(cbProg().n.slice(0,26),e.c);toast(e.say,3000,true);};
   i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();go(i.value);}else if(e.key==='Escape')i.blur();});
-  r.append(i,pcBtn('Code-le !',()=>go(i.value),true),pcBtn('Surprise',()=>go(CBX_IDEES[Math.random()*CBX_IDEES.length|0])));b.append(r,msg,el_('b','','Des idées'));
-  const w=el_('div','cb-tabs');w.style.marginTop='8px';for(const q of CBX_IDEES)w.append(pcBtn(q,()=>go(q)));b.append(w);
-  pcP(b,'Tu peux donner une taille, un bloc ou une couleur. L’Extracodeur est un petit programme du jeu, pas une vraie intelligence : il ne connaît que certaines choses.','dim');}
+  const I=CBX_G.slice(0,x.g).flatMap(g=>g[6]);r.append(i,pcBtn('Code-le !',()=>go(i.value),true));if(x.g>=5)r.append(pcBtn('Change « '+cbProg().n.slice(0,16)+' »',()=>change(i.value)));r.append(pcBtn('Surprise',()=>go(I[Math.random()*I.length|0])));b.append(r,msg);
+  const w=el_('div','cb-tabs');w.style.marginTop='8px';for(const q of G[6].concat(CBX_A.slice(-4).map(a=>a.q),CBX_G.slice(0,x.g-1).flatMap(g=>g[6].slice(0,2))))w.append(pcBtn(q,()=>go(q)));b.append(el_('b','','Des idées'),w);
+  if(x.g<CBX_G.length){const N=CBX_G[x.g],[d,p]=cbxCout(),k=pcCard(b,'');k.append(el_('b','',esc('Le faire grandir : génération '+(x.g+1)+', '+N[0])),el_('div','pc-sub',esc(N[1])));
+    if(!lib){k.append(el_('div','cb-xp','<i style="width:'+Math.min(100,x.d/d*100)+'%"></i>'));k.append(el_('div','',esc('Données : '+x.d+' sur '+d+' · Prix : '+p+' $B (tu as '+Math.floor(S.money||0)+' $B)')));}
+    k.append(pcRow(k,pcBtn('Entraîner',cbxTrain,true,x.d<d||(S.money||0)<p)));
+    k.append(el_('div','pc-sub',esc(lib?'En mode Libre, l’entraînement est gratuit.':'Pour gagner des données : +1 pour chaque nouveau programme que tu écris ou que tu changes et qui marche jusqu’au bout, +3 quand tu lui apprends quelque chose.')));}
+  const k=pcCard(b,'');k.append(el_('b','',esc('Lui apprendre ton programme')),el_('div','pc-sub',esc('Écris une phrase : quand tu la rediras, il recopiera ton programme « '+cbProg().n+' ».')));
+  const j=document.createElement('input');j.className='cb-in';j.maxLength=80;j.placeholder='Exemple : mon château magique';j.setAttribute('aria-label','La phrase à lui apprendre');j.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')j.blur();});
+  k.append(pcRow(k,j,pcBtn('Apprends ça',()=>{const e=cbxTeach(j.value,cbProg().c);if(e){toast(e,3000,true);return;}cbxMsg='Merci ! Je sais maintenant faire « '+j.value.trim()+' ».';save(true);pcGo('codingbalis');})));
+  b.append(el_('b','','Toutes les générations'));const g=el_('div','cb-mots');CBX_G.forEach((e,n)=>g.append(el_('code','',esc((n+1)+'. '+e[0]+(n+1===x.g?' (maintenant)':''))),el_('span','',esc(e[1]))));b.append(g);
+  pcP(b,'C’est un jeu qui imite l’histoire des intelligences artificielles : elles ont commencé toutes petites, puis elles ont grandi avec plus d’exemples et de plus gros ordinateurs. L’Extracodeur, lui, est un petit programme du jeu : il ne connaît que certaines choses.','dim');}
+CONTRACTS.push({id:'cbx4',t:'Dresseur d’Extracodeur',d:'Fais grandir l’Extracodeur jusqu’à la génération 4',goal:4,val:()=>((S.stats&&S.stats.cbX)||{}).g||1},
+  {id:'cbx7',t:'Un Extracodeur géant',d:'Fais grandir l’Extracodeur jusqu’à la génération 7',goal:7,val:()=>((S.stats&&S.stats.cbX)||{}).g||1});
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
