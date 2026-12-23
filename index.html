@@ -15153,8 +15153,8 @@ function lvVues(l){const p=bkPages(l),V=[{k:'c'}];if(!l.id&&p.length>4&&p.some(q
 function lvOuvre(ref){const l=biTrouve(ref);if(!l)return;lvR=ref;edSup=false;const M=S.stats.bkM||{};lvI=Math.min(M[ref]||0,lvVues(l).length-1);lvDe='o';tone(260,.09,'triangle',.05,.7);if($('#pc').hidden)pcOpen('livre',LVA);else lvGo();}
 function lvVa(n){const l=biTrouve(lvR);if(!l)return;if(l.id)edFlush();let V=lvVues(l);const v=lvI+n;if(v<0)return;if(v>=V.length){if(!l.id){(S.stats.bkM=S.stats.bkM||{})[lvR]=0;closeTalk();return;}if(l.p.length>=40){warn('bk40','40 pages, c’est déjà un très gros livre !');return;}l.p.push({x:'',i:''});}lvDe=[lvI,n];lvI=v;tone(520,.05,'triangle',.03);setTimeout(()=>tone(n>0?700:420,.05,'triangle',.02),70);lvGo();}
 const bkCopie=sp=>{const s=bkPic(sp),c=document.createElement('canvas');c.width=s.width;c.height=s.height;c.className='ph';const f=()=>c.getContext('2d').drawImage(s,0,0);f();if(String(sp).startsWith('data:'))for(const t of [40,150,500])setTimeout(f,t);return c;};
-function lvTexte(l,v,V){const t=el_('div','lvt');if(v.k==='s'){t.classList.add('lvs');V.forEach((q,i)=>{if(q.k!=='p')return;const b=document.createElement('button');b.type='button';b.innerHTML='<span>'+esc(q.p.h||'Page '+q.n)+'</span><span>'+q.n+'</span>';b.addEventListener('click',()=>{lvDe=[lvI,1];lvI=i;lvGo();});t.appendChild(b);});return t;}
-  const p=v.p;if(p.h)t.appendChild(el_('h3','',esc(p.h)));const x=el_('div');x.textContent=p.x||'';t.appendChild(x);if(p.f&&p.f.length){const q=el_('dl');for(const [a,w] of p.f)q.append(el_('dt','',esc(a)),el_('dd','',esc(String(w))));t.appendChild(q);}return t;}
+function lvTexte(l,v,V){const t=el_('div','lvt');if(v.k==='s'){t.classList.add('lvs');V.forEach((q,i)=>{if(q.k!=='p'||!q.p.h&&V.some(v=>v.p&&v.p.h))return;const b=document.createElement('button');b.type='button';b.innerHTML='<span>'+esc(q.p.h||'Page '+q.n)+'</span><span>'+q.n+'</span>';b.addEventListener('click',()=>{lvDe=[lvI,1];lvI=i;lvGo();});t.appendChild(b);});return t;}
+  const p=v.p;if(p.h||p.s)t.appendChild(el_('h3','',esc(p.h||p.s)));const x=el_('div');x.textContent=p.x||'';t.appendChild(x);if(p.f&&p.f.length){const q=el_('dl');for(const [a,w] of p.f)q.append(el_('dt','',esc(a)),el_('dd','',esc(String(w))));t.appendChild(q);}return t;}
 // les feuilles d'une double page (ou une seule sur un téléphone debout)
 function lvFeuilles(l,v,V,une){const mk=c=>el_('div','lvp '+c),num=e=>{if(v.k==='p')e.appendChild(el_('div','lvn',v.n+' / '+v.m));return e;};let im;
   if(v.k==='s')im=el_('h3','','Sommaire');else if(l.id){im=document.createElement('button');im.type='button';im.className='lvi'+(v.p.i?'':' vide');if(v.p.i){im.appendChild(bkCopie(v.p.i));im.setAttribute('aria-label','Changer l’image');}else im.textContent='Touche ici pour dessiner';im.addEventListener('click',()=>{edP=v.n-1;edFlush();pcGo('dessin',LVA);});}else if(v.p.i){im=bkCopie(v.p.i);im.setAttribute('role','img');im.setAttribute('aria-label',v.p.h||'Illustration');}
@@ -15279,6 +15279,538 @@ SITE_R.dessin=b0=>{const l=biTrouve(lvR),p=l&&l.id&&l.p[edP];if(!p){closeTalk();
   dsF=ok=>{dsF=null;if(mod){const v=p.i,u=c.toDataURL('image/jpeg',.72);p.i=u;if(!bkMySave())p.i=v;else delete bkMini[lvR];}if(ok!==false)lvGo();};const n=el_('div','bkn');if(p.i)n.appendChild(pcBtn('Enlever l’image',()=>{dsF=null;p.i='';delete bkMini[lvR];bkMySave();lvGo();}));n.append(pcBtn('Annuler tout',()=>{dsF=null;lvGo();}),pcBtn('C’est fini !',()=>dsF(true),true));b.appendChild(n);};
 CONTRACTS.push({id:'auteur82',t:'Écrivain',d:'Écris ton premier livre',goal:1,val:()=>S.stats.ecrit||0});
 bkMaj();
+
+/* ================= Version 83 : des livres bien plus longs ================= */
+// une ligne par page : « titre // image // texte ». « =3 » reprend la page 3 d'avant, « =1-4 » plusieurs pages.
+// images courtes : G: grotte, E: abysses, J: Balis le jour, N: la nuit, H: un pré, I: une maison, M: la mer
+const LG83={
+hi_porte:`=1 Chapitre 1 : la ville qui nageait
+ // E:portecite@0,0,0,24 // C’était une ville comme les autres. Il y avait une boulangerie, une école et une place avec un banc. Le matin, on ouvrait les volets, et de petites lueurs passaient devant les fenêtres. Personne ne trouvait ça bizarre.
+ // I:hab3@-1.2,0,0,14;hab8@.2,0,-.3;lanterne@1.4,0,.3 // Quand le Porte-cité tournait un peu trop vite, les tasses glissaient sur les tables. « Doucement ! » criait une mamie par la fenêtre. « Pardon ! » soufflait le Porte-cité. Et il ralentissait.
+=2 Chapitre 2 : le grand départ
+ // N:fusee@0,0,0,30 // La dernière à partir était une petite fille. Elle a posé sa main sur le front du géant. « Tu nous attendras ? » Le Porte-cité a fait une grosse bulle. Dans sa langue, ça veut dire oui.
+=3 Chapitre 3 : tout seul
+ // d:fosse // Il a cherché au nord. Il n’y avait que du sable. Il a cherché au sud. Il n’y avait que du noir. Il appelait, mais sa voix est si grave que seuls les rochers l’entendaient. Et les rochers ne répondent jamais.
+ // E:algue@-2,0,0;algue@-2,1,0;algue@-.8,0,.5;colosse@2,0,4,20,5 // Une nuit, il est passé près des grandes algues. Le Colosse y dormait. Les deux géants se sont regardés longtemps. « Tu cherches quoi ? » a grogné le Colosse. « Des gens qui rient. » « Ici, a dit le Colosse, personne ne rit. » Et il a refermé les yeux.
+ // E:portecite@0,0,0,-24 // Le Porte-cité est reparti. Dans l’école vide, une cloche sonnait toute seule quand il avançait. Ding… ding… Il aimait bien ce bruit. Il faisait semblant que c’était l’heure de la récréation.
+=4 Chapitre 4 : le petit locataire
+ // E:luciolin@0,0,0,0,1.6 // « Et la place, c’est combien ? » a demandé le Luciolin. « Je ne sais pas, a dit le Porte-cité. Une chanson ? » « Je ne connais pas de chanson. » « Alors, un clignotement. » Le Luciolin a cligné trois fois. Marché conclu !
+=5
+ // E:luciolin@-2,0,0,0,.6;luciolin@-1.2,.9,.3,0,.5;luciolin@-.4,.2,0,0,.7;luciolin@.4,1.2,.2,0,.5;luciolin@1.2,.4,0,0,.6;luciolin@2,1,.3,0,.7;luciolin@0,2,.3,0,.5 // Les cousins se sont installés partout. Il y en avait dans les lampes, dans les tasses, et même un qui dormait dans la cloche. « C’est chez moi ici ! » disait-il à chaque coup. Ding ! « Entrez ! »
+ // E:gobenuit@1.6,0,1,-20,3;luciolin@-1.6,.6,0,0,.7 // Chapitre 5 : le visiteur affamé\\nUn soir, une petite lumière inconnue a tourné autour de la ville. « Encore un cousin ! » a crié un Luciolin. Mais derrière la lumière, il y avait une bouche. Une très, très grande bouche. C’était un Gobe-nuit.
+ // E:portecite@0,0,0,20 // Alors tous les Luciolins se sont serrés aux fenêtres, et ils se sont allumés en même temps. La ville est devenue aussi brillante qu’un soleil. Le Gobe-nuit a plissé ses petits yeux, il a reculé, et on ne l’a plus jamais revu.
+ // d:coeur // Le Porte-cité tremblait encore. « Vous n’avez pas eu peur ? » « Si, a dit le premier Luciolin. Mais c’est notre maison. » Et le géant a compris une chose : une ville, ce ne sont pas des murs. Ce sont ceux qui restent dedans.
+=6 Chapitre 6 : toutes les fenêtres
+ // N:hab8@-.5,0,0,14;fusee@2,0,2,-10 // Tout là-haut, très loin, une vieille dame regarde parfois l’océan avec une longue-vue. Avant, elle était une petite fille. Elle cherche une lumière au fond de l’eau noire. Et certains soirs, elle est sûre de la voir cligner trois fois.
+=7`,
+hi_arai:`=1 Chapitre 1 : cinq yeux ouverts
+ // G:araignee@0,0,0,10,1.6 // Le soir, au moment de dormir, elle fermait un œil. Puis deux. Puis trois. Mais les deux derniers restaient toujours ouverts, au cas où. Le matin, elle était si fatiguée qu’elle se trompait de patte en marchant. Et avec dix pattes, ça fait beaucoup de nœuds.
+=2
+ // mob:tarentular // « Moi, le noir, je saute dedans ! » se vantait la Tarentular. Et boum, elle se cognait au plafond. « Moi, j’ai mes éclairs », disait l’Arakvolt. Personne n’avait de vraie réponse. Alors, la petite araignée a fait son baluchon : un caillou, un fil et une miette.
+=3 Chapitre 2 : le cristal trop lourd
+ // G:araignee@-.9,0,0,30,1.2;thorix@.5,0,0;thorix@1.5,0,0 // Elle a tiré. Elle a poussé. Elle a essayé de le convaincre gentiment. « S’il te plaît, cristal. » Le cristal n’a pas bougé. Elle a noué son fil autour, et elle a tiré avec ses dix pattes. Le fil a cassé, et elle a roulé jusqu’en bas de la pente.
+=4 Chapitre 3 : quelqu’un dans le noir
+ // mob:lumignon // « Pourquoi personne ne reste ? » a demandé la petite araignée en reniflant. « Parce que j’éclaire trop, a dit le Lumignon. Ceux qui veulent dormir me demandent de partir. Et ceux qui ont peur du noir partent dès qu’il fait jour. » La petite araignée a réfléchi. « Ici, il ne fait jamais jour. »
+=5
+ // G:lumignon@-1.4,.5,0,14,.9;araignee@0,0,0,0,1.2;cristal@1.4,0,.4;cristal@1.4,1,.4 // Près du lac, ils ont vu leur reflet. « Oh ! Deux autres amis ! » a dit le Lumignon. Ils leur ont fait signe, et les deux autres ont fait signe aussi. Ils étaient très polis.
+ // mob:croqueroche // Chapitre 4 : le gros bruit\\nCroc. Croc. CROC ! Quelque chose d’énorme mangeait les cailloux, juste derrière le virage. « On fait demi-tour ? » a chuchoté le Lumignon. « Non, a dit la petite araignée. Regarde ses yeux. Il est tout seul, lui aussi. »
+ // G:croqueroche@1.4,0,.6,-20,2.4;araignee@-1.4,0,0,24,1.1;lumignon@-2.4,.6,0,20,.8 // Elle a poussé vers lui son caillou, celui du baluchon. Le Croque-roche l’a regardé. Il l’a reniflé. Il l’a mangé tout doucement, en fermant les yeux. « C’est le meilleur caillou de ma vie », a-t-il dit. Et il leur a montré un raccourci.
+ // G:champiLum@-2,0,.6;champiLum@-1,0,1.4;champiLum@1.2,0,1.2;champiLum@2.2,0,.4;araignee@-.3,0,0,8,1.1;lumignon@.8,.5,0,-8,.8 // Le raccourci menait à une forêt de champignons. Ils brillaient en bleu, en vert et en violet. Quand on marchait dessus, ils faisaient « pouf », et une poussière de lumière montait au plafond. Ils ont fait pouf pendant une heure entière.
+=6 Chapitre 5 : la nuit pour de vrai
+ // G:araignee@0,0,0,0,1.4 // Elle a fermé un œil. Puis deux. Puis trois. Puis quatre. Et, pour la première fois de sa vie, elle a fermé le cinquième.
+ // mob:geante // Le lendemain, les grandes cousines sont venues aux nouvelles. « Alors ? Tu l’as trouvée, ta lumière ? » « Oui, a dit la petite araignée. Mais c’est surtout son ami que j’ai trouvé. » L’araignée géante a toussé un peu. « Et… il pourrait venir chez moi aussi, un soir ? Je demande pour une amie. »
+=7`,
+hi_fusee:`=1 Chapitre 1 : pfff
+ // J:ballis@0,0,0,10 // Ballis avait pourtant tout préparé : trois pommes, une couverture et une brosse à dents. Il a relu le mode d’emploi. « Page 1 : appuyez sur le bouton. » Il avait appuyé. « Page 2 : bravo, vous volez ! » Il ne volait pas.
+=2 Chapitre 2 : les spécialistes
+ // pnj:mecano,ballis // « J’ai changé une vis, a dit Balis Mécano. Elle n’en avait pas besoin, mais ça m’aide à penser. » Il a tapoté la coque. Toc, toc. À l’intérieur, quelque chose a fait « gloups ».
+=3
+ // pnj:einstein,newton // EinsteinBalis a couvert un tableau de calculs. « D’après mes chiffres, elle décolle. » NewtonBalis a regardé la fusée, bien posée par terre. « D’après mes yeux, non. » Ils ont discuté jusqu’à l’heure du goûter.
+ // pnj:maire // Le maire a fait un discours. Il a parlé de courage, d’avenir et de rubans à couper. À la fin, tout le monde a applaudi, sauf la fusée. Elle a baissé un peu le nez.
+=4 Chapitre 3 : la bonne question
+=5
+ // S|#ff9a6a|#ffd8a0|rocheRouge|0|petit@-.8,0,0,16;ballis@.8,0,0,-16 // Tout le monde s’est tu. On n’avait jamais pensé qu’une fusée pouvait avoir peur. « Moi, a dit Petit Balis, quand j’ai peur, je dis ce qui me fait peur. Après, c’est plus petit. »
+ // d:trounoir // « J’ai peur des trous noirs, a dit la fusée. Et des cailloux qui volent. Et du silence. Et aussi… » Elle a hésité. « Aussi de rater. Tout le monde me regarde, et si je tombe ? »
+ // J:mecano@-1.4,0,0,12;ballis@0,0,0;petit@1.2,0,0,-12 // « Moi, j’ai raté ma première clé, a dit Balis Mécano. Elle était carrée. » « Moi, j’ai raté douze gâteaux ce mois-ci », a dit la boulangère. « Moi, j’ai raté le bus ce matin », a dit le docteur. Tout le monde avait raté quelque chose. C’était très rassurant.
+=6 Chapitre 4 : à deux
+ // J:ballis@-1.8,0,-.6,24;planche@.2,0,0;planche@1.2,0,0;planche@1.2,1,0 // Ils se sont entraînés. Le premier jour, la fusée a sauté d’un bloc de haut. « J’ai volé ! » « Presque », a dit Ballis. Le deuxième jour, elle est montée jusqu’au toit de l’atelier. Le troisième jour, elle a doublé un nuage, et elle lui a dit pardon.
+ // N:ballis@-1.8,0,-.6,24;fusee@1.2,0,0,-10 // Et puis le grand matin est arrivé. « Tu as encore peur ? » a demandé Ballis. « Oui, a dit la fusée. Mais maintenant, j’ai aussi envie. » « Alors, on y va avec les deux. »
+=7 Chapitre 5 : trois, deux, un
+ // pl:0 // Balis est devenue une boule, puis une bille, puis un point. « Oh, a dit la fusée. Elle est toute petite. » « C’est pour ça qu’on ne la perdra pas, a dit Ballis. Les choses qu’on aime, on les reconnaît même toutes petites. »
+ // J:fusee@1.2,0,0,16;petit@-1.8,0,-1,20 // Le soir, ils sont rentrés. La fusée s’est posée un peu de travers, et elle a écrasé un pot de fleurs. Petit Balis l’attendait. « Alors ? » « Alors, a dit la fusée, on y retourne demain ? »`,
+hi_guim:`=1 Chapitre 1 : un sac vide
+ // pnj:gardien,petit // « Qui mangerait un sac entier ? » a demandé le gardien. Petit Balis a levé la main. « Moi. Mais ce n’est pas moi. » Le gardien a écrit dans son carnet : « Suspect numéro un : dit que ce n’est pas lui. »
+=2 Chapitre 2 : les indices
+ // pnj:darwin // Il a montré les traces à DarwinBalis. « Très intéressant, a dit le savant. Pas de doigts, pas de pattes. Cette créature est ronde. » « Ronde comment ? » « Ronde comme une boule. » Le gardien a noté : « Chercher une boule. »
+=3 Chapitre 3 : les suspects
+ // pnj:sportif // Balis Sportif avait des ballons. Des ronds ! « Et où étiez-vous cette nuit ? » « Je dormais. » « Vos ballons aussi ? » « Oui, monsieur. » Le gardien a quand même surveillé un ballon pendant une heure. Le ballon n’a rien avoué.
+ // pnj:boulangere // La boulangère a proposé un piège : une guimauve attachée à une ficelle, attachée à une casserole, attachée à une autre casserole. Dans la nuit, il y a eu un bruit terrible. C’était le gardien. Il avait oublié le piège.
+=4 Chapitre 4 : minuit
+ // I:bulleur@0,.3,0,10,1.8 // La créature a regardé à gauche. Elle a regardé à droite. Elle a pris une seule guimauve, très délicatement, comme on porte un œuf. Le gardien allait crier « Halte ! ». Mais il a vu qu’elle marchait sur la pointe de… enfin, qu’elle rebondissait tout doucement.
+=5
+ // I:gardien@-1.2,0,0,16;bulleur@.8,0,0,-16,1 // Le papa Bulleur a vu le gardien. Il s’est mis devant ses petits, et il a gonflé ses joues pour avoir l’air très gros. Il avait surtout l’air d’avoir très peur. Le gardien a posé sa lampe par terre, et il s’est assis.
+=6 Chapitre 5 : l’affaire est réglée
+ // pnj:gardien,mamie // Le lendemain, il a rassemblé tout le monde. « J’ai trouvé le voleur, a-t-il annoncé. C’est un papa. » Personne n’a rien dit. Puis Mamie Balis s’est levée, et elle est allée chercher sa laine. « Quelle couleur, les couvertures ? »
+ // I:guimauve@-1.6,0,0;guimauve@-1.6,1,0;bulleur@0,0,0,0,.7;bulleur@.9,0,.2,0,.7;bulleur@1.8,0,0,0,.7 // Mamie Pompon a tricoté trois petits bonnets ronds. Maître Cacao a apporté une caisse vide pour faire un lit. Et Petit Balis a donné sa guimauve préférée, celle qu’il gardait dans sa poche depuis lundi. Elle avait un peu de poussière, mais c’était de bon cœur.
+=7
+ // pnj:gardien // Dans son carnet, le gardien a barré tous les suspects. En bas de la page, il a écrit : « Affaire des guimauves : résolue. Quantité volée : un sac. Quantité gagnée : quatre amis. »`,
+hi_ennui:`=1 Chapitre 1 : neuf millions douze
+ // d:etoiles // « Neuf millions treize, neuf millions quatorze… » Une étoile a filé. « Zut ! Elle a bougé ! Je recommence. Un, deux, trois… » C’était la cent douzième fois qu’elle recommençait.
+=2 Chapitre 2 : ça chatouille
+ // N:ballis@0,0,0,170 // « Tu n’as vraiment rien ? » a demandé Ballis. « J’ai des cailloux, a dit la planète. Des gris clair, et des gris foncé. » Ballis en a ramassé un. « Celui-ci a une forme de cœur. » La planète n’avait jamais remarqué.
+=3 Chapitre 3 : une graine
+ // N:terre@0,-.6,0 // Le premier jour, rien. Le deuxième jour, rien. « Elle est cassée, ta graine », a dit la planète. « Attends », a dit Ballis. « Je sais très bien attendre, a dit la planète. Mais d’habitude, je n’attends rien de précis. »
+ // N:feuilles@0,0,0,0,.6;ballis@-1.2,0,0,20 // Le septième jour, une petite pointe verte est sortie. La planète a eu si peur de l’abîmer qu’elle a arrêté de tourner pendant une minute entière. Sur toutes les autres planètes, les astronomes se sont frotté les yeux.
+=4 Chapitre 4 : les voyageurs
+ // H:hab2@-.8,0,0,12;hab6@.6,0,0,-12 // « On peut rester jusqu’à demain ? » ont demandé les voyageurs. « Demain ? a dit la planète. Oui ! Et après-demain ? » « Euh… peut-être. » Elle a passé la nuit à préparer un beau lever de soleil. Elle l’a fait rose, avec un peu de doré sur les bords.
+=5
+ // H:musicien@-1,0,0,14;hab8@.4,0,-.3;hab9@1.3,0,0,-14 // Un musicien est arrivé avec sa trompette. La planète n’avait jamais entendu de musique. Au premier son, trois collines ont bougé. « Pardon, a-t-elle dit. C’était pour danser. »
+ // kind:jardin // Chapitre 5 : trop de bruit\\nBientôt, il y a eu des marchés, des courses et des disputes pour savoir où mettre la fontaine. Un soir, la planète a murmuré : « Est-ce qu’on pourrait… faire un tout petit silence ? » Alors, les habitants ont inventé l’heure calme. Tous les soirs, on s’assoit, et on regarde le ciel avec elle.
+ // d:etoiles // « Vous savez compter les étoiles ? » a-t-elle demandé un soir. Cent petites voix ont répondu : « Une ! Deux ! Trois ! » À cent, ils se sont tous endormis. La planète a continué toute seule, tout bas, pour ne réveiller personne.
+=6
+=7`,
+oc_ocean:`=1 Une ligne, deux mondes
+Les vagues // M:capbiole@-1,0,0,14;vedette@1.6,0,.5,-20 // Une vague ne transporte presque pas de liquide. Elle le fait surtout monter et descendre ! Regarde un bateau : la vague passe dessous, il monte, il redescend, et il reste à peu près au même endroit. C’est le vent qui dessine la plupart des vagues.
+=2 Le pays de la lumière
+Une question de couleur // d:couleurs // Dans l’eau, le rouge disparaît en premier, puis l’orange et le jaune. Le bleu va le plus loin. Voilà pourquoi un objet rouge semble presque noir quand on descend. Dans la biole, c’est l’inverse : l’orange reste jusqu’au bout. J’ai mis trois ans à comprendre pourquoi mon bonnet changeait de couleur.
+=3 Le pays du soir
+=4 La pression
+Pour bien comprendre // d:pression // Pose un livre sur ta main : c’est facile. Pose-en dix : ça pèse. Pose-en mille : aïe ! Au fond de l’océan, c’est pareil. Chaque couche de liquide pèse sur celle du dessous. Une bonne coque est ronde, parce qu’une forme ronde partage bien le poids de tous les côtés.
+Pourquoi on remonte doucement // E:bathy@0,0,0,20,2 // Un vrai plongeur ne remonte jamais comme un bouchon. Il s’arrête en chemin, pour laisser à son corps le temps de s’habituer. Dans mon bathyscaphe, l’air reste toujours à la même pression, alors je peux remonter tranquillement. Mais je remonte quand même doucement : c’est plus joli.
+=5 Respirer
+Voir avec les oreilles // d:sonar // Dans le noir, les lampes ne portent pas loin. Le son, lui, voyage très bien : il va plus de quatre fois plus vite dans l’eau que dans l’air. Le sonar envoie un « ping », et il écoute l’écho. Si l’écho revient vite, quelque chose est tout près. S’il ne revient pas… il n’y a rien. Ou alors, quelqu’un se cache bien.
+La neige du fond // E:luciolin@-1.5,.8,0,0,.4;luciolin@.6,1.4,0,0,.4;perle@0,0,0 // Tout au fond, il neige ! Ce sont de minuscules miettes qui tombent de la surface, jour et nuit. Elles mettent parfois des semaines à arriver. Beaucoup de créatures du fond vivent grâce à cette neige-là. Rien ne se perd dans l’océan.
+Fabriquer sa lumière // mob:lanterneau // Quand il n’y a pas de soleil, on fabrique sa propre lumière. Certaines créatures s’en servent pour se retrouver, d’autres pour faire peur, et d’autres pour attirer leur repas. Avant de suivre une jolie lampe, demande-toi toujours : « Laquelle des trois ? »
+=6 Les bons bateaux
+Ma liste avant de plonger // pnj:oceano,capbiole // Un : je vérifie la coque. Deux : je vérifie l’air. Trois : je dis au Capitaine Glouglou où je vais, et quand je rentre. Quatre : je prends un casse-croûte. Cinq : je vérifie encore l’air. Personne n’est jamais revenu en disant : « J’avais trop vérifié. »
+Ce qu’on ne sait pas // d:fosse // On a visité des centaines de planètes, mais on connaît très mal ce qui dort au fond de leurs océans. Je n’ai jamais trouvé le bord des abysses. Je ne sais pas combien de Porte-cités existent. Et je ne sais pas qui a construit les petits temples. Tu vois, il reste du travail pour toi.
+=7 Merci, l’océan`,
+oc_voyage:`=1 Chapitre 1 : clac
+Dans ma petite boule // I:oceano@0,0,0,10;lanterne@1.4,0,.4 // Dans le bathyscaphe, il y a juste la place pour un siège, un carnet et un sandwich. À droite, le levier qui descend. À gauche, le levier qui remonte. J’ai peint une étoile sur celui de gauche, pour ne jamais me tromper.
+ // M:nagidou@-1.6,.4,0,20,1.4;bathy@1,0,.4,-14,1.8 // À 100 mètres, un Nagidou m’a suivi. Il collait son nez à la vitre, et il me regardait écrire. À 300 mètres, il s’est arrêté. Il avait compris avant moi que la suite n’était pas pour lui.
+=2 Chapitre 2 : la dernière lueur
+ // d:pression // À 3 000 mètres, la coque a chanté. C’est un drôle de bruit, comme une porte qui grince très lentement. C’est normal : le métal se serre un peu. Je le savais. Je l’avais même écrit dans un livre. Mais quand on est dedans, on relit la phrase plusieurs fois.
+=3 Chapitre 3 : bonjour, les petites lumières
+ // E:luciolin@-1,.4,0,0,1;luciolin@.6,.8,0,0,.8 // J’ai éteint ma lampe pour mieux les voir. J’ai cligné deux fois. Ils ont cligné deux fois. J’ai cligné trois fois. Ils ont cligné quatre fois. Je crois qu’ils trichaient, ou alors c’était une blague. J’ai ri tout seul, à 5 000 mètres sous la mer.
+=4 Chapitre 4 : le paysage caché
+Le jardin de cristal // E:cristal@-1.8,0,.6;cristal@-1.8,1,.6;quartz@-.6,0,1.2;cristal@.8,0,.4;cristal@.8,1,.4;cristal@.8,2,.4;bathy@2.6,.6,0,-20,1.4 // Au troisième ping, j’étais entouré de cristaux plus hauts que des maisons. Le son rebondissait de l’un à l’autre, et tout le jardin tintait. J’ai noté : « Le plus bel endroit du monde. » Puis j’ai visité la cité engloutie, et j’ai dû barrer la phrase.
+La cité engloutie // E:pierreAncienne@-2,0,1;pierreAncienne@-2,1,1;pierreAncienne@-2,2,1;pierreAncienne@2,0,1;pierreAncienne@2,1,1;pierreAncienne@2,2,1;pierreAncienne@-1,3,1;pierreAncienne@0,3,1;pierreAncienne@1,3,1;coffre@0,0,.6 // Il y avait des rues, des marches et des portes sans maison. Qui habitait là ? Sur un mur, quelqu’un avait gravé un petit bateau, avec un bonhomme qui fait signe. J’ai fait signe aussi. On ne sait jamais.
+=5 Chapitre 5 : le souffle
+ // E:algue@-1.6,0,0;algue@-1.6,1,0;algue@-.4,0,.5;algue@-.4,1,.5;algue@.8,0,.2;algue@1.8,0,.6;algue@1.8,1,.6 // J’ai compté les bulles. Une. Deux. Dix. Cent. Elles montaient toutes du même endroit, juste derrière les algues. Et les algues bougeaient, alors qu’il n’y avait pas de courant. J’ai posé ma main sur le levier avec l’étoile.
+ // d:sonar // Je me suis souvenu de ma propre règle : ne jamais relancer le sonar quand on ne sait pas qui écoute. J’ai attendu. Mon cœur faisait plus de bruit que le moteur. J’ai mangé la moitié de mon sandwich, sans faire de miettes.
+=6 Chapitre 6 : l’ombre
+ // E:portecite@0,0,0,30 // Les bulles se sont arrêtées d’un coup. Ce qui était caché dans les algues est reparti sans bruit, très vite, très loin. Je n’ai jamais vu son visage. Mais le lendemain, j’ai trouvé une longue rayure sur ma coque. Je l’ai mesurée : quatre mètres.
+=7 Chapitre 7 : la remontée
+Ce que j’ai rapporté // pnj:oceano,capbiole // Au port, le Capitaine Glouglou m’attendait avec une couverture. « Alors ? Tu as trouvé un trésor ? » J’ai montré mon carnet, tout gondolé. « Oui, ai-je dit. Quarante pages. » Il a ri. Puis il a tourné la première page, et il n’a plus rien dit jusqu’au soir.`
+};
+/* --- les livres du début --- */
+Object.assign(LG83,{
+ville:`=1 Bienvenue !
+Les Jardins // H:serriste@-1.2,0,0,14;jardinier@0,0,0;terre@1.3,0,.4 // C’est le quartier le plus calme. On y entend surtout des arrosoirs. Les légumes poussent dans des serres, parce que le sol de Balis est rouge, sec et très têtu.
+Le Centre-ville // pnj:boulangere,postiere,docteur // Ici, on trouve presque tout : le pain, les timbres, les pansements et les nouvelles. Si tu cherches quelqu’un, attends sur la place. Il finira par passer, et il aura sûrement quelque chose à te raconter.
+Le Quartier moderne // bloc:console,ecran,neonBR // Des vitres, des néons et des ordinateurs. C’est là que travaillent les programmeurs. La nuit, on voit leurs fenêtres allumées. On dit qu’ils ne dorment pas, mais c’est faux : ils dorment sur leur clavier.
+=2-3
+La bibliothèque // pnj:biblio // Elle est à côté du marché. Madame Virgule connaît la place de chaque livre. On peut les prendre, les emporter et les rapporter quand on veut. Elle demande seulement de ne pas les lire dans le bain.
+Les jours de fête // bloc:fete,gateau,ballon // À Balisland, on fête les anniversaires, les récoltes, les nouvelles versions de l’Extracodeur, et parfois rien du tout. « Rien du tout, c’est une très bonne raison », dit toujours le maire.
+=4 Quand la lumière s’éteint
+Une ville qui grandit // pl:0 // La première maison était toute petite, et le vent passait sous la porte. Aujourd’hui, il y a des quartiers entiers. Et le plus beau, c’est qu’il reste plein de place. Un bloc, puis un autre : c’est comme ça que commencent toutes les villes.`,
+etoiles:`=1 Les couleurs des étoiles
+La vie d’une étoile // d:etoiles // Une étoile naît dans un grand nuage de gaz. Le gaz se serre, il chauffe, et un jour, il s’allume. Elle brille ensuite pendant des millions ou des milliards d’années. Les plus grosses vivent le moins longtemps : elles brûlent tout très vite.
+Pourquoi elles clignotent // N:astronome@0,0,0,10 // Vues du sol, les étoiles scintillent. Ce n’est pas elles qui tremblent : c’est l’air au-dessus de nous qui bouge. Depuis une fusée, elles ne clignotent plus du tout.
+=2 Les trous noirs
+Le bord du trou // d:drap // Autour d’un trou noir, il y a une limite. Avant, on peut encore faire demi-tour. Après, plus rien ne ressort, même pas la lumière. Les savants l’appellent l’horizon. On ne le voit pas, et c’est bien le problème.
+=3 Les trous de ver
+=4 Les trous blancs
+=5 Les planètes errantes
+Comment elles se perdent // pl:7 // Une planète errante avait peut-être un soleil, il y a très longtemps. Puis une grosse voisine est passée trop près, et hop ! Elle a été lancée dans le noir. Elle continue tout droit, toute seule. Prismatos est l’une d’elles, et elle cache un océan sous ses étoiles.
+Lire une carte du ciel // bloc:livres,telephone // Dans les atlas, chaque galaxie a son livre, et chaque étoile a sa page. Quand tu la lis, tu sais où sont ses planètes. Mais une page ne dit pas tout. Elle ne dit jamais l’odeur, le bruit du vent, ni ce qui t’attend derrière la colline.`,
+dessous:`=1 Creuser tout droit
+Ce qu’il faut emporter // S|#ff9a6a|#ffd8a0|rocheRouge|0|ballis@-1,0,0,16;lanterne@.6,0,0;pain@1.6,0,0,0,.7 // Des lanternes, à manger, de l’air et une bonne foreuse. Le pistolet laser aussi, car tout le monde n’est pas gentil en bas. Et de la place dans le sac : on remonte toujours plus lourd qu’on est descendu.
+=2 Les étages
+La roche profonde // G:rocheProf@-1,0,.6;rocheProf@0,0,1;rocheProf@0,1,1;ballis@1,0,0,-14 // En haut, tout est calme. On entend goutter. Les tunnels se croisent, et on croit toujours reconnaître le même caillou. Astuce : pose une lanterne à chaque carrefour. Si tu en vois une, tu es déjà passé par là.
+Les galeries oubliées // G:planche@-1.6,0,1;planche@-1.6,1,1;planche@-.6,2,1;planche@.4,2,1;planche@1.4,0,1;planche@1.4,1,1;coffre@0,0,.4 // Des planches, des coffres, de vieux passages… Quelqu’un a creusé ici avant nous. Il est parti sans tout emporter. On ne sait pas s’il était pressé, ou s’il courait.
+=3 Les belles salles
+Écouter une grotte // mob:cracheur // Avant d’entrer dans une salle, arrête-toi. Un petit tintement ? C’est peut-être un Cracheur de cristal. Des cailloux qui craquent ? Un Croque-roche. Plus aucun bruit ? Lève les yeux vers le plafond.
+=4 Les cristaux précieux
+Un abri dans le noir // G:champ@0,0,.4;ballis@-1.3,0,0,14;lanterne@1.4,0,0 // Un champ de force protège à neuf pas autour de lui. Avec une lanterne et un sac de pain, tu as une vraie petite maison sous la terre. Il lui faut seulement de l’électricité.
+Le nid // mob:reine // Tout au fond vit la Reine des araignées. Ses murs sont couverts de toiles, et son trésor brille derrière elle. Si tu y vas, prépare-toi bien, et garde un chemin libre dans ton dos.
+=5 Remonter`,
+araignees:`=1 Dix géantes
+Une maison par salle // G:toile@-1.6,0,.6;toile@-1.6,1,.6;geante@1,0,1,-20,3 // Une araignée géante a besoin de place. Chaque grande salle a sa propre espèce, et elle n’aime pas les voisines. D’une planète à l’autre, les salles changent. Pour les voir toutes, il faut donc beaucoup voyager.
+=2 Trois drôles de pouvoirs
+Le feu et la glace // S|#2a1a4a|#140a20|rocheProf|0|magmatule@-2.4,0,0,24,3.4;givrantule@2.4,0,0,-24,3.4 // La Magmatule porte de la lave sur son dos, et elle en crache. Garde tes distances ! La Givrantule fait l’inverse : tout est froid chez elle, et elle court très vite. Si elles se rencontraient, elles feraient sûrement un gros nuage de vapeur.
+La disparue // mob:fantarak // Tu la vois. Tu clignes des yeux. Tu ne la vois plus. La Fantarak est presque transparente, et elle aime réapparaître dans ton dos. Colle-toi à un mur : comme ça, tu n’as plus de dos.
+=3 Une, puis deux
+Combattre malin // S|#2a2444|#100c1c|rocheProf|0|ballis@-2,0,-.6,30;tarentular@1.4,0,.8,-24,3 // Bouge tout le temps. Regarde où elle va sauter, pas où elle est. Garde un tunnel étroit derrière toi : elles y passent très mal. Et si ça tourne mal, rentre. Une salle, ça se revisite.
+=4 La plus grande
+Le témoin de Fournaise // S|#4a1a10|#1a0806|basalte|0|tarantrix@0,0,2,24,6;ballis@-3.4,0,-1,40 // Un mineur raconte : « J’ai cru que c’était une colline rouge. J’ai posé mon sac dessus pour manger. La colline a respiré. » Il n’a jamais retrouvé son sac. Il dit qu’il le lui laisse volontiers.
+=5 Souffler un peu`,
+mers:`=1 Pas une goutte d’eau
+La biole // mer:0 // Elle est orange, elle est propre, et elle se boit sans la filtrer. Au bord du port, les Ballis remplissent leur gourde. Elle nourrit, elle soigne, et elle laisse une petite moustache orange. Tout le monde fait semblant de ne pas la voir.
+=2 Descendre
+Le port de Balis // M:capbiole@-1.4,0,0,14;vedette@1.4,0,.6,-16 // Suis les lampes depuis la base. Il y a un phare, un ponton et des barques gratuites. Le Capitaine Glouglou vend des bateaux plus rapides, et il donne des conseils. Les conseils sont gratuits, mais ils sont longs.
+=3 Aller vraiment profond
+Les habitants // M:bulleur@-1.8,.4,0,18,1.4;nagidou@.2,.8,0,0,1.5;croktou@2,0,0,-20,1.5 // Le Bulleur souffle des bulles. Le Nagidou suit les barques. Le Croktou croque. Avant de tremper ton pied, vérifie lequel des trois est dessous.
+Des mers qui changent tout // mer:13 // Dans la mer Boing, on rebondit. Dans la mer Plume, on devient tout léger. La mer Turbo te lance en avant, et la mer Collante te retient par les pieds. Goûter une mer du bout de l’orteil, c’est toujours une bonne idée. Avec deux orteils, c’est déjà risqué.
+Le silence d’en bas // S|#8a4a18|#1a0a04|sable|b|ballis@-1,0,0,14;sousMarin@1.4,0,.6,-20,1.8 // Quand on plonge, le bruit du port s’éteint d’abord, puis celui des vagues. Il ne reste que ta respiration. Beaucoup de marins disent que c’est là qu’ils réfléchissent le mieux. Le Capitaine Glouglou, lui, dit que c’est là qu’il dort le mieux.
+Les océans rares // mer:29 // Il y a des centaines de planètes, mais une vingtaine d’océans seulement. Quand tu en trouves un, prends ton temps. Fais le tour, écoute-le, regarde sa couleur changer avec la lumière. OceanoBalis leur a donné un nom à tous, sauf à ceux qu’il n’a pas encore vus.`,
+abysses:`=1 Le grand trou
+La descente // d:fosse // Au bord de la fosse, il y a encore un peu de couleur. Dix mètres plus bas, il n’y en a plus. On descend longtemps. On croit être arrivé, et on descend encore. Le compteur dépasse mille, puis deux mille. Personne ne parle.
+=2 Le noir total
+Bien se servir du sonar // d:sonar // Un coup, et regarde vite : le dessin s’efface en quelques secondes. Ensuite, change de place. Un sonar dit aux autres exactement où tu es. C’est comme crier « Je suis là ! » dans une maison où tout le monde se cache.
+=3 Les paysages
+La forêt et le jardin // E:algue@-2,0,.4;mousseLum@-1,0,.8;cristal@.8,0,.4;cristal@.8,1,.4;cristal@2,0,.8 // La forêt de lumière est la première qu’on traverse. Ses arbres brillent quand on les frôle. Le jardin de cristal, lui, chante sous le sonar. On voudrait y rester, et c’est justement là qu’il faut faire attention.
+Les cheminées de feu // S|#2a0c08|#050204|basalte|b|basalte@-1.4,0,.6;basalte@-1.4,1,.6;lave@-1.4,2,.6;basalte@1.2,0,1;basalte@1.2,1,1;basalte@1.2,2,1;lave@1.2,3,1 // Même tout au fond, il y a du feu ! Le liquide y est brûlant, et des créatures viennent s’y réchauffer. Les cheminées grondent doucement, comme un ventre qui a faim.
+La cité et le gouffre // E:pierreAncienne@-1.6,0,.8;pierreAncienne@-1.6,1,.8;pierreAncienne@1.6,0,.8;pierreAncienne@1.6,1,.8;coffre@0,0,.4 // Dans la cité engloutie, les portes sont ouvertes depuis des siècles. Dans le gouffre étoilé, le fond est si noir et si plein de lueurs qu’on croit voler la tête en bas, au-dessus du ciel.
+=4 Le bras mécanique
+Rentrer à temps // M:bathy@0,0,0,20,2 // Beaucoup d’explorateurs disent : « Encore un temple, et je remonte. » Choisis ton heure de retour avant de descendre, pas pendant. Et quand la première couleur revient, tout en haut, tu verras : on a envie de l’applaudir.`,
+chasseurs:`Pourquoi se cacher ? // E:algue@-1.4,0,0;algue@-1.4,1,0;algue@1.2,0,.4 // Dans les abysses, courir coûte cher : il y a peu à manger. Alors, les chasseurs attendent. Ils ne font pas de bruit, ils n’allument rien, et ils te laissent venir. Le plus souvent, un seul attaque à la fois. Mais les autres regardent.
+=1 Les fausses lampes
+=2 Celle qui écoute
+Une ruse contre la Spiralune // d:sonar // Lance ton sonar, puis avance vite sur le côté. Elle passera là où tu étais, et tu la verras de dos. C’est assez satisfaisant. Ne recommence pas trop souvent : elle apprend.
+=3 Tout seul dans le noir
+=4 Dessus, dessous
+Quand quelque chose s’agrippe // S|#0a1a3a|#02040c||b|bathy@0,0,0,14,2;rosace@.2,1.9,0,0,1.8 // La coque grince, tu avances moins bien : il y a quelqu’un sur le toit. Ne tourne pas en rond. Sers-toi du bras mécanique, un bon coup, et le passager descend sans payer son billet.
+=5 Les tours du Ruban
+=6 Le plus grand
+Comment lui échapper // E:colosse@0,0,0,20 // Des bulles, beaucoup, au même endroit, et des algues qui bougent sans courant ? Demi-tour. Tout de suite. Pas dans dix secondes. Le Colosse est très patient, mais il démarre très vite.
+=7 Le grand ami
+Ma règle d’or // pnj:oceano // Une créature qui chasse n’est pas méchante : elle a faim. On peut l’admirer, la dessiner et lui donner un nom. Mais de loin. Un bon observateur, c’est surtout un observateur qui rentre à la maison.`,
+extra:`=1 Qui sont-ils ?
+Des maisons rondes // bloc:coqueAlien,coeurAlien // Leurs dômes poussent en quelques heures. Les murs sont doux et tièdes, comme la peau d’un fruit. À l’intérieur, il n’y a pas de meubles. On ne sait pas s’ils dorment debout, ou s’ils ne dorment pas.
+=2 L’alerte
+Ceux qu’on rencontre // mob:rampeur // Le Soldat garde les entrées. Le Drone surveille d’en haut. Le Rampeur avance au ras du sol, et on l’entend trop tard. Quant à la soucoupe, elle est rapide, brillante, et elle ne met jamais son clignotant.
+=3 Le cœur d’une colonie
+Un plan qui marche // S|#1a3a34|#0a1a18|mousseLum|0|ballis@-1.8,0,-.4,24;coqueAlien@.6,0,.6;coqueAlien@1.6,0,.6;coqueAlien@.6,1,.6;coeurAlien@1.6,1,.6 // Fais d’abord le tour, sans entrer. Compte les gardes. Choisis le dôme le plus calme, et va droit au cœur. Quand le dernier cœur s’éteint, toute la colonie se tait. On entend de nouveau le vent.
+=4 Le bon outil
+Après la bataille // S|#8ab0d8|#d8e8f8|herbe|0|ballis@-1,0,0,14;hab2@.3,0,0;hab6@1.5,0,0,-14 // Les habitants sortent un par un. Ils regardent le ciel, puis leurs maisons. Quelqu’un met de l’eau à chauffer. On ramasse les morceaux de dôme, et on en fait des lampes de jardin. Elles brillent en vert toute la nuit, et plus personne n’en a peur.
+Et s’ils voulaient parler ? // N:soldat@-1,0,0,16;ballis@1,0,0,-16 // DarwinBalis a passé une nuit entière à dix pas d’un Soldat, sans bouger. Au matin, le Soldat a posé un petit caillou devant lui, et il est parti. Un cadeau ? Un avertissement ? Le caillou est toujours sur son bureau. Il ne sait pas quoi répondre.`,
+machines:`=1 Celles qui travaillent
+La petite roue // S|#7ac8f0|#d8f0ff|beton|0|foreuse@-1.6,0,0;ballis@0,0,0;fabri@1.6,0,0 // Au-dessus de chaque machine, une petite roue te parle. Verte, tout va bien. Orange, il lui manque quelque chose. Rouge, elle est arrêtée. Un bon mécanicien lève les yeux avant de sortir ses outils.
+=2 Le courant
+Ta première usine // S|#7ac8f0|#d8f0ff|beton|0|eolienne@-2.4,0,.6;foreuse@-.8,0,0;fabri@.8,0,0;batterie@2.4,0,.4 // Une foreuse, un fabricateur, une éolienne. La foreuse ramasse, le fabricateur se sert dans son sac, et l’éolienne donne le courant. Tu pars te promener. Quand tu reviens, tout est prêt. C’est presque de la magie, mais avec des boulons.
+Celles qui font plaisir // bloc:distri,serre,fete // La serre fait pousser, même la nuit. La machine à goûter prépare des crêpes. La machine à fête ne sert absolument à rien, et c’est la préférée de tout le monde.
+=3 L’antimatière
+Une énergie qu’on respecte // bloc:reacteur,antimatiere // Une seule antimatière dans le réacteur, et voilà 400 d’électricité. C’est énorme. Ne la pose pas près de ta maison pour « voir ce que ça fait ». Balis Mécano a essayé. Il a maintenant un très joli lac.
+=4 Se téléporter
+Leur parler // bloc:ordi,ecran // Sur l’ordinateur, « Mes machines » les montre toutes. Et avec CodingBalis, tu peux leur donner des ordres : vroum() les allume, chutt() les arrête, pran() ramasse tout. Elles ne disent jamais non.`,
+codingbalis:`=1 Les premiers mots
+Ton premier programme // bloc:ordi // Écris :\\n\\nsak "brique"\\nzum 5 {\\n  ploc\\n  yop\\n}\\n\\nsak choisit la brique. zum répète cinq fois. ploc pose, yop monte. Tu obtiens une tour de cinq briques. Change le 5 en 12, et regarde.
+Les boîtes // bloc:caisse,caisse // Une boîte garde une valeur. La petite flèche range quelque chose dedans :\\n\\ntaille <- 8\\n\\nAprès, tu écris taille à la place de 8. Si tu changes la boîte, tout le programme change avec elle. Très pratique quand on est paresseux, et les bons programmeurs le sont un peu.
+=2 Choisir et inventer
+Une question, deux chemins // S|#7ac8f0|#d8f0ff|herbe|0|or@-1.5,0,0;verre@-.5,0,0;or@.5,0,0;verre@1.5,0,0 // kwi pose une question, et ba dit quoi faire sinon :\\n\\nkwi i % 2 = 0 {\\n  ploc "or"\\n} ba {\\n  ploc "verre"\\n}\\n\\nUn bloc d’or, un bloc de verre, un bloc d’or… Un seul petit kwi, et ton mur devient élégant.
+Ton propre mot // pnj:octet // mok fabrique un mot nouveau :\\n\\nmok tour(h) {\\n  zum h { ploc ; yop }\\n  yap h\\n}\\n\\nMaintenant, tour(4) fait une tour, et tour(9) en fait une plus grande. Tu viens d’apprendre un mot à un robot. Il ne l’oubliera pas.
+Dessiner sur l’écran // S|#101428|#2a3050|beton|0|ecran@-.6,0,0;ordi@.8,0,0 // piks allume un point : piks 5, 3, "rouge". Le premier nombre va vers la droite, le deuxième vers le bas. flak efface tout. Avec des points et un peu de patience, on fait un cœur, un serpent, et un jour, un jeu entier.
+=3 Bidul
+Quand ça ne marche pas // pnj:pixelle // Bravo, tu es un vrai programmeur ! Lis le message : il donne le numéro de la ligne. Cherche une accolade ou un guillemet oublié. Lis ton programme tout haut, comme si tu l’expliquais à un canard en plastique. Très souvent, on trouve la faute avant la fin de la phrase.
+=4 L’Extracodeur`,
+legendes:`=1 Le Ballis de pierre
+ // G:fauxballis@0,0,0,10,1.6 // Un mineur l’a croisé trois fois dans la même journée. « La première fois, il regardait le mur. La deuxième, il me regardait. La troisième, il avait mon chapeau. » On n’a jamais retrouvé le chapeau.
+=2 La planète oubliée
+ // kind:oubliee // Un explorateur en est revenu avec une barbe jusqu’aux genoux. Il pensait être parti depuis deux jours. Quand on lui demande ce qu’il y a sous le dôme, il sourit, et il dit seulement : « C’est très vert. »
+=3 Les montagnes de sucre
+La lampe du phare // M:oceano@0,0,0,8;lanterne@1.4,1.2,0 // On raconte qu’une nuit de panne, le phare du port s’est allumé tout seul. Volta a vérifié : aucun fil n’était branché. Au matin, il y avait des traces mouillées dans l’escalier, et un petit coquillage posé sur la dernière marche.
+L’étoile à vendre // d:etoiles // On raconte qu’un marchand vendait des étoiles, dans de petites boîtes. Quand on ouvrait la boîte, elle était vide. « Bien sûr, disait-il. Elle est retournée briller. Vous ne vouliez pas la garder enfermée, quand même ? » Et les gens repartaient contents.
+Le sixième étage // G:thorix@-1,0,.4;ombrix@1,0,.4;ballis@0,0,-.4,10 // On raconte qu’il y a encore quelque chose sous le nid de la Reine. Une porte. Elle n’a pas de poignée, et quand on colle son oreille, on entend quelqu’un qui creuse de l’autre côté.
+=4 La ville perdue
+Le Ballis du premier jour // pl:0 // On raconte qu’avant la ville, avant la base, avant tout le monde, un seul Ballis marchait sur la planète rouge. Il a posé un premier bloc, juste pour voir. Il l’a trouvé un peu seul. Alors, il en a posé un deuxième à côté.
+=5 Et maintenant ?`
+});
+/* --- les livres des Ballis --- */
+Object.assign(LG83,{
+au_einstein:`=1 La lumière
+La lumière met du temps // d:etoiles // Même la lumière doit voyager. Celle d’un soleil proche met quelques minutes pour arriver jusqu’à toi. Celle des étoiles met des années. Donc, quand tu regardes une étoile, tu la vois comme elle était avant. Le ciel est un grand album de vieilles photos.
+=2 Le temps
+Les deux jumeaux // N:hab8@-1.2,0,0,14;fusee@1.4,0,.6,-10 // Imagine deux jumeaux. L’un reste à la maison. L’autre part dans une fusée presque aussi rapide que la lumière. Quand il revient, il est plus jeune que son frère ! Ce n’est pas une blague. On l’a vérifié avec des horloges très précises, dans des avions.
+=3 La gravité
+Des rides dans l’espace // d:drap // Quand deux trous noirs se cognent, l’espace tremble. Une ride part dans toutes les directions, comme quand on jette un caillou dans une mare. Elle traverse tout, même toi. Elle est si petite que tu ne sens rien, mais des machines très sensibles l’entendent.
+=4 Ma formule
+Penser en images // pnj:einstein,reveur // Quand j’étais petit, je me demandais : « Si je courais à côté d’un rayon de lumière, qu’est-ce que je verrais ? » J’ai gardé cette question pendant dix ans. Une bonne question, c’est comme un caillou dans la chaussure : elle ne te laisse pas tranquille, et elle te fait avancer.
+À toi d’essayer // I:lanterne@1.2,0,0;ballis@-.6,0,0,-14 // Allume une lampe dans le noir, et mets ta main devant. Ton ombre est grande quand ta main est près de la lampe, et petite quand elle est loin. Essaie de deviner pourquoi avant de demander. Indice : la lumière va tout droit.
+=5 Mon conseil`,
+au_newton:`=1 Tout tombe
+Lourd ou léger ? // S|#0a0c1c|#2a2a44|regolithe|70|fer@-.9,1.4,0;ballis@.6,0,0,-10 // Lâche une plume et un marteau : le marteau arrive le premier. Mais c’est la faute de l’air, qui retient la plume. Sur une lune sans air, ils touchent le sol en même temps ! Un astronaute l’a fait pour de vrai.
+=2 Tout s’attire
+Pourquoi la lune ne tombe pas // pl:0 // En fait, elle tombe ! Mais elle avance si vite sur le côté qu’elle rate toujours la planète. Alors, elle tourne autour, encore et encore. Tomber sans jamais arriver, c’est ça, une orbite.
+=3 Léger comme une lune
+Les choses sont paresseuses // J:caisse@0,0,0;newton@-1.4,0,0,16 // Une chose immobile reste immobile. Une chose qui roule continue de rouler, si rien ne l’arrête. C’est le sol qui freine ta balle, en frottant. Dans l’espace, une balle lancée une seule fois avance pour toujours. Vise bien !
+Plus c’est lourd, plus il faut pousser // J:caisse@0,0,0;caisse@1,0,0;caisse@.5,1,0;sportif@-1.4,0,0,16 // Pousse une caisse vide : facile. Pousse-la pleine : ouf ! Avec la même force, une chose lourde démarre moins vite. C’est pareil pour l’arrêter. Voilà pourquoi on ne reste jamais devant une fusée qui se gare.
+=4 La fusée qui pousse
+=5 Un arc-en-ciel à la maison`,
+au_curie:`=1 Des grains minuscules
+Dans l’atome // d:atome // Au milieu, il y a un noyau, avec des protons et des neutrons. Autour, il y a des électrons. Et entre les deux ? Presque rien ! Si le noyau avait la taille d’une bille, l’atome serait grand comme un stade. Tu es surtout fait de vide. Très solide, mais vide.
+=2 Ceux qui changent
+La moitié, puis la moitié // bloc:pyrix,solarix // Une roche radioactive se calme avec le temps. Au bout d’une certaine durée, il n’en reste que la moitié. Puis la moitié de la moitié. Pour certaines, ça prend quelques secondes. Pour d’autres, des milliards d’années.
+=3 Des rayons utiles
+Voir à l’intérieur // pnj:docteur,curie // Certains rayons traversent la peau, mais pas les os. Avec eux, on prend une photo de l’intérieur du corps, sans ouvrir et sans faire mal. J’ai installé une machine comme ça dans une voiture, pour aller soigner les gens partout.
+=4 Prudence
+Mon laboratoire // I:curie@-1.2,0,0,14;verre@.2,0,.4;verre@1.1,0,.4;cristal@.6,0,-.6,0,.6 // Au début, c’était un vieux hangar. Il pleuvait dedans. J’ai remué des tonnes de roche noire pour trouver une pincée de matière qui brillait la nuit. On me demandait : « Ça vaut la peine ? » Je regardais la petite lueur bleue, et je disais oui.
+=5 La patience`,
+au_hubble:`=1 Des villes d’étoiles
+Combien ? // d:galaxie // Prends un grain de sable, et tiens-le devant le ciel, à bout de bras. Derrière ce tout petit grain, il y a des milliers de galaxies. J’ai compté. Enfin, j’ai commencé. Puis j’ai eu besoin d’une sieste.
+=2 Trois familles
+Quand deux galaxies se rencontrent // S|#0a0820|#1a1038||120|hubble@0,0,0,10 // Elles se traversent ! Entre les étoiles, il y a tellement de vide que presque aucune ne se cogne. Mais leurs bras se mélangent, comme deux cuillères de sirop. Après des millions d’années, il ne reste qu’une seule grande galaxie.
+=3 L’univers grandit
+Le gâteau aux raisins // bloc:gateau // Imagine un gâteau qui gonfle dans le four, avec des raisins dedans. Chaque raisin voit tous les autres s’éloigner de lui. Aucun n’est au centre. L’univers, c’est pareil, mais sans four. Et sans beurre.
+=4 Une année-lumière
+=5 Regarder le passé
+Ma page préférée // d:galaxie // Notre galaxie s’appelle la Voie Lactée. On ne peut pas la photographier de l’extérieur, parce qu’on est dedans ! C’est comme dessiner sa maison sans sortir de sa chambre. On regarde par la fenêtre, et on devine le reste.`,
+au_darwin:`=1 Chacun chez soi
+Ma méthode // pnj:darwin // J’ai un carnet, un crayon, un chapeau et beaucoup de patience. J’écris l’heure, le lieu et ce que je vois. Pas ce que je crois : ce que je vois. Si je ne suis pas sûr, j’écris « peut-être ». C’est le mot le plus utile de mon carnet.
+=2 La lumière du Lumignon
+Les Bulleurs des deux mers // M:bulleur@-1.2,.2,0,16,1.6;bulleur@.8,.8,0,-10,1.2;bulleur@2.2,.1,0,-20,.9 // Dans une mer calme, les Bulleurs sont gros et lents. Dans une mer agitée, ils sont petits et ronds comme des billes. Le courant emporte les plus gros. Alors, d’une génération à l’autre, il y a de plus en plus de petits.
+=3 Bien cachés
+Le mystère du Faux-thorix // mob:fauxthorix // Comment une créature en arrive-t-elle à ressembler à un cristal ? Elle ne l’a pas décidé un matin. Il y a très longtemps, l’une d’elles était un peu verte. Elle s’est mieux cachée, elle a eu plus de petits, et ils étaient un peu verts aussi. Et ainsi de suite.
+=4 Très, très longtemps
+Le Montagnard et moi // G:montagnard@1,0,.6,-20,2.6;darwin@-1.6,0,0,18 // Je me suis assis sur un rocher pour manger. Le rocher s’est levé. Il m’a porté pendant une heure, très doucement, puis il m’a posé devant une salle pleine de cristaux. Je lui ai donné ma tartine. Je crois que c’était un bon échange.
+=5 Mon conseil`,
+au_galilee:`=1 Des montagnes sur la lune
+Fabriquer une lunette // d:lunette // Il faut deux morceaux de verre bien polis, et un long tube. Le premier verre rassemble la lumière, le deuxième agrandit l’image. Ma première lunette grossissait trois fois. La suivante, vingt fois ! J’avais les doigts tout abîmés, et le sourire jusqu’aux oreilles.
+=2 Quatre petits points
+Ce que je notais // d:etoiles // Lundi : trois points à gauche. Mardi : deux à gauche, un à droite. Mercredi : des nuages, zut. Jeudi : quatre ! C’est en regardant plusieurs soirs de suite que j’ai compris. Un seul soir ne raconte presque rien.
+=3 Qui tourne autour de qui ?
+Quand personne ne te croit // pnj:galilee,maire // J’ai dit : « Regardez vous-mêmes ! » Certains n’ont même pas voulu mettre leur œil devant la lunette. C’est dur d’avoir raison tout seul. Mais une chose vraie reste vraie, même quand on la dit tout bas.
+Les anneaux // kind:gazeuse // Un soir, j’ai vu une planète avec des oreilles. Des oreilles ! J’ai cru que mon verre était sale. Bien plus tard, avec une meilleure lunette, on a compris : c’étaient des anneaux, faits de milliards de morceaux de glace.
+=4 Attention aux yeux
+=5 Ton carnet`,
+au_cuistot:`=1 La salade de l’espace
+Les crêpes du dimanche // bloc:farine,lait,crepe // De la farine, du lait, des œufs, une pincée de sel. On mélange jusqu’à ce qu’il n’y ait plus de grumeaux, et on laisse reposer. La première crêpe est toujours ratée. C’est la règle. Elle est pour le cuisinier.
+=2 La soupe du mineur
+Le gratin qui réchauffe // bloc:patate,fromage,gratin // Des pommes de terre en fines tranches, du lait et du fromage. Au four, longtemps. Quand le dessus est doré et qu’il fait « blop, blop », c’est prêt. Sur une planète de glace, on se bat gentiment pour la croûte.
+Le goût des couleurs // bloc:carotte,poivron,salade // Dans une assiette, mets au moins trois couleurs. Orange, rouge, vert… Chaque couleur apporte quelque chose de différent à ton corps. Et si tout est beige, ajoute une tomate. Même à côté.
+=3 Le secret du chef
+La soupe qui s’est envolée // S|#101828|#2a3a5a|coque|40|cuistot@-1,0,0,14;soupe@.8,1,0,0,.8 // Une fois, j’ai servi de la soupe en apesanteur. Elle est sortie du bol en une grosse boule, et elle a traversé la fusée. On l’a mangée à la paille, en la poursuivant. C’est mon meilleur souvenir de restaurant.
+=4 Avec un grand
+=5 Si c’est raté`,
+au_capbiole:`=1 Ma première barque
+La tempête // M:capbiole@-1,0,0,14;vedette@1.4,.3,.4,-24 // Le ciel est devenu violet. Les vagues étaient plus hautes que le phare. J’ai attaché mon bonnet, puis je me suis attaché au bateau, et j’ai chanté très fort. Je chante très mal. Je crois que la tempête est partie à cause de ça.
+=2 Regarder le port
+Le nom des bateaux // bloc:vedette,sousMarin // Un bateau sans nom, ça porte malheur. Ma vedette s’appelle Pistache. Mon sous-marin s’appelle Pardon, parce que c’est ce que je dis chaque fois qu’il touche le fond.
+=3 La pression
+Le Croktou qui m’a pris une botte // mob:croktou // Je pêchais tranquillement. Croc ! Plus de botte. J’ai tiré, il a tiré. À la fin, il a gardé la botte, et moi, j’ai gardé le pied. On s’en sort tous les deux avec quelque chose. Je le croise encore. Il la porte sur la tête.
+=4 Une ville sous mon bateau
+Les nuits de calme // M:oceano@-.8,0,0,14;capbiole@.8,0,0,-14 // Parfois, il n’y a pas de vent, et la mer ressemble à du verre. OceanoBalis vient s’asseoir sur le ponton. On ne dit rien. On trempe les pieds. Le plus beau, dans la mer, c’est quand on n’a rien à y faire.
+=5 Les bulles`,
+au_volta:`=1 De petits grains
+Le chemin doit faire le tour // d:eclair // Le courant ne va jamais nulle part : il fait le tour. Il part de la batterie, il passe dans la lampe, et il revient. Si le chemin est coupé, même d’un cheveu, tout s’arrête. C’est exactement ce que fait un interrupteur : il coupe le chemin.
+=2 Laisser passer, ou non
+=3 Le vent et la lumière
+Garder du courant // bloc:batterie // Le vent s’arrête, la nuit tombe… et les machines, elles, continuent. Il faut donc garder de l’électricité quand il y en a trop. C’est le travail de la batterie géante : elle en garde 500 de plus. Je l’appelle Mémé, parce qu’elle met tout de côté.
+=4 La panne
+La nuit de la grande panne // N:volta@-.8,0,0,12;eolienne@1.2,0,.6 // Tout s’est éteint : les lampes, les fours, la musique. J’ai couru à la centrale avec ma lanterne. Le coupable ? Un fabricateur, une foreuse et trois machines à fête, allumés en même temps. C’était l’anniversaire du maire.
+Le peigne magique // pnj:volta,petit // Frotte un ballon sur tes cheveux : ils se dressent ! Tu as arraché de tout petits électrons, et maintenant, ils veulent rentrer chez eux. Un éclair, c’est la même chose, mais en énorme. Ne reste jamais sous un arbre pendant l’orage.
+=5 On ne touche pas`,
+au_pixelle:`=1 Bonjour, Gribouille
+Les sept générations // pnj:pixelle,octet // Gribouille, Bricolo, Barbouille, Joujou, Causette, Maestro, Galaxia. Je me souviens de chacun. Le jour où Joujou a fait son premier jeu, il y avait un bug : on gagnait en perdant. On l’a gardé une semaine, tellement c’était drôle.
+=2 Apprendre avec des exemples
+La fois où il a appris une bêtise // bloc:ordi,guimauve // Quelqu’un avait écrit pour rire qu’une maison est toujours en guimauve. Pendant trois jours, l’Extracodeur a construit des maisons en guimauve. Elles étaient très belles. Puis il a fait chaud.
+=3 Tout vérifier
+Une journée à l’Atelier // I:pixelle@-1.2,0,0,14;ordi@0,0,.4;octet@1.2,0,0,-14 // Le matin, on lit ce qu’il a écrit la veille. Le midi, on mange devant l’écran, et ce n’est pas bien. L’après-midi, on cherche pourquoi il a mis la porte sur le toit. Le soir, il réussit enfin, et on danse entre les bureaux.
+=4 La chasse aux bugs
+Ce qu’il ne sait pas faire // pnj:pixelle // Il ne sait pas s’il fait beau. Il ne sait pas si son dessin est joli. Il ne sait pas que tu es triste aujourd’hui. Il écrit vite et bien, mais il ne veut rien. Toi, tu veux des choses. C’est pour ça que c’est toi, le chef.
+=5 N’oublie pas`,
+au_docteur:`=1 Bien dormir
+Le cœur, un sacré travailleur // d:coeur // Ton cœur bat environ cent mille fois par jour. Il ne prend jamais de vacances. Pose ta main sur ta poitrine, et cours sur place : il accélère, pour envoyer plus d’air à tes muscles. Puis il se calme tout seul. Dis-lui merci.
+=2 Les mains propres
+Les petits défenseurs // pnj:docteur,pharmacienne // Dans ton sang, de minuscules soldats font la garde. Quand un microbe entre, ils l’attrapent. S’il revient plus tard, ils le reconnaissent tout de suite ! Un vaccin, c’est leur montrer le portrait du microbe à l’avance.
+=3 Dans le coude
+Les dents du soir // bloc:chocolat,bonbon // Le sucre reste sur les dents, et des microbes le mangent. Ensuite, ils font des trous. Brosse matin et soir, partout, même derrière, même quand personne ne regarde. Surtout quand personne ne regarde.
+=4 Bouger
+Une bosse, un bobo // S|#a8e0ff|#e8f8ff|rocheRouge|0|docteur@-1,0,0,14;hab8@.6,0,-.2,-14 // Un petit bobo ? On lave à l’eau, on sèche, on met un pansement. Et on raconte comment c’est arrivé, en exagérant un peu. Le pansement protège la peau, et l’histoire soigne le reste.
+Quand on est triste // pnj:docteur,mamie // La tristesse n’est pas une maladie, mais elle peut peser lourd. Parler aide beaucoup : à un parent, à un ami, à quelqu’un de confiance. On n’est pas un bébé quand on pleure. On est quelqu’un qui a un cœur en état de marche.
+=5 Demander de l’aide`,
+au_boulangere:`=1 Quatre ingrédients
+Trois heures du matin // N:boulangere@0,0,0,10 // Quand je me lève, il fait encore nuit. La ville dort, et je n’entends que mes pas. J’allume le four, et sa lumière orange tombe sur la rue. Le gardien passe, il renifle, et il fait semblant d’être venu vérifier la porte.
+=2 La levure
+=3 Un câlin énergique
+Les formes du pain // bloc:pain,pain // Un pain long a beaucoup de croûte. Un pain rond garde bien sa mie. Un pain tressé, c’est pour les fêtes. Et un pain en forme de fusée, c’est pour Petit Balis. Il commence toujours par manger le réacteur.
+=4 Attendre
+Le jour où la pâte a débordé // I:boulangere@-1.4,0,0,14;farine@.2,0,0;farine@1.2,0,0;farine@.7,1,0;farine@2.2,0,.2 // J’avais mis dix fois trop de levure. La pâte est sortie du bac. Puis de la cuisine. Puis elle a sonné chez le voisin. On a cuit un pain de douze mètres, et toute la ville a mangé la même tartine.
+Ne jette pas le pain dur // bloc:pain,lait // Le pain d’hier n’est pas perdu ! Trempe-le dans du lait avec un peu de sucre, et fais-le dorer à la poêle, avec un grand. On appelle ça du pain perdu. C’est un drôle de nom, parce que justement, on l’a sauvé.
+=5 Le pain qui chante`,
+au_musicien:`=1 Ça tremble !
+Fabrique un instrument // bloc:verre,verre,verre // Prends trois verres. Mets un peu d’eau dans le premier, plus dans le deuxième, beaucoup dans le troisième. Tape doucement avec une cuillère : ils ne chantent pas la même note ! Plus il y a d’eau, plus le son est grave.
+=2 Aigu et grave
+Le rythme est déjà en toi // d:coeur // Boum-boum, boum-boum. Ton cœur est ton premier tambour. Marche en l’écoutant, tape des mains une fois sur deux, et voilà, tu fais déjà de la musique. Le reste, ce sont des détails. De très jolis détails.
+=3 Chut, l’espace
+Mon premier concert // I:musicien@0,0,0,10;hab3@-1.8,0,1.4;hab5@1.8,0,1.4 // J’avais appris le morceau par cœur. Je suis monté sur scène, et tout a disparu de ma tête. Alors, j’ai joué autre chose, n’importe quoi, avec mon cœur qui tapait fort. Les gens ont adoré. On me demande encore ce morceau. Je ne l’ai jamais retrouvé.
+=4 Le silence
+La même chanson, triste ou gaie // d:notes // Joue un air vite et haut : on a envie de sauter. Joue le même air lentement et bas : on a envie de regarder par la fenêtre. Les notes n’ont pas changé. C’est toi qui as changé la façon de les dire.
+=5 L’océan Chantant`,
+au_jardinier:`=1 Le repas des feuilles
+Une graine, c’est un sac de voyage // bloc:terre // Dans une graine, il y a une toute petite plante, et son pique-nique. Elle peut attendre des mois, parfois des années. Puis un jour, il fait doux, il pleut un peu, et elle se dit : « C’est maintenant. »
+=2 Sous la terre
+=3 Ma serre
+Trop, c’est trop // pnj:jardinier,reveur // Le premier ennemi d’une plante, ce n’est pas la sécheresse : c’est le jardinier qui l’aime trop. Trop d’eau, et les racines étouffent. Mets ton doigt dans la terre. Si elle est humide, repose l’arrosoir, et raconte plutôt une blague.
+Rien ne se perd // bloc:terre,feuilles,pomme // Les épluchures et les feuilles mortes, je les mets en tas. Au bout de quelques mois, c’est devenu de la terre noire, qui sent bon la forêt. La pomme d’hier nourrit la tomate de demain. C’est de la magie lente.
+Le concours de la plus grosse courgette // bloc:courgette,courgette,courgette // Papi Grignotte arrosait la sienne en secret, la nuit. Mamie Cornichon chantait pour la sienne. Le jour du concours, elles étaient si grosses qu’on a dû casser le mur pour les sortir. Elles ont gagné toutes les deux. Le mur, lui, a perdu.
+=4 Leur parler
+=5 Partager`,
+au_peintre:`=1 Trois pots
+=2 Les mélanges
+Chaud ou froid // S|#ff9a6a|#c86a4a|rocheRouge|0|peintre@0,0,0,10 // Le rouge et l’orange paraissent chauds. Le bleu et le vert paraissent froids. Peins une chambre en bleu, puis la même en orange : on dirait qu’il n’y fait pas la même température ! Pourtant, le radiateur n’a pas bougé.
+=3 Loin, près
+Dessine un Ballis // pnj:ballis // Commence par un cube. Ajoute deux yeux, pas trop hauts. Une bouche, pas trop large. Deux petites oreilles, et des joues roses. Il ne ressemble pas au modèle ? Tant mieux : c’est peut-être son cousin.
+=4 La couleur des ombres
+La tache // d:damier // Un jour, j’ai fait une énorme tache bleue au milieu d’un tableau. J’ai voulu pleurer. Puis j’ai ajouté deux yeux à la tache, une barque et une lune. C’est mon tableau le plus célèbre. Il s’appelle « Fait exprès ».
+Regarder vraiment // H:peintre@-1.2,0,0,14;bois@1,0,.4;feuilles@1,1,.4 // On croit que l’herbe est verte. Va voir ! Il y a du jaune, du brun, du bleu dans les coins, et un peu de rouge le soir. Un peintre n’a pas de meilleurs yeux que toi. Il reste juste plus longtemps devant les choses.
+=5 Pas de dessin raté`,
+au_maitresse:`=1 Dans les deux sens
+Les mots qui se ressemblent // pnj:maitresse,hab8 // Un verre vert va vers un ver. Lis-le tout haut : on dirait que tu bégaies ! Ces mots ont le même son, mais pas le même sens. On les appelle des homophones. Il y en a plein : cherche avec « mer », « seau » et « sang ».
+=2 Le mot très long
+=3 Vite, vite !
+Encore plus vite // pnj:maitresse,hab8,hab9 // « Trois gros Croktous croquent trois croûtes croustillantes. » « Six cents Ballis sans souci cirent six cents bottes. » Dis-les trois fois de suite. Celui qui rit a perdu. En général, c’est moi.
+Les nombres malins // d:damier // Multiplie 9 par n’importe quel chiffre, de 1 à 9, et ajoute les deux chiffres du résultat. 9 fois 4, 36. Et 3 plus 6, 9 ! 9 fois 7, 63. Et 6 plus 3, 9 ! Ça marche à tous les coups. Les nombres aussi aiment jouer.
+=4 Une devinette
+Encore des devinettes // d:lettre // J’ai des feuilles, mais je ne suis pas un arbre. Qui suis-je ? Un livre ! Je monte et je descends sans jamais bouger. Qui suis-je ? Un escalier ! Plus je sèche, plus je suis mouillée. Qui suis-je ? Une serviette !
+Se tromper // pnj:maitresse,petit // Dans ma classe, on a une boîte à erreurs. Quand quelqu’un se trompe, on met l’erreur dans la boîte, et on cherche ensemble ce qu’elle nous apprend. En fin d’année, c’est la boîte la plus précieuse de l’école. Il n’y a que des trésors dedans.
+=5 Un peu chaque jour`,
+au_chocolatier:`=1 L’arbre à chocolat
+Un long voyage // bloc:chocolat // Les fèves fraîches ne sentent pas du tout le chocolat ! Il faut d’abord les laisser reposer plusieurs jours, puis les sécher au soleil. C’est là que le goût se réveille. Le chocolat, c’est surtout de la patience qu’on peut manger.
+=2 Griller, écraser
+Pourquoi il brille // bloc:chocoNoir,chocoLune // Un bon chocolat brille, et il fait « clac » quand on le casse. Pour ça, il faut le chauffer, le refroidir, puis le réchauffer juste un petit peu. Un degré de trop, et il devient tout gris. Il est toujours bon, mais il est vexé.
+=3 Noir ou au lait
+=4 Le ChocoBalis
+Mes inventions // bloc:chocoBalis,chocoCroc,chocoEtoile // Le ChocoCroc croustille. Le ChocoÉtoile fond en cinq branches. Et j’ai aussi inventé le chocolat aux oignons. Je le note ici pour que personne ne recommence jamais.
+La nuit du grand chocolat chaud // I:chocolatier@-1.2,0,0,14;hab1@.4,0,.4;hab8@1.4,0,0,-14 // Un hiver, le chauffage de la ville est tombé en panne. J’ai sorti ma plus grande marmite sur la place. Tout le monde est venu avec sa tasse et sa couverture. Le chauffage est revenu à minuit. Personne n’est rentré avant l’aube.
+Combien en manger ? // pnj:docteur,chocolatier // Le docteur dit : un ou deux carrés. Moi, je dis : un ou deux carrés, mais très lentement. Ferme les yeux, laisse fondre, et cherche les goûts cachés. Il y a du fruit, de la noisette, et parfois un souvenir.
+=5 Le secret`,
+au_pizzaiolo:`=1 L’imagination au four
+La pâte se repose // bloc:farine // Après avoir pétri, je couvre la pâte avec un linge, et je la laisse dormir. Une nuit entière, si je peux. Une pâte pressée est dure. Une pâte reposée est douce, et elle fait de belles bulles au bord. Avec les gens, c’est pareil.
+=2 Plus haut !
+La pizza en orbite // N:pizzaiolo@-1,0,0,14;pizzaL@1,1.4,0,0,1.2 // Sur une toute petite lune, j’ai lancé trop fort. La pizza est montée, montée… et elle n’est jamais redescendue. Elle tourne encore. Si tu la croises, elle est aux champignons. Elle est sûrement un peu froide.
+=3 Très chaud
+=4 Pas de thorix
+Les pizzas de mes clients // bloc:fromage,tomate,poivron // Mamie Pompon la veut sans rien. Badaboum la veut avec tout. Clafoutis la veut carrée. Petit Gloubi la veut avec de la confiture. J’ai goûté. Je ne dirai pas à Petit Gloubi qu’il avait raison.
+La boîte est carrée, la pizza est ronde // d:damier // Et les parts sont des triangles ! Pourquoi ? Une boîte carrée est facile à plier et à empiler. Un disque de pâte s’étire bien en tournant. Et un triangle se tient dans une seule main. Tu vois, il y a de la géométrie partout, même au fromage.
+=5 Partager en huit`,
+au_astro:`=1 Tout flotte
+Se brosser les dents là-haut // S|#101828|#2a3a5a|coque|40|astro@0,.6,0,14 // L’eau ne coule pas : elle reste collée en boule. On mouille la brosse avec une bulle, on ferme bien la bouche, et on frotte. Si on rit, tout s’envole. Mon collègue m’a fait rire. On a retrouvé du dentifrice pendant un mois.
+=2 Dormir au mur
+Le décollage // J:fusee@0,0,0,20 // On est couché sur le dos. Tout tremble, tout gronde, et quelqu’un d’invisible s’assoit sur ta poitrine. Ça dure quelques minutes. Puis, d’un coup, plus rien. Ton crayon quitte ta poche et passe devant ton nez. Tu y es.
+=3 Un ciel tout noir
+Pourquoi on ne tombe pas // pl:0 // Dans une station, on flotte parce qu’on tombe tout le temps ! La station tourne très vite autour de la planète. Elle tombe, et nous avec, mais la planète est ronde, et le sol s’échappe toujours. Une chute sans fin, et on y boit du café.
+=4 Vérifier trois fois
+Le muscle qui s’ennuie // pnj:astro,sportif // Quand on ne porte plus son poids, les muscles deviennent paresseux. Alors, on fait du sport deux heures par jour, attaché avec des élastiques. C’est le seul endroit où je cours sans jamais avancer, à toute vitesse, autour d’une planète.
+Le retour // J:astro@0,0,0,10 // Au retour, tout est lourd, même ma main. J’ai lâché ma tasse en l’air, par habitude. Elle est tombée. J’ai regardé les morceaux, et j’ai ri. Ça voulait dire que j’étais à la maison.
+=5 Toute petite`,
+au_explorateur:`=1 Onze fois perdu
+Mon sac // bloc:pain,lanterne,oxygene // Une lanterne, une corde, du pain, de l’air, un carnet et une paire de chaussettes sèches. Les gens oublient toujours les chaussettes. J’ai vu des héros faire demi-tour à cause d’une chaussette mouillée.
+=2 Avant de partir
+La planète qui sentait la confiture // kind:bonbon // J’ai suivi l’odeur pendant deux jours. Le sol était rose, les collines collaient aux semelles. Quand j’ai voulu repartir, mes bottes sont restées. Je suis rentré pieds nus, et le bas de mon pantalon était délicieux.
+=3 Les endroits noirs
+Retrouver son chemin // N:explorateur@-.8,0,0,14;lanterne@1,0,.4 // Retourne-toi souvent ! Au retour, le paysage est à l’envers, et on ne le reconnaît pas. Choisis un repère : un pic, un arbre tordu, une étoile. Et si tu es vraiment perdu, arrête-toi, respire et mange quelque chose. On pense mieux avec le ventre plein.
+=4 Écouter
+La porte sans maison // kind:ruines // Au milieu d’un désert, il y avait une porte. Rien autour. Je l’ai ouverte. De l’autre côté, il y avait le même désert. Je l’ai refermée poliment. Mais depuis ce jour-là, je me demande de quel côté je suis.
+Rentrer // J:explorateur@-1,0,0,14;mamie@.8,0,0,-14 // On croit que le plus beau moment, c’est la découverte. Non ! C’est quand on pousse la porte de chez soi, plein de poussière, et que quelqu’un dit : « Alors, raconte ! »
+=5 Ses pattes`,
+au_postiere:`=1 À la plus brillante
+Madame Timbre réfléchit // pnj:postiere,petit // « Tu es sûr de l’adresse ? » ai-je demandé. « Oui, a dit le petit Ballis. Elle habite en haut. » J’ai regardé en haut. Il y en avait beaucoup. J’ai collé un timbre, puis un deuxième, au cas où ce serait loin.
+=2 La première étoile
+La deuxième étoile // d:etoiles // Elle était rouge, énorme et un peu sourde. « Une lettre ? Pour moi ? Personne ne m’écrit plus depuis trois milliards d’années ! » Elle l’a gardée une semaine contre elle. Puis elle a soupiré : « Ce n’est pas moi. Mais merci d’être passée. »
+Les jumelles // S|#0a0c24|#2a2050|regolithe|70|fusee@0,0,0,26 // Plus loin, deux étoiles tournaient l’une autour de l’autre. « C’est elle ! » a dit la première. « Non, c’est elle ! » a dit la deuxième. Elles se sont disputées si gentiment que la fusée est repartie sur la pointe des réacteurs.
+=3 Le tour de la galaxie
+Le trou noir du quartier // d:trounoir // Un trou noir a voulu voir la lettre de tout près. De trop près ! La fusée a fait demi-tour juste à temps. Un coin de l’enveloppe est resté là-bas. Depuis, dit-on, le trou noir attend la suite.
+=4 La dernière étoile
+=5 Dans mon tiroir
+La réponse // d:lettre // Une année a passé. Un matin, dans ma boîte, il y avait une enveloppe tiède, sans timbre. À l’intérieur, une seule phrase, écrite en lumière : « J’ai bien reçu ta lettre. Écris-moi encore. » Le petit Ballis l’a lue tout haut. Il faisait grand jour, et pourtant, tout le monde a vu une étoile.`,
+au_maire:`=1 On s’aide
+Une matinée de maire // pnj:maire,postiere // Huit heures : un lampadaire clignote. Neuf heures : deux voisins se disputent pour un arbre. Dix heures : un enfant demande une piscine de chocolat. Je note tout. Pour le lampadaire, c’est facile. Pour l’arbre, ça avance. Pour la piscine, j’étudie le dossier.
+=2 À tout le monde
+D’où vient l’argent de la ville ? // bloc:or,brique // Chacun donne un peu. Avec tous ces peu, on construit l’école, on répare la route et on paie le docteur. Personne ne pourrait s’offrir un pont tout seul. Ensemble, on a un pont, et en plus, on se croise dessus.
+=3 Chacun son tour
+Voter // pnj:hab1,hab2,hab4 // Quand il faut choisir, chacun écrit son idée sur un papier, et on compte. Une voix par Ballis, le grand comme le petit. L’idée qui gagne n’est pas toujours la mienne. Une fois, j’ai perdu contre un toboggan. Il est très bien, ce toboggan.
+=4 Écouter
+Le banc // H:maire@-.6,0,0,14;hab5@.8,0,0,-14;planche@.1,0,.9 // Mon endroit préféré n’est pas mon bureau, c’est le banc de la place. Les gens s’assoient à côté de moi, et au bout d’un moment, ils racontent. J’y ai appris plus de choses que dans tous mes papiers.
+Le ruban coupé trop tôt // pnj:maire // Un jour, j’ai inauguré un pont. J’ai coupé le ruban, tout le monde a applaudi, et j’ai fait un pas. Le pont n’était pas fini. L’eau était froide. Depuis, je demande toujours : « Il est fini ? » Et je le demande deux fois.
+=5 Et toi ?`,
+au_mamie:`=1 Quand j’étais petite
+Les blocs d’autrefois // J:mamie@-1,0,0,14;brique@.6,0,0;brique@1.6,0,0;brique@1.1,1,0 // On n’avait pas de foreuse. On creusait à la cuillère ! Il fallait trois jours pour un trou, et quand il était fini, on était si fiers qu’on n’osait plus le reboucher. J’en ai encore un dans le jardin. Il est très beau.
+=2 L’étoile qui avait peur
+=3 Les amies
+=4 La suite de l’étoile
+Le nuage qui voulait rester // kind:nuage // Un nuage aimait tellement une colline qu’il ne voulait plus partir. Mais le vent poussait. « Je reviendrai », a-t-il pleuré. Il a plu toute la nuit. Au printemps, la colline était couverte de fleurs. « Tu vois, a-t-elle dit. Tu es resté quand même. »
+Le bouton de Papi // I:mamie@-.8,0,0,14;papiB@.8,0,0,-14 // Il avait perdu un bouton de sa veste, un doré. On a cherché partout. Vingt ans plus tard, j’ai coupé un pain, et le voilà ! La boulangère n’a jamais su l’expliquer. Je l’ai recousu. Depuis, sa veste sent un peu la brioche.
+La dispute des saisons // S|#a8e0ff|#e8f8ff|neige|0|hab3@-.8,0,0,12;hab5@.8,0,0,-12 // « C’est moi la plus belle ! » disait l’été. « Non, c’est moi ! » disait l’hiver. Le printemps et l’automne n’ont rien dit. Ils se sont mis entre les deux, pour les empêcher de se battre. Ils y sont toujours.
+La berceuse sans paroles // N:mamie@-.7,0,0,14;bebe@.7,0,0,-10 // Ma grand-mère ne chantait pas. Elle respirait lentement, tout près. J’essayais de respirer comme elle. Un… deux… Je n’ai jamais réussi à compter jusqu’à vingt. Essaie, ce soir, avec quelqu’un que tu aimes.
+=5 Encore une page ?`,
+au_petit:`=1 Bonjour
+=2 Chapitre un
+=3 Chapitre deux
+=4 Chapitre trois
+Chapitre quatre // I:petit@0,0,0;gardien@1.4,0,.6,-20 // Le Ballis très fort a trouvé un monstre sous son lit. Il lui a dit : « Sors ! » C’était une chaussette. Il lui a dit : « Pardon. » Mais il l’a surveillée quand même.
+Chapitre cinq // S|#0a0c24|#2a2050|regolithe|60|petit@-1,0,0,16;fusee@1.6,0,.6,-10 // Il est allé sur une lune, et il a sauté super haut. Tellement haut qu’il a vu sa maison. Il a crié « Coucou maman ! ». Maman n’a pas entendu, parce qu’il n’y a pas d’air dans l’espace. C’est Balis Musicien qui me l’a dit.
+Chapitre six, avec un méchant // S|#5a4a78|#1c1430|rocheProf|0|geante@1.6,0,1.4,-20,3.4;petit@-1.8,0,-.4,24 // Une araignée géante a dit : « Je vais te manger ! » Le Ballis très fort a dit : « Non. » L’araignée a dit : « Bon, d’accord. » Et ils ont joué aux cartes. Il a gagné. Elle a gagné aussi.
+Chapitre sept, le plus long // H:petit@-.6,0,0;hab8@.8,0,0,-10 // Il a eu un ami. Ils ont fait une course, et après, une autre course, et après, une autre course, et après, une autre course, et après, ils étaient fatigués. Fin du chapitre sept. Il était long, hein ?
+Chapitre huit // pnj:petit,mamanB // Le soir, le Ballis très fort était un peu moins fort. Il voulait un câlin. Mais juste un petit. Maman en a fait un grand. Il n’a rien dit, parce que c’était mieux.
+=5`
+});
+/* --- les encyclopédies : une deuxième page pour chaque sujet --- */
+const LX83={
+kind:{rouge:['Si tu y vas','Le vent y dessine des vagues dans le sable, et elles changent toutes les nuits. Tes traces de pas auront disparu demain matin. Cherche dans les cratères : c’est là que le fer affleure. Et prends de l’air, il n’y en a pas.','ballis,fer'],
+jardin:['Si tu y vas','C’est la planète des vacances. On peut y manger des pommes, s’asseoir dans l’herbe et ne rien faire du tout. Beaucoup d’explorateurs s’y arrêtent « juste une heure ». Ils y ont maintenant une cabane, un potager et un hamac.','ballis,pomme'],
+glace:['Si tu y vas','Mets la combinaison isotherme avant de sortir, pas après. La neige fait « crouch » sous les pieds, et on entend tout de très loin. La glace se transforme en carburant : impossible de tomber en panne ici.','ballis,neige'],
+lave:['Si tu y vas','Le sol craque, et une lueur rouge passe dans les fentes. Avance doucement, et pose des blocs pour faire un pont. Règle numéro un : ne saute jamais sans voir où tu vas tomber. Règle numéro deux : relis la règle numéro un.','ballis,basalte'],
+desert:['Si tu y vas','Le jour, tout brille. Les cactus servent de panneaux : si tu vois deux fois le même, tu tournes en rond. Le soir, le sable refroidit très vite, et les dunes se mettent à siffler.','ballis,cactus'],
+lune:['Si tu y vas','Un petit saut, et te voilà au-dessus d’un rocher. Un grand saut, et tu as le temps de chanter une chanson avant de redescendre. Il n’y a pas un bruit. Si tu entends quelque chose, c’est ton cœur.','ballis,regolithe'],
+ocean:['Si tu y vas','Vérifie bien où tu te poses : les îles sont petites ! Sous la surface, le corail fait des jardins de toutes les couleurs. Emporte un bateau, et marque ton île avec une lanterne.','ballis,corail'],
+cristal:['Si tu y vas','Marche lentement, et écoute : chaque pas fait une petite note. Au coucher du soleil, la lumière traverse les flèches, et le ciel se remplit de taches de couleur. CurieBalis y passe ses étés.','ballis,cristal'],
+alien:['Si tu y vas','La mousse s’allume quand on la touche, et elle garde la forme de ton pied pendant un moment. On a l’impression d’être suivi. C’est peut-être vrai. Garde ton pistolet laser à portée de main.','ballis,mousseLum'],
+bonbon:['Si tu y vas','Creuse un peu : dessous, c’est du chocolat. Le docteur demande de ne pas dormir là-bas la bouche ouverte. Et quand il fait trop chaud, tout colle. Vraiment tout.','ballis,sucette'],
+champi:['Si tu y vas','Les chapeaux sont si larges qu’on peut marcher dessus d’un champignon à l’autre. En dessous, il fait toujours frais et un peu sombre. Quand il pleut, on entend « ploc, ploc » très haut, et rien ne te mouille.','ballis,champiC'],
+fromage:['Si tu y vas','Ça sent fort, mais on s’habitue en trois minutes. Les trous sont parfaits pour jouer à cache-cache. Tonio Pizza vient y faire ses courses avec une brouette. Il repart toujours avec trop de fromage.','ballis,fromage'],
+nuage:['Si tu y vas','Tout est doux, même les pierres. On saute d’île en île, et on se couche dans un nuage pour regarder l’arc-en-ciel. Attention au bord : on ne le voit pas toujours. Et c’est haut.','ballis,nuage'],
+gelee:['Si tu y vas','Boing ! Impossible d’y marcher sérieusement. Si tu poses une caisse, elle tremble pendant dix secondes. Les courses y sont très drôles, parce que celui qui tombe repart plus vite que les autres.','ballis,gelee'],
+arcenciel:['Si tu y vas','Balis Peintre a pleuré de joie en arrivant. Chaque bande a sa couleur, et toutes se suivent dans le même ordre : rouge, orange, jaune, vert, bleu, violet. Pour ne pas te perdre, retiens la couleur de ta fusée.','ballis,arcEnCiel'],
+gazeuse:['Si tu y vas','Il n’y a pas de sol ! Pose-toi sur une île de roche, et ne regarde pas trop en bas. Les tempêtes y durent des siècles. De loin, elles ressemblent à de grands yeux qui se promènent.','ballis,gaz'],
+io:['Si tu y vas','Ça sent l’œuf pourri : c’est le soufre. Les volcans lancent leurs panaches si haut qu’on les voit depuis l’espace. Le sol tremble un peu, tout le temps. On finit par ne plus tenir sa tasse que des deux mains.','ballis,soufre'],
+titan:['Si tu y vas','On ne voit pas à dix pas. Allume une lanterne, et suis le bord des lacs. Le cuisinier de Titan y tient une petite cantine, et on la trouve à l’odeur. Quand la brume s’ouvre, une seconde, c’est magnifique.','ballis,lanterne'],
+ruines:['Si tu y vas','Des colonnes, des marches, des portes ouvertes. Qui vivait là ? Personne ne le sait. Ouvre les coffres, mais laisse les murs debout. Un jour, quelqu’un saura peut-être lire ce qui est gravé dessus.','ballis,coffre'],
+ombre:['Si tu y vas','Tes yeux ont besoin de quelques minutes. Au début, tu ne vois rien. Puis un cristal apparaît, puis dix, puis cent. HubbleBalis dit que c’est le meilleur endroit pour regarder les étoiles.','ballis,sableNoir'],
+jungle:['Si tu y vas','Les arbres sont si hauts que leur sommet a une autre météo. Les lianes pendent partout, et on trouve à manger à chaque pas. Fais des marques sur ton chemin, sinon la jungle t’inventera une nouvelle route.','ballis,liane'],
+machine:['Si tu y vas','Les néons clignotent, les tours bourdonnent, et il n’y a personne. Balis Ingénieure pense que la planète entière est une machine. Elle cherche le bouton. Nous aussi. Nous espérons qu’elle demandera avant d’appuyer.','ballis,neon'],
+fleurs:['Si tu y vas','Chaque pétale est grand comme une couverture. Le matin, les fleurs s’ouvrent toutes ensemble, avec un petit bruit de parapluie. Tu reviendras couvert de pollen doré, et tout le monde éternuera chez toi pendant une semaine.','ballis,petale'],
+halloween:['Si tu y vas','La nuit n’y finit jamais. Des citrouilles sautent, des volets claquent, et une sorcière demande toujours l’heure. Le plus courageux des Ballis y est resté une soirée. Il a dit que c’était très bien. Il tremblait encore.','ballis,citrouille'],
+oubliee:['Si tu y vas','Laisse une corde à l’entrée du dôme. Une lanterne à chaque tournant. Et dis à quelqu’un que tu pars, car cette planète a un drôle de pouvoir : on oublie qu’on y est, et ceux qui nous attendent oublient aussi.','ballis,verreDome'],
+soleil:['Si tu y vas','Très peu de Ballis peuvent dire : « J’ai visité l’intérieur d’une étoile. » Reste sur les îles, ne traîne pas, et cherche les cœurs qui brillent. Avec eux, on peut créer un système solaire entier. Rien que ça.','ballis,coeurEtoile']},
+mob:{lumignon:['Assieds-toi, et baisse un peu ta lampe. Il viendra de lui-même. Les Lumignons adorent marcher à côté de quelqu’un. Si tu t’arrêtes, il s’arrête. Si tu ris, il brille plus fort.'],montagnard:['On le prend souvent pour un rocher, et il ne se vexe pas. Il se déplace si lentement que de la mousse pousse sur ses épaules. Ne lui fais jamais de mal : c’est l’un des rares amis qu’on a en bas.'],
+araignee:['Elle chasse en petit groupe. Quand tu en vois une au mur, cherche la deuxième au plafond. Un tir de laser suffit souvent à la calmer. Elle n’aime pas les couloirs étroits où l’on peut la voir venir.'],cracheur:['Avant de tirer, il se penche en arrière. C’est ton signal : fais un pas de côté ! Il tire loin, mais il recharge lentement. Entre deux éclats, tu as le temps de changer de rocher.'],voile:['Il n’a pas de pieds, donc pas de bruit de pas. Mais les cristaux pâlissent quand il passe devant. Si une lumière s’éteint et se rallume toute seule, retourne-toi.'],
+croqueroche:['On entend ses dents de très loin. Il est lent : ne reste pas devant lui, tourne autour. Les mineurs l’aiment bien malgré tout. Il creuse des tunnels tout propres, et il ne demande pas de salaire.'],serpentrain:['Le sol vibre d’abord un peu, puis beaucoup, puis il sort du mur ! Écarte-toi de sa route, il ne tourne pas vite. Derrière lui, il laisse souvent un joli passage. Certains disent qu’il connaît toutes les grottes par cœur.'],fauxthorix:['Un vrai thorix pousse contre la roche, et il y en a presque toujours plusieurs. Un cristal tout seul, bien au milieu, trop beau et trop facile ? Lance un tir de loin. Un vrai cristal ne dit pas « aïe ».'],
+fauxballis:['Il te ressemble, en gris. Il avance quand tu as le dos tourné, et il s’arrête quand tu le regardes. Marche à reculons ! Certains explorateurs lui parlent. Il n’a jamais répondu, mais il penche un peu la tête.'],
+geante:['Elle vit seule dans une grande salle, et elle connaît chaque caillou. Elle préfère faire peur plutôt que se battre. Si tu recules doucement vers ton tunnel, elle te laisse parfois partir.'],tarentular:['Avant de sauter, elle plie toutes ses pattes d’un coup. Compte un, deux, et écarte-toi. Elle atterrit toujours un peu trop loin, et elle met un instant à se retourner. C’est là qu’il faut tirer.'],lustre:['Elle peut attendre des jours sans bouger. Son dos vert se voit mal contre la roche. Règle simple : avant d’entrer dans une grande salle, on regarde le plafond. Toujours. Même quand on est pressé.'],
+arakvolt:['Ses antennes grésillent juste avant l’éclair. Mets-toi derrière un gros rocher, et attends. Elle est très haute, mais son corps est tout petit : il faut bien viser. Volta rêve de brancher sa centrale dessus.'],magmatule:['Elle avance lentement, mais elle laisse des gouttes brûlantes. Ne reste pas en dessous de sa pente. Sa carapace est épaisse : prévois beaucoup de tirs, et un endroit frais pour après.'],givrantule:['Elle court plus vite que toi. Inutile de fuir tout droit : tourne autour des piliers. Quand elle passe, l’air devient blanc. Les cristaux de son dos tintent, et c’est le seul bruit qu’elle fait.'],
+fantarak:['On voit flotter ses voiles, un instant, puis plus rien. Mets-toi dos au mur, et regarde le sol : la poussière bouge là où elle marche. Elle est curieuse, plus que méchante. Mais sa curiosité a dix pattes.'],gigognule:['Une grande, puis deux moyennes, puis encore plus petites. Garde des forces pour la fin ! Commence par t’éloigner quand elle se sépare, sinon tu te retrouves au milieu de toute la famille.'],
+reine:['Elle ne sort jamais de son nid. Sa couronne n’est pas en or : ce sont des cristaux, collés un par un. Si on la bat, elle revient au bout d’un moment, avec une couronne un peu différente. Elle est coquette.'],tarantrix:['On la trouve sur très peu de planètes. Sa salle est si haute que ta lampe n’éclaire pas le plafond. Il faut plus de cent tirs pour la battre. Si tu y arrives, écris ton nom ici, dans la marge. La place est libre.'],
+bulleur:['Chaque Bulleur a sa façon de souffler. Les vieux font de grosses bulles lentes. Les petits en font beaucoup, trop vite, et ils ont le hoquet. Quand tu en croises un, dis bonjour : il fera une bulle.'],nagidou:['Il aime l’ombre des bateaux. Si tu avances doucement, tout un groupe se met à te suivre, en file, du plus grand au plus petit. Si tu t’arrêtes, ils se cognent les uns dans les autres.'],croktou:['Il croque les rames, les bottes et les cordes. Il ne digère pas les ancres : il a essayé. Ne trempe pas ta main pour vérifier s’il est là. S’il est là, il vérifiera aussi.'],
+luciolin:['Ils flottent en nuage, et ils clignotent chacun leur tour. OceanoBalis pense que c’est une conversation. Il a rempli trois carnets de points et de traits. Pour l’instant, il a trouvé un mot : « bonjour ». Ou peut-être « miam ».'],lanterneau:['Sa lampe attire les petites créatures, et les petites créatures attirent les grandes. Il ne le fait pas exprès. Admire-le, puis éloigne-toi un peu. Le danger, ce n’est pas lui : c’est ce qui le suit.'],milia:['Une algue toute seule, bien droite, sans courant ? Méfie-toi. Quand il s’allume, c’est magnifique et c’est trop tard. Un bon coup de bras mécanique le fait lâcher.'],voiletoile:['Le vrai sable ne scintille pas. Si le fond ressemble à un ciel étoilé, passe plus haut. Quand elle s’envole, elle ondule comme une couverture dans le vent. C’est la plus belle des chasseuses.'],
+spirale:['Elle écoute. Un moteur, un choc, un ping : elle entend tout. Coupe le bruit, et elle passera à côté de toi sans s’arrêter. Dans le silence, on a pu compter ses anneaux : il y en a neuf, ou dix, ou huit. On n’osait pas respirer.'],rosace:['Regarde au-dessus de toi ! Elle plane, bras ouverts, comme une fleur qui tombe. Une fois posée sur la coque, elle serre. Le bras mécanique est la seule bonne réponse.'],ruban:['Il tourne une fois : il regarde. Deux fois : il hésite. Trois fois : il se décharge. Ne le laisse pas finir le troisième tour. Sa lumière bleue est très jolie, et ton sonar ne sera pas d’accord.'],
+gobenuit:['On voit la petite lampe. On ne voit pas les dents, longues et fines comme des aiguilles. Si une lumière recule quand tu avances, ce n’est pas un jeu. Fais demi-tour, sans te presser, sans t’arrêter.'],portecite:['Certains portent des tours, d’autres des ponts. Aucun ne se souvient de qui a construit sa ville. Reste près de lui aussi longtemps que tu veux : il ralentit pour ses invités.'],colosse:['Personne ne l’a dessiné en entier. On connaît une partie de son masque, et une lueur verte à la place du cœur. Il ne chasse pas souvent. Il n’en a pas besoin : il ne rate presque jamais.']},
+bloc:{fer:['On le chauffe, on le mélange, et on obtient de l’acier. Une fusée, une foreuse, un lit : il y en a partout. Si tu ne sais pas quoi ramasser, ramasse du fer. Tu ne le regretteras jamais.'],cuivre:['Il est orange, et il verdit quand il vieillit à l’air. Volta en garde toujours un fil dans sa poche. Le courant l’adore : il y glisse comme sur un toboggan.'],or:['On peut l’étirer en feuilles plus fines qu’un cheveu. Sur le casque des astronautes, une couche minuscule les protège du soleil. Il est joli, il est utile, et il est lourd. Très lourd.'],titane:['Aussi solide que l’acier, et presque deux fois plus léger. Pour construire un engin qui va loin ou profond, on n’a rien trouvé de mieux. Il se mérite : il aime les endroits difficiles.'],cristal:['Balis Chercheuse en a posé un sur son bureau, il y a dix ans. Il n’a jamais faibli. La nuit, elle lit avec. On s’en sert pour les machines les plus délicates.'],quartz:['Quand on appuie dessus, il fabrique un tout petit peu d’électricité ! Quand on lui en donne, il vibre toujours au même rythme. C’est pour ça qu’on en met dans les montres.'],soufre:['Pur, il ne sent presque rien. C’est quand il se mélange à d’autres choses qu’il sent l’œuf pourri. Il colorie des lunes entières en jaune, et il pousse en petites aiguilles autour des volcans.'],
+meteorite:['Tiens-en une dans ta main : elle est plus vieille que les planètes. Elle est souvent pleine de métal, et sa croûte est noire, parce qu’elle a brûlé en tombant. HubbleBalis fait un vœu à chaque fois. Il ne dit jamais lequel.'],rubis:['Le rubis et le saphir sont cousins : c’est le même minéral ! Une pincée de chrome, et il devient rouge. Les anciens croyaient qu’une bougie brûlait à l’intérieur.'],saphir:['Avec un peu de fer et de titane, son cousin le rubis serait bleu, et on l’appellerait saphir. Il est si dur qu’il raye presque tout. Pour le verre d’une montre, c’est parfait.'],emeraude:['Presque toutes les émeraudes ont de petites lignes à l’intérieur. On appelle ça leur jardin. Une émeraude sans jardin est très rare. Moi, je préfère celles qui en ont un.'],ambre:['Parfois, une feuille ou une bulle d’air y est restée prisonnière. En la regardant, on voit un tout petit morceau d’un jour très ancien. Elle est tiède au toucher, et si légère qu’elle flotte sur l’eau salée.'],
+thorix:['Il pousse en grappes, et il éclaire la salle en vert. Il en faut 4 pour l’antimatiérateur. Il résiste à toutes les petites foreuses. Et ne te laisse pas tromper par un cristal trop seul : il a peut-être des pattes.'],pyrix:['Glisses-en un dans ta poche en hiver. Les mineurs en mettent un au fond de leurs bottes. Attention à ne pas l’oublier dans le lit : Papi Grignotte a cru à une fièvre pendant trois jours.'],givrix:['Il fait geler l’eau de ta gourde. Maître Cacao s’en sert pour refroidir ses chocolats. Ne le touche jamais avec la langue. Oui, quelqu’un a essayé. Oui, c’était Badaboum.'],sonix:['Chaque sonix a sa note. Balis Musicien en a rangé douze sur une étagère, du plus grave au plus aigu. Quand la porte claque, toute l’étagère joue un accord.'],solarix:['Laisse-le au soleil une journée, il t’éclairera toute la nuit. Dans une grotte, il brille d’une lumière chaude, comme une fenêtre allumée. On a toujours envie de s’asseoir à côté.'],ombrix:['Pose-le sur une table : on dirait un trou dans la table. Il faut la Foreuse Mk II pour l’arracher à la roche. Il sert au bathyscaphe quantique, sans doute parce qu’il n’a pas peur du noir.'],perle:['Chaque perle a mis des siècles à grossir, couche après couche. Colle-la à ton oreille : certains disent qu’on y entend les abysses. D’autres disent qu’on entend juste son oreille.']},
+mach:{foreuse:['L’astuce du mécano','Pose-la sur une planète riche en minerais, et reviens plus tard : elle travaille même quand tu es ailleurs. Quand son sac est plein, elle s’arrête. Pense à la vider avant de partir en voyage.'],fabri:['L’astuce du mécano','Il prend aussi dans les sacs des autres machines. Mets-le à côté de rien, il trouvera quand même. Commence par l’acier : on en a toujours besoin, et on n’en a jamais assez.'],serre:['L’astuce du mécano','Emporte-la sur les planètes de glace. Dehors, il fait un froid terrible. Dedans, il y a des tomates. Balis Serriste y installe une chaise longue, et il dit qu’il « surveille ».'],distri:['L’astuce du mécano','Pose-la près de ton lit. Au réveil, il y a une crêpe. Le docteur propose de la poser près de la porte, comme ça, on marche un peu avant.'],recycleur:['L’astuce du mécano','Tu as mille blocs de sable, et aucune idée ? Donne-les-lui. Cinq blocs, un dollar Balis. Vérifie bien ce que tu mets dedans : il ne fait pas la différence entre un vieux caillou et ton souvenir préféré.'],fete:['L’astuce du mécano','Elle démarre quand quelqu’un s’approche. Cache-la derrière une porte, et invite un ami. Coupe-la avant de dormir. Sinon, à trois heures du matin, si tu vas boire… confettis.'],
+propulseur:['L’astuce du mécano','Un propulseur au pied d’une tour, et plus besoin d’escalier ! Regarde bien au-dessus avant de marcher dessus. Un plafond, ça se remarque mieux avant qu’après.'],plaque:['L’astuce du mécano','Une plaque à la maison, une plaque à la mine. En un pas, tu rentres goûter. Elles marchent seulement sur la même planète. Pour aller plus loin, il reste la fusée, et c’est très bien aussi.'],batterie:['L’astuce du mécano','Une panne ? Non, pas chez toi. Avec deux batteries, tu gardes 1 000 d’électricité en plus. Remplis-les la journée avec les panneaux solaires, et dors tranquille.'],antimat:['L’astuce du mécano','Un bloc d’antimatière remplit ta fusée. Posé et réveillé, il efface tout autour de lui. Garde-le loin de ta maison, loin de tes amis, et loin de Petit Balis. Surtout de Petit Balis.'],reacteur:['L’astuce du mécano','C’est la plus puissante de toutes les sources d’électricité. Une seule antimatière suffit pour longtemps. Il ronronne un peu. Quand il ronronne, tout va bien.'],duplic:['L’astuce du mécano','Choisis bien ce que tu copies : le titane, par exemple. Il refuse le thorix et l’ombrix. On lui a demandé pourquoi. Il a fait « bip », et il s’est remis au travail.'],champ:['L’astuce du mécano','Neuf pas tout autour de lui : c’est ta maison. Plante-le au milieu d’une salle, mets une lanterne, et respire. Vérifie seulement qu’il a de l’électricité avant de t’endormir.'],foreuseT:['L’astuce du mécano','Descends-la dans les grottes, tout en bas, là où le vert brille. Elle ne perd pas son temps avec les cailloux. Protège-la avec un champ de force : les araignées n’aiment pas le bruit.']},
+pnj:{maire:['Il a une paire de ciseaux de deux mètres, et il cherche toujours un ruban. Si tu construis quelque chose de grand, invite-le. Il viendra, il fera un discours, et il oubliera la fin.'],docteur:['Il a soigné presque toute la ville. Sa salle d’attente est pleine de gens en pleine santé : ils viennent pour ses blagues. Sa préférée parle d’un microbe qui entre dans une boulangerie.'],boulangere:['Elle se lève quand les autres se couchent. Ses mains sont toujours tièdes. Si tu passes tôt, elle te donnera le premier pain, celui qui chante encore.'],cuistot:['Il goûte tout, même ce qui n’est pas à lui. Il a une cuillère dans chaque poche. Un jour, il a goûté la peinture de Balis Peintre. « Un peu trop de bleu », a-t-il dit.'],maitresse:['Elle connaît le prénom de tous les enfants, et ceux des parents quand ils étaient petits. Elle a toujours une craie derrière l’oreille. Parfois deux. Elle les cherche partout.'],postiere:['Elle connaît chaque porte, chaque marche et chaque paillasson. Elle ne lit jamais les lettres, mais elle devine : « Celle-là est lourde. C’est une lettre d’amour, ou une facture. »'],chocolatier:['Il est très élégant, sauf autour de la bouche. Il dit qu’il goûte pour vérifier. Il vérifie environ quarante fois par jour. Son tablier était blanc, autrefois.'],
+pharmacienne:['Elle a une pastille pour chaque chose : la toux, le mal de fusée, et même la mauvaise humeur. Celle-là, c’est juste un bonbon à la menthe. Elle marche très bien.'],pizzaiolo:['Il parle avec les mains, et la pâte vole. Au plafond de sa cuisine, il y a trois ronds blancs. Il ne les enlève pas : « C’est de l’art. »'],vendeurJeux:['Il a fini tous les jeux de sa boutique, sauf un. Il ne veut pas dire lequel. Il s’y essaie chaque soir, après la fermeture, et on entend des petits cris.'],musicien:['Il tape du pied en marchant, et les gens derrière lui se mettent à marcher en rythme. Il ne s’en est jamais rendu compte. Toute la rue danse, sauf lui.'],jardinier:['Il salue ses plantes par leur nom. La tomate s’appelle Josette. Ne lui demande pas s’il la mangera. Il change toujours de sujet.'],volta:['Ses cheveux se dressent quand il va y avoir de l’orage. C’est mieux que la météo. Pendant les pannes, c’est la seule qui sourit : elle va pouvoir réparer quelque chose.'],pixelle:['Elle dort peu, elle rit fort, et elle connaît l’Extracodeur depuis qu’il ne savait dire que « bonjour ». Elle cherche toujours des gens pour l’aider. Même des débutants. Surtout des débutants.'],
+capbiole:['Il a une histoire pour chaque cicatrice de son bateau. D’une fois à l’autre, les vagues sont plus hautes. Il vend de bons sous-marins, et il donne toujours un conseil en plus.'],oceano:['Il parle de l’océan comme d’un ami. Son manteau n’est jamais tout à fait sec. Il écrit beaucoup, et il laisse volontiers feuilleter ses livres. Demande-lui de te parler du Porte-cité.'],biblio:['Elle a lu tous les livres de la bibliothèque, et certains deux fois. Elle ne dit jamais la fin. Elle dit seulement : « Oh, celui-là… » et elle sourit. Alors, on est obligé de le lire.']},
+mer:{0:'C’est chez moi ! J’y ai appris à nager. Au coucher du soleil, on ne sait plus où finit la mer, et où commence le ciel. Les Nagidous me reconnaissent. Enfin, je crois. Ils reconnaissent peut-être mes tartines.',4:'De loin, on croit voir du métal fondu. J’ai laissé tomber mon crayon dedans, et il en est ressorti tout brillant. Depuis des années, j’écris avec un crayon doré, et il écrit exactement comme avant.',7:'Il fait toujours nuit là-haut, mais dans l’eau, les cristaux font des milliers de petites lampes. Du ponton, on dirait qu’il y a une deuxième nuit sous la première. C’est ici que je suis descendu dans les abysses.',9:'Elle est rose, elle est sucrée, et elle colle aux carnets. J’ai dû décoller mes pages une par une. J’ai noté : « Très intéressant. » J’avais surtout la langue toute rose.',13:'J’ai plongé, et je suis ressorti aussitôt, trois mètres plus haut. J’ai mis une heure à réussir à toucher l’eau pour de bon. Impossible d’y garder son sérieux. Ni son chapeau.',14:'Chaque vague a sa couleur. Quand elles se cassent sur la plage, le sable devient un tableau, et la vague suivante l’efface. J’ai voulu en dessiner une. J’ai usé mes douze crayons.',17:'Tout y est lourd. Ma rame pesait autant que moi. En revanche, au fond, c’est très calme : rien ne bouge, sauf ce qui l’a vraiment décidé. La fosse y est noire comme de l’encre.',22:'On s’y sent léger comme une feuille. J’ai lâché ma montre, et elle est descendue en se balançant, pendant une demi-heure. Je l’ai rattrapée avant qu’elle arrive.',29:'Il ne fait pas de bruit : il joue. Les vagues lentes font les notes graves, et les petites font les aiguës. J’ai dormi sur la plage. Je me suis réveillé en connaissant une chanson que personne ne m’avait apprise.',36:'Je déconseille les moufles. J’y ai laissé les deux. Avance lentement, sans faire de grands gestes, et tout ira bien. Les Bulleurs y font des bulles si épaisses qu’on peut s’asseoir dessus.',41:'J’avais une égratignure au genou. Une heure plus tard, elle avait disparu. Le Docteur Balis y emmène ses patients en vacances. Il dit que c’est pour eux. Il a emporté trois maillots.',47:'Ça pique le nez, ça chatouille les pieds, et ça fait « pschitt » quand on saute dedans. On ressort en rotant. Oui, même les savants. Surtout les savants.',53:'Des lueurs rouges montent du fond, comme les braises d’un vieux feu. N’y va jamais sans protection : c’est brûlant ! J’ai fait cuire un œuf en le tenant au-dessus d’une vague.',71:'Je n’ai rien vu. Vraiment rien. Je tenais ma main devant mes yeux, et je ne la trouvais pas. C’est l’océan le plus noir que je connaisse. En sortant, j’avais une écriture sur les bras. Je n’ai pas su la lire.',82:'J’ai démarré à dix heures. À dix heures une, j’étais de l’autre côté. Mon chapeau est arrivé à dix heures deux. Tiens bien la barre, et regarde loin devant.',88:'C’est la seule mer où j’ai oublié de travailler. Les vagues te bercent, et tu n’as plus envie de te dépêcher. Mon carnet dit : « 14 heures, arrivée. » Puis plus rien jusqu’au lendemain.',108:'Le liquide grésille, et des éclairs courent d’une vague à l’autre. Volta voulait venir. Elle est venue. Il a fallu la tirer par le manteau pour repartir. Éloigne-toi quand tes cheveux se dressent.',369:'Il y a des paillettes de glace partout. Mon encre a gelé, alors j’ai dessiné avec un glaçon, sur la vitre. Mets une bonne combinaison, et ne reste pas plus longtemps que ton thé ne reste chaud.',405:'Tout tourne ! On part vers la gauche, on revient par la droite. J’ai arrêté de ramer, et j’ai fait le tour complet en lisant un livre. Je suis arrivé exactement à la fin du dernier chapitre.',435:'En sortant, j’ai ouvert une porte. Elle m’est restée dans la main. On se sent très, très costaud après un bain ici. Il vaut mieux attendre un peu avant de serrer la main de quelqu’un.',465:'On y voit clair jusqu’au fond, même la nuit. J’ai lu mon journal sous l’eau, à cent mètres. C’est le seul océan où l’on voit la fosse de très loin : un rond noir, au milieu de toute cette lumière.',489:'Elle pique ! Mes bottes ont rétréci de deux tailles, et mon bateau a perdu sa peinture. De la rive, elle est superbe. Je recommande la rive.'}};
+/* --- on assemble --- */
+{const FD={G:'S|#2a3a6a|#0c1024|rocheProf|0|',E:'S|#0a1a3a|#02040c||b|',J:'S|#ff9a6a|#ffd8a0|rocheRouge|0|',N:'S|#0a0c24|#2a2050|regolithe|70|',H:'S|#a8e0ff|#e8f8ff|herbe|0|',I:'S|#4a3a5a|#7a5a5a|planche|0|',M:'S|#ffc058|#c85a08||b|'};
+  const im=s=>FD[s[0]]&&s[1]===':'?FD[s[0]]+s.slice(2):s;
+  const vieux=(l,p)=>{const I=IM82[l.k]||[];return p.map((q,i)=>typeof q==='string'?{x:q,i:I[i]||(l.d?'pnj:'+l.d:'d:damier')}:q);};
+  for(const l of [...LIVRES,...AUT81,...OC82,...ENC82]){const T=LG83[l.k];if(!T)continue;const o=l.p;
+    const L=T.split('\n').map(s=>{let m=s.match(/^=(\d+)(?:-(\d+))?\s*(.*)$/);if(m)return{a:+m[1],b:+(m[2]||m[1]),h:m[3]};const [h,i,...x]=s.split(' // ');let t=x.join(' // ').replace(/\\n/g,'\n').trim(),H=h.trim();if(!H&&(m=t.match(/^(Chapitre \d+ : [^\n]+)\n([^]*)$/))){H=m[1];t=m[2];}return{q:{h:H,x:t,i:im(i.trim())}};});
+    const der=Math.max(...L.map(e=>e.b||0));
+    l.p=()=>{const v=vieux(l,typeof o==='function'?o():o),R=[];for(const e of L){if(e.q){R.push(e.q);continue;}const fin=e.b===der?v.length:e.b;for(let i=e.a;i<=fin;i++){const q=v[i-1];if(q)R.push(e.h&&i===e.a?Object.assign({},q,{h:e.h}):q);}}return R;};}
+  // les encyclopédies
+  const E=k=>[...ENC82,...OC82].find(l=>l.k===k),dbl=(k,f)=>{const l=E(k),o=l.p;l.p=()=>o().flatMap(q=>{const e=f(q);return e?[q,e]:[q];});};
+  dbl('en_plan',q=>{const k=(q.i||'').slice(5),e=LX83.kind[k];if(!e)return null;const p=KINDS[k];return{s:e[0],x:e[1],i:'S|#6a8ac8|#d8e4f8|'+(ID[p.top]&&!/plasma|gaz/.test(p.top)?p.top:'roche')+'|0|ballis@-1,0,0,16;'+e[2].split(',')[1]+'@1,0,.3,20'};});
+  const crea=q=>{const k=(q.i||'').slice(4),e=LX83.mob[k],T=MOBT[k];if(!e||!T)return null;const eau=T.mer||T.ab;return{s:'Le bon conseil',x:e[0],i:eau?(T.ab?FD.E:'S|#4ab0d8|#1a5a9a||b|')+k+'@0,0,0,-50':FD.G+k+'@0,0,0,-46'};};
+  for(const k of ['en_grot','en_arai','oc_crea'])dbl(k,crea);
+  dbl('en_mine',q=>{const k=(q.i||'').slice(5),e=LX83.bloc[k];return e&&{s:'Le savais-tu ?',x:e[0],i:(k==='perle'?FD.E:FD.G)+k+'@-1.1,0,.5;'+k+'@0,0,1;'+k+'@0,1,1;ballis@1.2,0,0,-16'};});
+  dbl('en_mach',q=>{const k=(q.i||'').slice(5),e=LX83.mach[k];return e&&{s:e[0],x:e[1],i:'S|#7ac8f0|#d8f0ff|beton|0|mecano@-1.1,0,0,16;'+k+'@.7,0,.2,16'};});
+  dbl('en_habi',q=>{const k=(q.i||'').slice(4),e=LX83.pnj[k];return e&&{s:'On raconte que…',x:e[0],i:FD.J+k+'@-.7,0,0,14;ballis@.8,0,0,-14'};});
+  dbl('oc_mers',q=>{const e=LX83.mer[(q.i||'').slice(4)];return e&&{s:'Dans mon carnet',x:e,i:'pl:'+q.i.slice(4)};});}
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
