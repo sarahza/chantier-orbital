@@ -14544,17 +14544,17 @@ CONTRACTS.push({id:'biole1',t:'Glou glou !',d:'Bois de la biole à la mer de Bal
 
 /* ================= Version 77 : des abysses sans fin, toutes noires et pleines de lumières ================= */
 // le monde n'a pas de bord : la fenêtre de 160 blocs glisse avec Ballis, 16 blocs à la fois ; tout est calculé en coordonnées globales
-const AB_NOM=['La forêt de lumière','Le jardin de cristal','Les sphères dormantes','Les cheminées de feu','La cité engloutie','Le gouffre étoilé','Les grandes voiles'];
-const AB_V=['mousseLum','neonRose','neon','lampeRouge','neonBR','electron','sonix'],AB_P=[0,1,2,3,4,5,6];
+const AB_NOM=['La forêt de lumière','Le jardin de cristal','Les sphères dormantes','Les cheminées de feu','La cité engloutie','Le gouffre étoilé','Les grandes voiles','x7','x8','x9','x10','x11'],IN_H=[8,10,12,8,10];
+const AB_V=['mousseLum','neonRose','neon','lampeRouge','neonBR','electron','sonix','mousseLum','neonBR','electron','sonix','vmLum'],AB_P=[0,1,2,3,4,5,6];
 const AB={ox:0,oz:0,x0:0,x1:160,z0:0,z1:160,raw:null,v:new Map(),pal:null};
 const abR=(a,b,k)=>mulberry32((Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(k,83492791)^SEEDH)|0);
 // les paysages : de grandes zones autour de centres un peu irréguliers
-function abCentre(i,j){if(!i&&!j)return[80,80,0];const V={'1,0':4,'-1,0':1,'0,1':2,'0,-1':6,'1,1':5,'-1,-1':3}[i+','+j];return[80+(i+(hash3(i,900,j)-.5)*.55)*92,80+(j+(hash3(i,902,j)-.5)*.55)*92,V!=null?V:Math.min(6,hash3(i,901,j)*7|0)];}
+function abCentre(i,j){if(!i&&!j)return[80,80,0];const V={'1,0':4,'-1,0':1,'0,1':2,'0,-1':6,'1,1':5,'-1,-1':3}[i+','+j];return[80+(i+(hash3(i,900,j)-.5)*.55)*92,80+(j+(hash3(i,902,j)-.5)*.55)*92,V!=null?V:Math.max(Math.abs(i),Math.abs(j))>1&&hash3(i,915,j)<.3?7+Math.min(4,hash3(i,916,j)*5|0):Math.min(6,hash3(i,901,j)*7|0)];}
 function abBio(x,z){const X=x+(vnoise(x*.035,60,z*.035)-.5)*34,Z=z+(vnoise(x*.035,64,z*.035)-.5)*34,I=Math.round((X-80)/92),J=Math.round((Z-80)/92);let a=1e9,b=1e9,r=0;for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){const c=abCentre(i,j),d=Math.hypot(X-c[0],Z-c[1]);if(d<a){b=a;a=d;r=c[2];}else if(d<b)b=d;}return[r,Math.max(0,Math.min(1,(b-a)/30))];}
 const abH0=new Map();
 function abH(x,z){x|=0;z|=0;const k=x*65536+z;let h=abH0.get(k);if(h!==undefined)return h;const [b,e]=abBio(x,z);h=8+fbm2(x*.02,z*.02)*17;
   const ra=Math.abs(vnoise(x*.013,5.5,z*.013)-.5);if(ra<.05)h-=(.05-ra)*380;h+=Math.max(0,vnoise(x*.011,33,z*.011)-.6)*42;
-  if(b===5)h-=e*17;else if(b===4)h+=(13-h)*e;else if(b===1)h+=e*5;else if(b===3)h=h*(1-e)+Math.round(h/5)*5*e;h=Math.max(3,Math.min(56,Math.floor(h)));if(abH0.size>70000)abH0.clear();abH0.set(k,h);return h;}
+  if(b===5)h-=e*17;else if(b===4)h+=(13-h)*e;else if(b===1)h+=e*5;else if(b===3)h=h*(1-e)+Math.round(h/5)*5*e;if(b>6)h+=(IN_H[b-7]+.5-h)*Math.min(1,e*1.7);h=Math.max(3,Math.min(56,Math.floor(h)));if(abH0.size>70000)abH0.clear();abH0.set(k,h);return h;}
 // écrire un bloc, seulement dans la partie du monde qu'on est en train de créer
 function abMet(gx,y,gz,id){const x=gx-AB.ox,z=gz-AB.oz;if(x<AB.x0||x>=AB.x1||z<AB.z0||z>=AB.z1||y<2||y>117)return;world[x+W*(z+D*y)]=id;}
 function abGen(x0,x1,z0,z1){AB.x0=x0;AB.x1=x1;AB.z0=z0;AB.z1=z1;const {ox,oz}=AB,PF=ID.rocheProf,RA=ID.rocheAbysse,SN=ID.sableNoir,SO=ID.socle;
@@ -14566,7 +14566,7 @@ function abGen(x0,x1,z0,z1){AB.x0=x0;AB.x1=x1;AB.z0=z0;AB.z1=z1;const {ox,oz}=AB
   const a0=Math.floor((x0+ox)/16)-1,a1=Math.floor((x1+ox-1)/16)+1,b0=Math.floor((z0+oz)/16)-1,b1=Math.floor((z1+oz-1)/16)+1;
   for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)abCase(i,j);
   const I0=Math.floor((x0+ox-80)/92)-1,I1=Math.ceil((x1+ox-80)/92)+1,J0=Math.floor((z0+oz-80)/92)-1,J1=Math.ceil((z1+oz-80)/92)+1;
-  for(let j=J0;j<=J1;j++)for(let i=I0;i<=I1;i++){const c=abCentre(i,j);abTemple(Math.round(c[0])+(i||j?0:20),Math.round(c[1])+(i||j?0:-18),c[2]);}}
+  for(let j=J0;j<=J1;j++)for(let i=I0;i<=I1;i++){const c=abCentre(i,j);if(c[2]>6)inMonument(Math.round(c[0]),Math.round(c[1]),c[2]);else abTemple(Math.round(c[0])+(i||j?0:20),Math.round(c[1])+(i||j?0:-18),c[2]);}}
 // un seul bosquet d'algues par paysage, bien à part, entre deux temples
 function abBosq(i,j){const c=abCentre(i,j),a=hash3(i,910,j)*6.283;return[Math.round(c[0]+Math.cos(a)*40),Math.round(c[1]+Math.sin(a)*40)];}
 function abFor(x,z){const i=Math.round((x-80)/92),j=Math.round((z-80)/92);let f=-1;for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const c=abBosq(a,b);f=Math.max(f,1-Math.hypot(x-c[0],z-c[1])/10);}return f;}
@@ -14710,7 +14710,7 @@ function abChaine(m,pas){const G=m.a.segs,y0=m.y+m.T.h/2;if(!m.ch){m.ch=G.map((_
 // peu de monde : trois chasseurs au plus, un seul par espèce, et ils arrivent toujours de loin, dans le noir
 const AB_CH=['milia','voiletoile','spirale','rosace','ruban','gobenuit'],AB_AF=['milia','voiletoile','gobenuit'];
 {const o=merPeuple;let porT=0,chT=0;merPeuple=function(){if(!P.abysse)return o.apply(this,arguments);const n=mobs.filter(m=>m.T.mer),D0=Date.now();for(const m of n)if(Math.hypot(m.x-pos.x,m.y-pos.y,m.z-pos.z)>(m.T.w>5?85:64)&&!(m.cach&&m.type==='colosse'&&Math.hypot(m.x-pos.x,m.z-pos.z)<72))removeMob(m);
-    const has=t=>n.some(m=>m.type===t),C=n.filter(m=>AB_CH.includes(m.type)).length;let L=[];
+    const has=t=>n.some(m=>m.type===t),C=n.filter(m=>AB_CH.includes(m.type)||m.T.inc&&!m.T.calm).length;let L=[];
     if(!has('colosse')&&D0-colT>2.4e5&&Math.random()<.3){const c=abCachette(28,62);if(c){const m=spawnMob('colosse',c[0],c[1],c[2]);if(m){m.st='algue';m.cach=true;m.g.visible=false;}return;}}
     if(!has('portecite')&&D0-porT>1.5e5&&Math.random()<.08)L=['portecite'];else if(C<3&&D0>chT){L=AB_CH.filter(t=>!has(t));if(pos.y>72)L=L.filter(t=>t!=='milia'&&t!=='voiletoile');}
     else if(!has('luciolin')&&Math.random()<.03)L=['luciolin'];else if(!has('lanterneau')&&(has('gobenuit')||has('colosse'))&&Math.random()<.03)L=['lanterneau'];if(!L.length)return;
@@ -14720,7 +14720,7 @@ const AB_CH=['milia','voiletoile','spirale','rosace','ruban','gobenuit'],AB_AF=[
       const nb=t==='luciolin'?4:1;for(let q=0;q<nb;q++){const X=x+(q%3)*1.1,Z=z+(q>>1)*.9;if(!collidesBox(X,y,Z,.4,.6)||nb===1)spawnMob(t,X,y+(q%2)*.8,Z);}if(AB_CH.includes(t))chT=D0+9000+Math.random()*8000;
       if(t==='portecite'){porT=D0;tone(70,2.4,'sine',.09,1.3);if(!S.stats.abPC){S.stats.abPC=1;toast('Un Porte-cité ! Il est immense, mais très gentil : il porte une vieille ville sur son dos. Approche-toi !',7000,true);}}break;}};}
 /* --- le nom des paysages --- */
-let abLa=-1,abLt=0;setInterval(()=>{try{if(!S||!playing||sleeping||!P.abysse||!nef||uiOpen())return;const [b,e]=abBio(Math.round(nef.x+AB.ox),Math.round(nef.z+AB.oz));if(b===abLa||e<.15||nef.y>98||Date.now()-abLt<4000)return;abLa=b;abLt=Date.now();bigText(AB_NOM[b],2.2);const V=S.stats.abB=S.stats.abB||{};if(!V[b]){V[b]=1;checkContracts();}}catch(e){}},700);
+let abLa=-1,abLt=0;setInterval(()=>{try{if(!S||!playing||sleeping||!P.abysse||!nef||uiOpen())return;const [b,e]=abBio(Math.round(nef.x+AB.ox),Math.round(nef.z+AB.oz));if(b>6||b===abLa||e<.15||nef.y>98||Date.now()-abLt<4000)return;abLa=b;abLt=Date.now();bigText(AB_NOM[b],2.2);const V=S.stats.abB=S.stats.abB||{};if(!V[b]){V[b]=1;checkContracts();}}catch(e){}},700);
 CONTRACTS.push({id:'abysse7',t:'Lumières dans le noir',d:'Découvre les 7 paysages des abysses',goal:7,val:()=>Object.keys(S.stats.abB||{}).length});
 
 /* ================= Version 78 : le noir total, le sonar, le bras mécanique et les ruses des chasseurs ================= */
@@ -14746,7 +14746,7 @@ function snRadar(dt){const on=!!(S&&playing&&P.abysse&&nef&&!DRM&&!sleeping);if(
   const echo=(x,z,col,s,q,dy,gr)=>{const X=x-nef.x,Z=z-nef.z,d=Math.hypot(X,Z);if(d>63)return;let a=0;SN.p.value.forEach((p,i)=>{if(gr&&SN.q.value[i].x<1)return;const e=Math.hypot(x-p.x,z-p.z),g=t-p.w-e/SNV;if(g>0&&e<SN.q.value[i].y)a=Math.max(a,1-g/(q||3.2));});if(a<=0)return;c.globalAlpha=a;c.fillStyle=col;const u=(X*ca-Z*sa)*E,v=(X*sa+Z*ca)*E;if(q)c.fillRect(u-s,v-s,s*2,s*2);else{c.beginPath();c.arc(u,v,s,0,7);c.fill();if(Math.abs(dy)>7){c.beginPath();const k=dy>0?-1:1;c.moveTo(u-4,v+k*(s+3));c.lineTo(u+4,v+k*(s+3));c.lineTo(u,v+k*(s+8));c.fill();}}c.globalAlpha=1;};
   SN.p.value.forEach((p,i)=>{const r=(t-p.w)*SNV;if(r>0&&r<SN.q.value[i].y){c.strokeStyle='rgba(120,255,215,'+(.8*(1-r/SN.q.value[i].y)).toFixed(2)+')';c.lineWidth=3;c.beginPath();c.arc(0,0,Math.min(91,r*E),0,7);c.stroke();}});
   const I=Math.round((nef.x+AB.ox-80)/92),J=Math.round((nef.z+AB.oz-80)/92);for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){const q=abCentre(i,j);echo(Math.round(q[0])+(i||j?0:20)-AB.ox,Math.round(q[1])+(i||j?0:-18)-AB.oz,'#ffe9a0',5,6);}
-  for(const m of mobs)if(m.T.ab&&!m.cach&&!m.dead)echo(m.x,m.z,m.T.calm?'#7dff9a':'#ff4a3a',m.T.w>5?9:m.T.w<1?2.5:5,0,m.y+m.T.h/2-nef.y-1,!m.T.calm);
+  for(const m of mobs)if(m.T.ab&&!m.cach&&!m.dead)echo(m.x,m.z,m.T.calm||m.faux?'#7dff9a':'#ff4a3a',m.T.w>5?9:m.T.w<1?2.5:5,0,m.y+m.T.h/2-nef.y-1,!m.T.calm&&!m.faux);
   c.fillStyle='#ffffff';c.beginPath();c.moveTo(0,-8);c.lineTo(5,6);c.lineTo(-5,6);c.fill();}
 /* --- le bras mécanique --- */
 const brasL=()=>P.abysse&&nef&&nef.t==='bathy'?11:REACH;
@@ -14826,10 +14826,10 @@ function abIA(m,dt){const T=m.T,A=m.a,N=nef,t=abNow(),nx=N.x,ny=N.y+1.2,nz=N.z;m
       else if(m.st==='repli'){if(!m.but){const c=abCachette(24,60);m.but=c?[c[0]+AB.ox,c[1],c[2]+AB.oz]:[m.x+AB.ox-dx/(h||1)*40,m.y,m.z+AB.oz-dz/(h||1)*40];}const x=m.but[0]-AB.ox,z=m.but[2]-AB.oz;abVa(m,x,m.but[1]+T.h/2,z,13,dt);lum=.35;if((Math.hypot(x-m.x,z-m.z)<4||m.tm<=0)&&d>13){m.st='algue';if(Math.hypot(x-m.x,z-m.z)>=4||!abCache(m)){removeMob(m);colT=Date.now()-1.1e5;return;}}}
       else{if(!m.st)m.st='algue';lum=0;A.lum=0;m.cach=true;m.g.visible=false;m.vx=m.vy=m.vz=0;if(m.flash>0&&(!TR.m||TR.m===m)){TR.m=m;m.st='alerte';m.tm=.1;}if(d<34&&Math.random()<dt*(d<24?7:3))puff(m.x+(Math.random()-.5)*5,m.y+2,m.z+(Math.random()-.5)*5,'#bffff0',0,2.4,0,2.2,.7,.995);if(d<T.aggro*vue&&abOse(m,0)){m.st='alerte';m.tm=.95;tone(55,1,'sine',.13,1.6);}}break;
     case 'portecite':abFlane(m,dt,T.sp);break;
-    default:abFlane(m,dt,T.sp*.4);}
+    default:if(T.inc){const r=inIA(m,dt,{d,h,dx,dy,dz,nx,ny,nz,t});lum=r[0];attaque=r[1];}else abFlane(m,dt,T.sp*.4);}
   if(TR.m===m&&!AB_ATQ.has(m.st))abRend(m);
-  if(m.type==='portecite'||m.type==='luciolin'||m.type==='lanterneau')lum=1;A.lum+=(lum-A.lum)*Math.min(1,dt*(attaque?9:4));
-  const hs=Math.hypot(m.vx,m.vz);if(m.colle&&m.type!=='milia'){m.yaw+=dt*.6;}else if(m.st==='bond'||m.st==='leurre'&&d<16||m.st==='charge')m.yaw=Math.atan2(-dx,-dz);else if(hs>.25){const w=((Math.atan2(-m.vx,-m.vz)-m.yaw+Math.PI*3)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;m.yaw+=w*Math.min(1,dt*3.5);}
+  if(m.type==='portecite'||m.type==='luciolin'||m.type==='lanterneau'||T.calm)lum=1;A.lum+=(lum-A.lum)*Math.min(1,dt*(attaque?9:4));
+  const hs=Math.hypot(m.vx,m.vz);if(m.colle&&m.type!=='milia'){m.yaw+=dt*.6;}else if(m.st==='bond'||m.st==='leurre'&&d<16||m.st==='charge'||m.miroir)m.yaw=Math.atan2(-dx,-dz);else if(hs>.25){const w=((Math.atan2(-m.vx,-m.vz)-m.yaw+Math.PI*3)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;m.yaw+=w*Math.min(1,dt*3.5);}
   if(m.g.visible){A.body.rotation.x=m.type==='milia'||m.type==='voiletoile'?0:Math.max(-.6,Math.min(.6,m.vy*.09));A.an(m,m.t,hs,attaque,d,dt);}placeMob(m);}
 const abCache=m=>abFor(m.x+AB.ox,m.z+AB.oz)>.3;
 {const s=mobStep;mobStep=function(m,dt){if(m.T.ab&&P.abysse&&nef&&!m.leave&&!(m.stun>0)){abIA(m,dt);return;}return s.apply(this,arguments);};
@@ -14899,7 +14899,7 @@ function iciFond(){if(!iciRGB)iciRGB=BLOCKS.map(b=>{const c=new THREE.Color(b&&b
     A[k]=Math.min(255,c[0]*f);A[k+1]=Math.min(255,c[1]*f);A[k+2]=Math.min(255,c[2]*f);A[k+3]=255;}
   g.putImageData(I,0,0);}
 function iciLieux(){const L=[],a=(n,x,z)=>{if(x>=0&&z>=0&&x<W&&z<D&&iciVu(Math.floor(x),Math.floor(z)))L.push([n,x,z]);};
-  if(P.abysse){const I=Math.round((AB.ox)/92),J=Math.round((AB.oz)/92);for(let j=J-2;j<=J+2;j++)for(let i=I-2;i<=I+2;i++){const c=abCentre(i,j);a(AB_NOM[c[2]],Math.round(c[0])+(i||j?0:20)-AB.ox,Math.round(c[1])+(i||j?0:-18)-AB.oz);}return L;}
+  if(P.abysse){const I=Math.round((AB.ox)/92),J=Math.round((AB.oz)/92);for(let j=J-2;j<=J+2;j++)for(let i=I-2;i<=I+2;i++){const c=abCentre(i,j);a(c[2]>6?inNom('L'+c[2]):AB_NOM[c[2]],Math.round(c[0])+(i||j?0:20)-AB.ox,Math.round(c[1])+(i||j?0:-18)-AB.oz);}return L;}
   if(P.prof)return L;a('Ta fusée',sh.x,sh.z);if(P.mer&&P.port&&P.port.u!=null){const q=merXZ(P.merCote,P.port.u,P.port.v);a('Le port',q[0],q[1]);}
   if(PI_CUR===0)for(const B of SG_B)if(!L.some(l=>Math.hypot(l[1]-B.x,l[2]-B.z)<5))a(B.t.charAt(0)+B.t.slice(1).toLowerCase().replace('balis','Balis').replace('ballis','Ballis'),B.x,B.z);return L;}
 function iciDraw(){const cv=$('#iciCv'),g=cv.getContext('2d'),E=cv.width/W,o=inShip?sh:pos;g.imageSmoothingEnabled=false;g.drawImage(iciImg,0,0,cv.width,cv.height);const L=iciDraw.L||[];g.textAlign='center';g.textBaseline='middle';g.font='bold 17px system-ui,sans-serif';
@@ -15811,6 +15811,148 @@ mer:{0:'C’est chez moi ! J’y ai appris à nager. Au coucher du soleil, on ne
   dbl('en_mach',q=>{const k=(q.i||'').slice(5),e=LX83.mach[k];return e&&{s:e[0],x:e[1],i:'S|#7ac8f0|#d8f0ff|beton|0|mecano@-1.1,0,0,16;'+k+'@.7,0,.2,16'};});
   dbl('en_habi',q=>{const k=(q.i||'').slice(4),e=LX83.pnj[k];return e&&{s:'On raconte que…',x:e[0],i:FD.J+k+'@-.7,0,0,14;ballis@.8,0,0,-14'};});
   dbl('oc_mers',q=>{const e=LX83.mer[(q.i||'').slice(4)];return e&&{s:'Dans mon carnet',x:e,i:'pl:'+q.i.slice(4)};});}
+
+/* ================= Version 84 : les inconnus des abysses : des créatures et des endroits que personne n'a jamais vus ================= */
+/* --- ce qui est à découvrir : une énigme avant, une vraie page après. C'est le joueur qui donne le nom --- */
+const INC84={
+  L7:{id:'La forêt à l’envers',q:'J’ai trouvé une feuille qui tombait vers le haut. D’où venait-elle ?',x:'Des arbres-lampes poussent la tête en bas, accrochés sous une île qui flotte. Tout en bas du plus long, un coffre se balance. Quand on lève les yeux, on ne sait plus très bien où est le haut.',f:[['À remarquer','aucune racine ne touche le fond'],['Danger','des fils qui pendent…']]},
+  L8:{id:'Les os du géant',q:'Mon sonar a dessiné une côte, puis une autre, puis encore une autre. Et j’ai fait demi-tour.',x:'Un squelette immense dort sur le sable. On passe entre ses côtes comme sous des ponts. Personne ne sait quelle créature c’était. Elle devait être plus grande qu’une ville. Et plutôt gentille, je crois : ses os brillent.',f:[['À remarquer','le coffre, à la place du cœur'],['Question','en reste-t-il une vivante ?']]},
+  L9:{id:'Le lac sous la mer',q:'Un lac, au fond d’un océan. Je sais, ça ne veut rien dire. Et pourtant…',x:'C’est un lac avec un bord, une île et des vagues, mais sous la mer ! Son liquide est si lourd qu’il ne se mélange pas. Au-dessus de lui, l’air du bathyscaphe se remplit tout seul.',f:[['À remarquer','on y respire mieux'],['Danger','il fait parfois trop noir, d’un coup']]},
+  L10:{id:'La coquille qui chante',q:'Une nuit, j’ai entendu une mélodie. Elle montait en tournant, comme un escalier.',x:'Une coquille debout, haute comme une tour, enroulée en spirale. Un coffre brille à l’entrée. Le courant passe dedans, et elle chante. Approche-toi : les notes montent. Ce qui habitait là est parti il y a très longtemps.',f:[['À remarquer','elle ne chante jamais faux'],['Question','qui portait une si grande maison ?']]},
+  L11:{id:'La grande porte',q:'Douze lumières en rond, dans le noir. Une horloge ? Non. Trop grande.',x:'Un anneau debout, sans mur et sans clé. Quand on le traverse, il sonne comme une cloche, et tous les chasseurs s’enfuient pendant un bon moment. Qui l’a construit ? Pour laisser entrer quoi ?',f:[['À remarquer','traverse-la, tu verras'],['Question','où mène-t-elle vraiment ?']]},
+  inTisse:{id:'Le Tisselune',q:'Ma coque était fendue. Je me suis endormi. Au réveil, elle était recousue avec de la lumière.',x:'Il tisse entre ses longs bras des fils de lumière, comme une harpe. S’il voit une coque abîmée, il s’approche et la recoud. Il ne demande jamais rien. J’aimerais lui dire merci, mais comment ?',f:[['Caractère','très doux'],['Où ?','sous les arbres qui poussent à l’envers']]},
+  inVeil:{id:'Le Grand Veilleur',q:'Quelque chose m’a regardé. Et pendant une seconde, j’ai vu tout le fond de l’océan.',x:'Un œil immense, fermé par des paupières de pierre. Il s’ouvre quand on s’approche, et son regard éclaire tout, mieux que le sonar. Il garde sans doute quelque chose. Il n’a pas l’air de vouloir dire quoi.',f:[['Caractère','calme et patient'],['Où ?','près d’une grande porte']]},
+  inDouble:{id:'Le Faux-moi',q:'J’ai croisé un autre bathyscaphe. Je lui ai fait signe. Il a fait signe aussi. Exactement en même temps.',x:'De loin, c’est ton bathyscaphe. Tu avances, il avance. Tu tournes, il tourne, comme dans un miroir. Mais si tu vas à sa rencontre, il s’ouvre en grand ! La règle est simple : au fond, il n’y a pas d’autre bathyscaphe que le tien.',f:[['Caractère','menteur et dangereux'],['Sa ruse','il t’imite pour que tu viennes']]},
+  inFils:{id:'Le Tire-ficelles',q:'Cinq petites lumières dansaient. C’était joli. Mais elles dansaient toutes accrochées à quelque chose.',x:'Il flotte très haut, tout noir, et il laisse pendre des petites lumières au bout de ses fils. Si tu passes au milieu, les fils se referment, et il te hisse vers lui ! Un coup de bras mécanique, et il lâche tout.',f:[['Caractère','patient et dangereux'],['Sa ruse','regarde au-dessus des lumières']]},
+  inSilence:{id:'L’Avale-silence',q:'J’ai lancé le sonar. Rien. Pas un écho. Le silence avait été mangé.',x:'Il mange le bruit. Quand ton sonar s’arrête net, tout près de toi, c’est qu’il est là. À la troisième onde avalée, il est trop plein : il recrache tout d’un coup ! Si le sonar ne répond pas, arrête de sonner et éloigne-toi.',f:[['Caractère','gourmand et dangereux'],['Sa ruse','il attend que tu insistes']]},
+  inEteint:{id:'L’Éteignoir',q:'Les lumières se sont éteintes, l’une après l’autre. J’ai arrêté de bouger. J’ai arrêté de respirer. Il est passé.',x:'Quand il arrive, toutes les lumières s’éteignent. Il ne voit rien et n’entend rien : il sent seulement ce qui bouge. Alors, ne fuis pas. Lâche tout, reste immobile, et compte lentement jusqu’à cinq. Il s’en ira.',f:[['Caractère','dangereux'],['Sa ruse','te faire paniquer']]}};
+const inS=()=>S.stats.inc=S.stats.inc||{},inK=Object.keys(INC84);
+const inNom=k=>{const e=S&&S.stats&&S.stats.inc&&S.stats.inc[k];return e&&e.n||(k[0]==='L'?'Un endroit inconnu':'La créature inconnue');};
+const inLivre={k:'oc_inc',c:'#10131f',t:'Les inconnus des abysses',d:'oceano',p:()=>{const s=S&&S.stats?inS():{};return[{h:'Ici s’arrête mon savoir',i:'d:in_seuil',x:'Dans mes autres livres, j’ai écrit tout ce que je connais. Ce livre-ci parle du reste : ce que j’ai deviné, entendu, ou aperçu une seconde. Va plus loin que moi. Très loin de l’endroit où tu descends ! À chaque découverte, une page se remplira. Et comme tu seras la première personne à l’avoir vu, c’est toi qui choisiras le nom.'},
+  ...inK.map((k,i)=>{const e=s[k],I=INC84[k];return e?{h:e.n||'Page '+(i+2),inc:k,x:I.x,i:k[0]==='L'?'d:in_'+k:'S|#0c2038|#02040a||b|'+k+'@0,0,0,'+(k==='inDouble'?28:k==='inSilence'?-128:-24),f:[...I.f,['Découvert','jour '+(e.j+1)]]}:{x:I.q+'\n\nCette page est encore vide.',i:'d:in_vide'};}),
+  {h:'Et après ?',i:'d:in_seuil',x:inK.every(k=>s[k])?'Tu as tout trouvé. Tout ! Moi, OceanoBalis, je n’ai plus rien à t’apprendre sur les abysses. C’est toi, maintenant, qui en sais le plus au monde. Tu me raconteras ?':'Il reste des pages vides. Tant mieux ! Le jour où l’on aura tout découvert, il faudra bien inventer un autre océan.'}];}};
+OC82.push(inLivre);
+// 76 places à la bibliothèque : la dernière sert pour les deux derniers livres du joueur
+{const o=shLivre;shLivre=function(i){const n=lvTous().length;if(i===75&&bkMy().L.length>75-n){return bkMy().L.slice(75-n).find(l=>!bkDehors(bkRef(l)))||null;}return o(i);};}
+/* --- une découverte ! --- */
+const inBtn=document.createElement('button');inBtn.type='button';inBtn.className='btn primary';inBtn.hidden=true;inBtn.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:7;min-height:48px;max-width:86vw';document.body.appendChild(inBtn);let inBt=0,inBk='';
+inBtn.addEventListener('click',()=>{inBtn.hidden=true;const p=lvVues(inLivre).findIndex(v=>v.p&&v.p.inc===inBk);(S.stats.bkM=S.stats.bkM||{}).oc_inc=Math.max(0,p);lvOuvre('oc_inc');});
+function inTrouve(k){const s=inS();if(s[k])return false;s[k]={j:S.cal?S.cal.d|0:0,n:''};bkMini.oc_inc=null;delete bkMini.oc_inc;const L=k[0]==='L';
+  [392,523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.5,'sine',.05,1),i*130));_toast80(L?'Personne n’est jamais venu ici avant toi !':'Personne n’a jamais vu cette créature avant toi !',5000,true);carnet('l',L?'Un endroit que personne ne connaît':'Une créature que personne ne connaît','Une nouvelle page s’est écrite dans « Les inconnus des abysses ». Ouvre-la pour choisir son nom !');
+  inBk=k;inBtn.textContent='Lui donner un nom';inBtn.hidden=false;clearTimeout(inBt);inBt=setTimeout(()=>{inBtn.hidden=true;},16000);checkContracts();save(true);return true;}
+const inN=l=>Object.keys(S.stats.inc||{}).filter(k=>INC84[k]&&(!l||k[0]===l)).length;
+CONTRACTS.push({id:'inconnu3',t:'Là où personne n’est allé',d:'Découvre 3 choses inconnues dans les abysses',goal:3,val:()=>inN()},{id:'inconnu11',t:'Plus rien d’inconnu',d:'Remplis toutes les pages du livre « Les inconnus des abysses »',goal:11,val:()=>inN()});
+// sur la page : écrire le nom
+{const o=lvTexte;lvTexte=function(l,v){const t=o.apply(this,arguments),k=v.k==='p'&&v.p.inc;if(!k)return t;const h=t.querySelector('h3'),d=el_('div'),i=document.createElement('input'),b=document.createElement('button');d.style.cssText='display:flex;gap:8px;align-items:flex-end;margin-bottom:.4em';
+    i.type='text';i.maxLength=28;i.value=inS()[k].n;i.placeholder='Donne-lui un nom';i.setAttribute('aria-label','Le nom de ta découverte');i.style.cssText='flex:1;min-width:0;border:0;border-bottom:3px dashed #c8a868;background:none;font:bold 1.15em Georgia,serif;color:#2a3a7a;padding:2px 0;outline:0;border-radius:0';
+    const g=()=>{inS()[k].n=i.value.replace(/[<>&"]/g,'').trim();save(true);};lvSaisie(i,g);i.addEventListener('blur',g);b.type='button';b.textContent='Une idée ?';b.style.cssText='border:0;border-radius:8px;background:#e8d3a0;color:#5a3a10;font:bold 15px sans-serif;padding:0 10px;min-height:40px;cursor:pointer;flex:none';b.addEventListener('click',e=>{e.stopPropagation();i.value=INC84[k].id;g();});
+    for(const e of ['pointerdown','pointerup','click'])d.addEventListener(e,q=>q.stopPropagation());d.append(i,b);h.replaceWith(d);return t;};}
+/* --- les endroits secrets --- */
+const inDans=(X,Z,R)=>X+R>=AB.x0+AB.ox&&X-R<AB.x1+AB.ox&&Z+R>=AB.z0+AB.oz&&Z-R<AB.z1+AB.oz;
+function inCoffre(X,y,Z){for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++)abMet(X+a,y,Z+c,ID.quartz);abMet(X,y+1,Z,ID.coffre);}
+const inLieu={
+  // des arbres pendus sous une île
+  7(X,Z,h){const Y=h+50,RA=ID.rocheAbysse;for(let c=-25;c<=25;c++)for(let a=-25;a<=25;a++){const d=Math.hypot(a,c)/25+(vnoise((X+a)*.12,31,(Z+c)*.12)-.5)*.3;if(d>1)continue;const q=1-d*d,b=Math.round(Y-q*5),t=Math.round(Y+1+q*6);for(let y=b;y<=t;y++)abMet(X+a,y,Z+c,y===b&&vnoise((X+a)*.2,8,(Z+c)*.2)>.62?ID.mousseLum:RA);}
+    for(let k=0;k<13;k++){const r=k?6+Math.sqrt(k/12)*14:0,g=k*2.4,x=X+Math.round(Math.cos(g)*r),z=Z+Math.round(Math.sin(g)*r),t=k?12+hash3(x,3,z)*15|0:33,c=ID[['neon','mousseLum','neonRose','electron'][k%4]],y0=Y-3;
+      for(let y=0;y<t;y++){abMet(x,y0-y,z,RA);if(y<4||!k)abMet(x+1,y0-y,z,y%5===2?c:RA);}for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(Math.hypot(a,b)<2.4)abMet(x+a,y0-t,z+b,c);
+      const n=6+k%3;for(let i=0;i<n;i++){const w=i/n*6.283+k;for(let s=0;s<=1;s+=.12)abMet(Math.round(x+Math.cos(w)*s*5),Math.round(y0-t-1-Math.sin(s*2.6)*2+s*s*3),Math.round(z+Math.sin(w)*s*5),RA);const fx=Math.round(x+Math.cos(w)*5),fz=Math.round(z+Math.sin(w)*5);for(let q=0;q<4+i%4;q++)if(q%3!==1)abMet(fx,y0-t+2+q,fz,c);}}
+    inCoffre(X,Y-3-33-3,Z);abMet(X,Y-3-33-1,Z,0);},
+  // un squelette géant
+  8(X,Z,h){const O=ID.quartz,G=ID.neonBR,os=(x,y,z,r)=>{for(let c=-r;c<=r;c++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)if(a*a+b*b+c*c<=r*r+.5)abMet(X+Math.round(x)+a,h+Math.round(y)+b,Z+Math.round(z)+c,O);};
+    for(let k=0;k<9;k++){const z=(k-4)*6,R=8+6*Math.sin(Math.PI*(k+1)/10),n=Math.ceil(R*4);for(let i=0;i<=n;i++){const a=i/n*Math.PI,x=Math.round(Math.cos(a)*R),y=Math.round(Math.sin(a)*R*1.3);if(k===5&&a>2.2&&a<2.9)continue;for(let q=0;q<2;q++){abMet(X+x,h+y,Z+z+q,O);abMet(X+x,h+y+1,Z+z+q,O);}}os(0,R*1.3+1,z,2);abMet(X,h+Math.round(R*1.3)-2,Z+z,G);os(0,R*1.3+.5,z+3,1);}
+    for(let k=0;k<7;k++)os(Math.sin(k*.5)*3,13-k*2,29+k*3,k<4?1:0);
+    for(let c=-8;c<=8;c++)for(let b=-6;b<=6;b++)for(let a=-7;a<=7;a++){const d=Math.hypot(a/7,b/6,c/8);if(d>1||d<.72)continue;if(c<-3&&Math.abs(Math.abs(a)-3.4)<1.9&&Math.abs(b-1)<2)continue;if(b<-2&&c<-4&&a%2===0)continue;abMet(X+a,h+9+b,Z-37+c,O);}for(const s of [-1,1])abMet(X+s*3,h+10,Z-40,G);inCoffre(X,h+1,Z);},
+  // un lac, avec sa plage et son île
+  9(X,Z,h){for(let c=-25;c<=25;c++)for(let a=-25;a<=25;a++){const d=Math.hypot(a,c)+(vnoise((X+a)*.15,12,(Z+c)*.15)-.5)*5;if(d>25)continue;for(let y=h-2;y<h;y++)abMet(X+a,y,Z+c,ID.rocheAbysse);
+      if(d>21){abMet(X+a,h,Z+c,ID.pierreAncienne);abMet(X+a,h+1,Z+c,d<23?ID.sableNoir:d<24?ID.mousseLum:0);for(let q=2;q<5;q++)abMet(X+a,h+q,Z+c,0);continue;}
+      const v=vnoise((X+a)*.22,40,(Z+c)*.09);abMet(X+a,h,Z+c,d<4.5?ID.quartz:v>.68?ID.givrix:v<.3?ID.neon:ID.electron);for(let q=1;q<6;q++)abMet(X+a,h+q,Z+c,0);}
+    for(let k=0;k<7;k++){const g=k*.9+.4,r=10+k%3*4,x=X+Math.round(Math.cos(g)*r),z=Z+Math.round(Math.sin(g)*r),t=9+hash3(x,5,z)*18|0;for(let y=1;y<t;y++)if(y%4!==3)abMet(x,h+y,z,y>t-3?ID.vmLum:ID.electron);}inCoffre(X,h+1,Z);},
+  // une coquille haute comme une tour
+  10(X,Z,h){const C=['quartz','sonix','quartz','cristal'].map(k=>ID[k]),F=4.36,N=640;for(let i=0;i<N;i++){const u=i/N,g=F-u*u*.35*17-u*.65*17,R=20*Math.pow(2,(g-F)/6.283),r=R*.335,n=Math.ceil(r*7),c=i<7?ID.neonRose:C[(Math.floor((F-g)*3.2)%4+4)%4];for(let k=0;k<n;k++){const w=k/n*6.283,q=R+Math.cos(w)*r;abMet(Math.round(X-Math.cos(g)*q),Math.round(h+27+Math.sin(g)*q),Math.round(Z+Math.sin(w)*r),c);}}
+    inCoffre(X,h+1,Z);},
+  // un anneau debout
+  11(X,Z,h){const Y=h+20,B=ID.pierreAncienne;for(let b=-19;b<=19;b++)for(let a=-19;a<=19;a++){const d=Math.hypot(a,b);if(d>19.3||d<15.6)continue;const w=((Math.atan2(b,a)/6.283*12+12.5)%1),o=w>.38&&w<.62&&d>16.4&&d<18.6;for(let c=-1;c<=1;c++)abMet(X+a,Y+b,Z+c,o&&c?ID.vmLum:B);}
+    for(let k=0;k<4;k++)for(let c=-5+k;c<=5-k;c++)for(let a=-11+k*2;a<=11-k*2;a++)abMet(X+a,h+k-1,Z+c,B);for(const s of [-1,1])for(const q of [-1,1]){for(let y=0;y<11;y++)abMet(X+s*24,h+y,Z+q*9,B);abMet(X+s*24,h+11,Z+q*9,ID.vmLum);}inCoffre(X,h+1,Z+11);}};
+function inMonument(X,Z,b){if(inDans(X,Z,48))inLieu[b](X,Z,IN_H[b-7]);}
+// le plus proche endroit secret : [x, z, sorte, distance] dans la fenêtre
+function inPres(x,z){let m=null;const I=Math.round((x+AB.ox-80)/92),J=Math.round((z+AB.oz-80)/92);for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){const c=abCentre(i,j);if(c[2]<7)continue;const X=Math.round(c[0])-AB.ox,Z=Math.round(c[1])-AB.oz,d=Math.hypot(X+.5-x,Z+.5-z);if(!m||d<m[3])m=[X+.5,Z+.5,c[2],d];}return m;}
+/* --- les dessins du livre --- */
+BKD.in_vide=g=>{bkFond(g,'#0a0e1c','#04050c',26,'vide');g.fillStyle='rgba(150,190,230,.26)';g.font='bold 190px Georgia,serif';g.textAlign='center';g.fillText('?',240,216);for(const x of [214,262])bkRond(g,'#bfe8ff',x,262,4);};
+BKD.in_seuil=g=>{const q=g.createRadialGradient(240,310,20,240,310,330);q.addColorStop(0,'#000000');q.addColorStop(.55,'#071428');q.addColorStop(1,'#1c4a78');g.fillStyle=q;g.fillRect(0,0,BKW,BKH);bkBul(g,16,'seuil');const s=bk3D(['bathy@0,0,0,28'],'');g.drawImage(s,150,20,180,112);const c=g.createLinearGradient(0,110,0,290);c.addColorStop(0,'rgba(200,240,255,.5)');c.addColorStop(1,'rgba(200,240,255,0)');g.fillStyle=c;g.beginPath();g.moveTo(232,108);g.lineTo(248,108);g.lineTo(320,290);g.lineTo(160,290);g.fill();};
+// un vrai plan de l'endroit, cube par cube
+for(let b=7;b<12;b++)BKD['in_L'+b]=g=>{bkFond(g,'#0c2038','#02040a',34,'L'+b);const V=new Map(),m=abMet;abMet=(x,y,z,id)=>{const k=(x+64)+128*((z+64)+128*y);id?V.set(k,id):V.delete(k);};try{inLieu[b](0,0,2);}finally{abMet=m;}
+  const L=[...V].map(([k,id])=>[(k&127)-64,Math.floor(k/16384),(k>>7&127)-64,id]);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;const pj=(x,y,z)=>[(x-z*.55),(-y+(x*.18+z*.42)*.7)];for(const [x,y,z] of L){const [u,v]=pj(x,y,z);a0=Math.min(a0,u);a1=Math.max(a1,u);b0=Math.min(b0,v);b1=Math.max(b1,v);}
+  const s=Math.min(440/(a1-a0+2),270/(b1-b0+2)),ox=240-(a0+a1)/2*s,oy=150-(b0+b1)/2*s;L.sort((p,q)=>(p[2]*1.6+p[1]*.7-p[0]*.2)-(q[2]*1.6+q[1]*.7-q[0]*.2));const e=s+.7;for(const [x,y,z,id] of L){const B=BLOCKS[id],[u,v]=pj(x,y,z),c=new THREE.Color(B.color),haut=!V.has((x+64)+128*((z+64)+128*(y+1))),k=B.glow?1:(haut?.95:.5)*(.62+.38*(z+40)/80);g.fillStyle='rgb('+[c.r,c.g,c.b].map(w=>Math.min(255,w*255*k)|0)+')';g.fillRect(ox+u*s-e/2,oy+v*s-e/2,e,e);}};
+/* --- les créatures --- */
+Object.assign(MOBT,{
+  inTisse:{hp:60,sp:4,calm:1,passive:1,w:5,h:6,drop:[],col:'#c8f8ff'},inVeil:{hp:300,sp:1.4,calm:1,passive:1,w:9,h:9,drop:[],col:'#ffe9a0'},
+  inDouble:{hp:42,sp:15,aggro:30,dmg:42,w:3.2,h:3,drop:[['ombrix',3],['perle',3]],col:'#ff6a5a'},inFils:{hp:36,sp:7,aggro:30,dmg:8,w:4.6,h:3,drop:[['perle',4],['solarix',3]],col:'#b88aff'},
+  inSilence:{hp:46,sp:9,aggro:40,dmg:32,w:4,h:4,drop:[['sonix',5],['perle',2]],col:'#ff7ad8'},inEteint:{hp:70,sp:9,aggro:34,dmg:44,w:3.6,h:7,drop:[['ombrix',5],['thorix',4]],col:'#7a8aff'}});
+for(const k of ['inTisse','inVeil','inDouble','inFils','inSilence','inEteint']){Object.assign(MOBT[k],{mer:1,ab:1,fly:1,inc:1,f:0,grp:'p'});Object.defineProperty(MOBT[k],'name',{get:()=>inNom(k),enumerable:true});}
+{const o=makeMob;makeMob=function(type){if(!MOBT[type]||!MOBT[type].inc)return o.apply(this,arguments);const T=MOBT[type],[M1,M2,M3]=T.calm?AN_V:AN_R,g=new THREE.Group(),b=grp(g,0,0,0),B=grp(b,0,T.h/2,0),a={b,body:B,lum:1},S2=[-1,1],V=[];
+    const lu=c=>{const m=snMat(MBc(c),3);V.push([m,new THREE.Color(c)]);return m;},ec=(k,v)=>V[k][0].color.copy(V[k][1]).multiplyScalar(Math.max(0,v)*a.lum);
+    if(type==='inTisse'){const c=lu('#c8f8ff'),c2=lu('#7dffb0'),fl=[],br=[];bx(B,.9,1.5,.7,M1,0,2,0);bx(B,.6,.9,.5,M2,0,3,0);bx(B,.26,.26,.1,c2,0,3.1,-.28);for(const s of S2){let h=grp(B,s*.4,2.5,0);for(let k=0;k<6;k++){bx(h,.24-k*.02,1.15,.24-k*.02,k%2?M1:M2,0,.5,0);bx(h,.3,.14,.3,c2,0,1.02,0);h.rotation.z=-s*(k?.52:1.05);br.push([h,s,k,h.rotation.z]);h=grp(h,0,1.05,0);}}
+      for(let k=0;k<9;k++){const w=3.5*Math.sqrt(1-Math.pow((k-3.4)/6,2)),y=1.4-k*.55;fl.push([bx(B,w*1.5,.045,.045,c,0,y,0),k]);}for(let k=0;k<5;k++)fl.push([bx(B,.045,4.6-Math.abs(k-2)*.9,.045,c2,(k-2)*.75,-.8,.05),k+9]);for(let k=0;k<7;k++){const h=grp(B,(k-3)*.32,1.3,.1);bx(h,.05,2.8+k%3*.8,.05,M3,0,-1.8,0);br.push([h,0,k,0]);}
+      a.an=(m,t)=>{for(const [h,s,k,z] of br)h.rotation.z=z+Math.sin(t*1.1-k*.5)*(s?.05:.12);fl.forEach(([f,k])=>{f.position.z=Math.sin(t*5+k)*.05;f.scale.y=f.scale.z=1+Math.max(0,Math.sin(t*3-k*.8))*1.4;});ec(0,.75+Math.sin(t*2)*.25);ec(1,.8);};}
+    else if(type==='inVeil'){const c=lu('#ffe9a0'),c2=lu('#63f3ff'),pa=[],R=grp(B,0,0,.3);const I=grp(B,0,0,0);bx(I,3.4,3.4,.5,c2,0,0,.1);bx(I,2.5,2.5,.6,c,0,0,0);const pu=bx(I,1.1,1.1,.7,new THREE.MeshBasicMaterial({color:0}),0,0,-.05);bx(I,.4,.4,.8,c,.3,.35,-.05);
+      for(let k=0;k<12;k++){const e=grp(B,0,0,-.3);e.rotation.z=k/12*6.283;const p=grp(e,0,3.2,0);bx(p,1.7,3,.28,k%2?M1:M2,0,-1.5,0);bx(p,.3,.3,.34,c2,0,-.35,-.02);pa.push(p);const f=grp(R,Math.cos(k/12*6.283)*4.2,Math.sin(k/12*6.283)*4.2,0);f.rotation.z=k/12*6.283;bx(f,.9,1.7,.6,k%2?M2:M1,0,0,0);bx(f,.34,.34,.66,c,0,0,0);}let u=0;
+      a.an=(m,t,hs,vu,d,dt)=>{u+=((d<30?1:.06)-u)*Math.min(1,dt*1.6);if(!m.wt&&d===undefined)u=1;for(const p of pa){p.rotation.x=-u*1.75;}R.rotation.z=t*.16;pu.scale.setScalar(1+Math.sin(t*.8)*.2);ec(0,.25+u);ec(1,.3+u*.6);};for(const p of pa)p.rotation.x=-1.6;}
+    else if(type==='inDouble'){const n=nefModele('bathy');B.add(n);n.position.y=-T.h/2;n.rotation.y=0;if(n.userData.ph)n.userData.ph.visible=true;if(n.userData.bras)n.userData.bras.o.visible=false;const c=lu('#ff5a4a'),G=grp(B,0,0,0),pe=[];for(let k=0;k<6;k++){const e=grp(G,0,0,.6);e.rotation.z=k/6*6.283;const p=grp(e,0,.8,0);bx(p,1.5,.3,2.6,k%2?M1:M2,0,.15,-1.2);bx(p,1.1,.08,2.3,c,0,-.04,-1.2);for(const s of S2)for(let q=0;q<3;q++)bx(p,.12,.7,.12,AN_D,s*.55,-.35,-.6-q*.7);pe.push(p);}bx(G,1,1,1,c,0,0,.7);let u=0;G.scale.setScalar(.01);G.visible=false;
+      a.an=(m,t,hs,vu,d,dt)=>{u+=((m.masq?1:0)-u)*Math.min(1,dt*7);G.visible=u>.03;G.scale.setScalar(Math.max(.01,u*1.35));n.scale.setScalar(1-u*.45);n.visible=u<.85;for(const p of pe)p.rotation.x=.9*u+Math.sin(t*9)*.14*u;ec(0,u);if(n.userData.h)n.userData.h.rotation.z+=dt*3;};a.masque=()=>{if(n.userData.ph)n.userData.ph.parent.remove(n.userData.ph);if(n.userData.bras)n.userData.bras.o.parent.remove(n.userData.bras.o);u=.55;n.scale.setScalar(.75);G.visible=true;G.scale.setScalar(.8);for(const p of pe)p.rotation.x=.55;};}
+    else if(type==='inFils'){const c=lu('#b88aff'),c2=lu('#ffe9a0'),d3=[];for(let k=0;k<4;k++){const h=grp(B,0,1.1-k*.55,0),w=3.2-Math.abs(k-1)*.7;bx(h,w,.3,w,k%2?M1:M2,0,0,0);for(const x of S2)bx(h,.26,.34,.26,c,x*w/2,0,x*w/2);d3.push(h);}bx(B,1,.6,1,c,0,-.9,0);const F=[];for(let k=0;k<5;k++){const q=k/5*6.283,h=grp(B,Math.cos(q)*1.2,-.8,Math.sin(q)*1.2);const D1=grp(h,0,0,0);D1.rotation.set(-Math.sin(q)*.22,0,Math.cos(q)*.22);const f=bx(D1,.035,1,.035,M3,0,-.5,0),p=grp(D1,0,-1,0);bx(p,.36,.5,.3,c2,0,0,0);bx(p,.26,.26,.26,c2,0,.4,0);for(const s of S2){const e=bx(p,.1,.42,.1,c2,s*.28,.02,0);e.rotation.z=s*.7;bx(p,.1,.36,.1,c2,s*.1,-.4,0);}F.push([D1,f,p,k,D1.rotation.x,D1.rotation.z]);}let L=16;const pose=()=>{for(const [,f,p] of F){f.scale.y=L;f.position.y=-L/2;p.position.y=-L;}};L=4;pose();L=16;
+      a.an=(m,t,hs,vu,d,dt)=>{L+=((m.colle?5.5:16)-L)*Math.min(1,dt*3);pose();d3.forEach((h,k)=>{h.rotation.y=t*.5*(k%2?-1:1);});for(const [h,,p,k,x,z] of F){const s=m.colle?.35:1;h.rotation.x=x*s+Math.sin(t*.9+k)*.02;h.rotation.z=z*s+Math.cos(t*.8+k*2)*.02;p.rotation.y=Math.sin(t*2+k)*1.2;p.rotation.z=Math.sin(t*4+k*1.7)*.3;}ec(0,.2+a.lum);V[1][0].color.copy(V[1][1]).multiplyScalar(.75+Math.sin(t*3)*.2);};}
+    else if(type==='inSilence'){const c=lu('#ff7ad8'),c2=lu('#fff6d0'),r=[];for(let k=0;k<8;k++){const h=grp(B,0,0,-1.7+k*.62),q=2-k*.21,e=.3;for(const s of S2){bx(h,q*2,e,.5,k%2?M1:M2,0,s*q,0);bx(h,e,q*2,.5,k%2?M1:M2,s*q,0,0);}if(k%2===0)for(const s of S2)for(const z of S2)bx(h,.34,.34,.55,c,s*q,z*q,0);r.push(h);}const k0=bx(B,.7,.7,.7,c2,0,0,1.7),fi=[];for(let k=0;k<6;k++){let h=grp(B,Math.cos(k*1.047)*.3,Math.sin(k*1.047)*.3,3);for(let i=0;i<4;i++){bx(h,.08,.08,.9,M3,0,0,.45);h=grp(h,0,0,.9);fi.push([h,k,i]);}}
+      a.an=(m,t,hs,vu,d,dt)=>{const G=1+(m.av||0)*.22+(m.st==='charge'?.5:0);m.gz=(m.gz||1)+(G-(m.gz||1))*Math.min(1,dt*3);B.scale.setScalar(m.gz);r.forEach((h,k)=>{h.rotation.z=Math.sin(t*.7-k*.35)*.35;h.scale.setScalar(1+Math.sin(t*(m.st==='charge'?22:2.4)-k*.8)*.07);});k0.scale.setScalar(.7+(m.av||0)*.45);for(const [h,k,i] of fi){h.rotation.x=Math.sin(t*1.6-i+k)*.2;h.rotation.y=Math.cos(t*1.3-i+k)*.2;}ec(0,.3+(m.av||0)*.35);ec(1,.4+(m.av||0)*.4);};}
+    else{const c=lu('#7a8aff'),c2=lu('#fff6d0'),pl=[],pr=[];for(let k=0;k<7;k++){const h=grp(B,0,2.6-k*.82,0),w=.55+Math.pow(k/6,1.5)*1.75;for(let q=0;q<8;q++){const e=grp(h,0,0,0);e.rotation.y=q*.785;bx(e,w*.86,.86,.16,(k+q)%2?M1:M2,0,0,-w);if(k===6)bx(e,w*.5,.12,.2,c,0,-.44,-w);}pl.push(h);}
+      {let h=grp(B,0,3,0);for(let k=0;k<7;k++){bx(h,.3,.62,.3,k%2?M1:M2,0,.28,0);h=grp(h,0,.52,0);h.rotation.x=-.52;}bx(h,.34,.34,.34,c,0,.1,0);}
+      for(let k=0;k<7;k++){const q=k*2.4,R0=k?1.1+k%2*.5:0,h=grp(B,Math.cos(q)*R0,-2,Math.sin(q)*R0);bx(h,.05,1.6+k%3*.6,.05,M3,0,-.8-k%3*.3,0);pr.push(bx(h,.4,.4,.4,c2,0,-1.7-k%3*.6,0));pl.push(h);}
+      a.an=(m,t,hs)=>{pl.forEach((h,k)=>{if(k<7){h.rotation.y=Math.sin(t*.5-k*.45)*.3;h.position.x=Math.sin(t*.9-k*.5)*.06*k;}else{h.rotation.x=Math.sin(t*1.2+k)*.2;h.rotation.z=Math.cos(t+k*2)*.2;}});pr.forEach((p,k)=>{p.rotation.set(t,t*1.3,0);});ec(0,1);ec(1,.45);};}
+    return{g,a};};
+  // dans un livre, le Faux-moi montre son vrai visage
+  const k=bkActeur;bkActeur=function(s){if(!s.startsWith('inDouble'))return k.apply(this,arguments);const m=makeMob;makeMob=function(){const r=m.apply(this,arguments);r.a.masque();return r;};try{return k.apply(this,arguments);}finally{makeMob=m;}};}
+/* --- leurs façons de vivre et leurs ruses --- */
+let inNuit=0,inNx=0;
+const inV=()=>Math.hypot(nef.vx,nef.vy,nef.vz);
+// une ruse de chacune : renvoie [lumière, attaque en cours]
+const IA84={
+  inTisse(m,dt,e){if(m.soin>0){m.soin-=dt;abVa(m,e.nx,e.ny+2.6,e.nz-2.4,3.4,dt,2);if(e.d<7){nef.hp=Math.min(NEF[nef.t].hp,nef.hp+dt*14);if(Math.random()<dt*20)puff(e.nx+(Math.random()-.5)*4,e.ny+(Math.random()-.5)*3,e.nz+(Math.random()-.5)*4,'#c8f8ff',0,.6,0,.9,.6);if(Math.random()<dt*3)tone([523,659,784,988][Math.random()*4|0],.4,'sine',.03,1);if(!m.dit){m.dit=1;_toast80('Des fils de lumière recousent ta coque…',4000);}}}
+    else{abFlane(m,dt,1.3);m.rep=(m.rep||0)-dt;if(e.d<24&&nef.hp<NEF[nef.t].hp-8&&m.rep<=0){m.soin=9;m.rep=40;m.dit=0;}}return[1,false];},
+  inVeil(m,dt,e){if(!m.a0)m.a0=[m.x+AB.ox,m.y,m.z+AB.oz];abVa(m,m.a0[0]-AB.ox,m.a0[1]+T84(m)+Math.sin(m.t*.4)*1.5,m.a0[2]-AB.oz,1,dt);if(e.d<30){const w=((Math.atan2(-e.dx,-e.dz)-m.yaw+Math.PI*3)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;m.yaw+=w*Math.min(1,dt*1.4);if((m.pg=(m.pg||2)-dt)<0){m.pg=11;snI^=1;SN.p.value[snI].set(m.x,m.y+4,m.z,abNow());SN.q.value[snI].set(1,90);tone(196,2.2,'sine',.07,1);tone(294,2.2,'sine',.04,1);}}return[1,false];},
+  // un miroir : il est toujours de l'autre côté, à la même distance
+  inDouble(m,dt,e){if(m.st==='bond'){m.masq=1;m.faux=0;abVa(m,e.nx,e.ny,e.nz,m.T.sp,dt,5);if(e.d<3.6){abMord(m,m.T.dmg,'Ce n’était pas un autre bathyscaphe !');m.st='fuit';m.tm=9;m.miroir=0;}else if(m.tm<=0){m.st='fuit';m.tm=5;m.miroir=0;}return[1,true];}
+    m.faux=1;m.masq=0;if(e.d>52)m.mi=null;if(e.d>32&&!m.mi){m.miroir=0;abVa(m,e.nx,e.ny,e.nz,5,dt);return[1,false];}m.st='leurre';m.miroir=1;
+    if(!m.mi){const l=e.d||1;m.mi=[(m.x+e.nx)/2+AB.ox,(m.y+m.T.h/2+e.ny)/2,(m.z+e.nz)/2+AB.oz,e.dx/l,e.dy/l*.3,e.dz/l];const n=Math.hypot(m.mi[3],m.mi[4],m.mi[5]);for(let k=3;k<6;k++)m.mi[k]/=n;}
+    const q=m.mi,x=e.nx+AB.ox-q[0],y=e.ny-q[1],z=e.nz+AB.oz-q[2],s=2*(x*q[3]+y*q[4]+z*q[5]);abVa(m,e.nx-s*q[3],e.ny-s*q[4],e.nz-s*q[5],14,dt,4);
+    if(e.d<7.5&&abOse(m,0)){m.st='bond';m.tm=1.5;tone(70,.8,'sawtooth',.09,2.2);}return[1,false];},
+  // tout là-haut, avec ses petites lumières qui pendent
+  inFils(m,dt,e){if(m.colle){if(m.tm<=0){m.colle=false;m.st='fuit';m.tm=7;return[1,false];}abAccroche(m,dt,0,8.5,0);abLent=e.t+.2;if(nef.y<104)nef.vy+=dt*17;if(m.cd<=0){m.cd=1;abMord(m,m.T.dmg,'Des fils te hissent vers le haut ! Frappe avec le bras.');}return[1,true];}
+    m.st='';if(e.h>42){abFlane(m,dt,2);return[0,false];}if(!m.a0||Math.hypot(m.a0[0]-AB.ox-e.nx,m.a0[1]-AB.oz-e.nz)>30){const v=Math.hypot(nef.vx,nef.vz);const x=v>1?nef.vx/v:-Math.sin(yaw),z=v>1?nef.vz/v:-Math.cos(yaw);m.a0=[e.nx+x*17+AB.ox,e.nz+z*17+AB.oz];}
+    abVa(m,m.a0[0]-AB.ox,Math.min(108,e.ny+16.5),m.a0[1]-AB.oz,5,dt);if(e.h<4.2&&e.dy<-9&&e.dy>-24&&abOse(m,3)){m.st='agrippe';m.colle=true;m.tm=7;m.cd=.4;tone(520,.5,'sine',.06,.4);}return[0,false];},
+  // il avale les ondes du sonar ; à la troisième, il explose de bruit
+  inSilence(m,dt,e){if(m.st==='charge'){abVa(m,e.nx,e.ny,e.nz,4.5,dt);shake=Math.max(shake,.08);if(m.tm<=0){snI^=1;SN.p.value[snI].set(m.x,m.y+2,m.z,e.t);SN.q.value[snI].set(1,90);tone(60,1.4,'sawtooth',.12,.4);tone(1400,1,'square',.05,.2);if(e.d<20){abMord(m,m.T.dmg*Math.max(.4,1-e.d/26)|0,'Il a recraché tous tes sons d’un coup !');const l=e.h||1;nef.vx+=e.dx/l*13;nef.vz+=e.dz/l*13;shake=.7;}abPanne(3);SN.p.value[snI].w=e.t;m.av=0;m.st='fuit';m.tm=9;}return[1,true];}
+    m.st='';if(e.d<60)abRode(m,dt,20,5.5);else abFlane(m,dt,2.5);if((m.av||0)>=3&&e.d<40&&abOse(m,0)){m.st='charge';m.tm=1.8;tone(200,1.7,'sawtooth',.06,4);}return[(m.av||0)*.3,false];},
+  // il ne sent que ce qui bouge
+  inEteint(m,dt,e){if(m.st==='cercle'){inNx=1;const v=inV();if(v<1.3)m.im=(m.im||0)+dt;else m.im=Math.max(0,(m.im||0)-dt*1.5);abVa(m,e.nx,e.ny,e.nz,v<1.3?1.1:Math.min(9,3+v*.55),dt,2);if(Math.random()<dt*1.3)tone(48,.35,'sine',.13,.8);
+      if(e.d<4){abMord(m,m.T.dmg,'Il a senti que tu bougeais !');m.st='fuit';m.tm=9;}else if(m.im>4.5){m.st='fuit';m.tm=9;S.stats.inIm=(S.stats.inIm||0)+1;_toast80('Il ne te sent plus… Il s’en va.',3500);}else if(m.tm<=0){m.st='fuit';m.tm=9;}return[e.d<13?1:.12,true];}
+    m.st='';if(e.d<60)abRode(m,dt,27,5);else abFlane(m,dt,2.5);if(e.d<33&&abOse(m,9)){m.st='cercle';m.tm=19;m.im=0;_toast80('Toutes les lumières s’éteignent… Ne bouge plus !',5000);tone(300,1.6,'sine',.08,.15);}return[0,false];}};
+const T84=m=>m.T.h/2;
+function inIA(m,dt,e){const r=IA84[m.type](m,dt,e);if(m.T.calm?e.d<24:r[1]||m.av>0&&e.d<45)inTrouve(m.type);return r;}
+// pendant qu'on lit un livre, tout le monde attend
+{const o=abIA;abIA=function(){if(!$('#pc').hidden&&(pcSite==='livre'||pcSite==='dessin'))return;return o.apply(this,arguments);};
+  const s=snPing;snPing=function(fort){const r=s.apply(this,arguments);if(r&&fort){const m=mobs.find(m=>m.type==='inSilence'&&!m.dead&&m.st!=='fuit'&&m.st!=='charge'&&Math.hypot(m.x-nef.x,m.y-nef.y,m.z-nef.z)<42);if(m){SN.q.value[snI].set(1,11);m.av=(m.av||0)+1;setTimeout(()=>tone(160,.5,'sine',.08,.3),320);if(m.av===1)warn('avale','Le sonar… n’a pas répondu.');}}return r;};
+  const f=merFog;merFog=function(){f.apply(this,arguments);if(!P.abysse||DRM){inNuit=0;return;}if(inNuit>.01){scene.fog.near=7-inNuit*4.5;scene.fog.far=scene.fog.far*(1-inNuit)+13*inNuit;abPl.m.material.opacity=.4*(1-inNuit);}else abPl.m.material.opacity=.4;};
+  const p=merPeuple;let t0=0;merPeuple=function(){p.apply(this,arguments);if(!P.abysse||!nef||profBusy)return;const D0=Date.now(),n=mobs.filter(m=>m.T.inc),loin=Math.hypot(nef.x+AB.ox-80,nef.z+AB.oz-80),L=inPres(nef.x,nef.z),pr=L&&L[3]<60?L[2]:0,has=t=>n.some(m=>m.type===t);
+    // les deux gentilles habitent près de leur endroit
+    if(pr===11&&!has('inVeil')){const x=L[0]+30,z=L[1]+6,y=IN_H[4]+16;if(Math.hypot(x-nef.x,z-nef.z)>16&&!collidesBox(x,y,z,3,7)){const m=spawnMob('inVeil',x,y,z);if(m)m.a0=[x+AB.ox,y,z+AB.oz];}}
+    if(pr===7&&!has('inTisse')){const a=Math.random()*6.283,x=L[0]+Math.cos(a)*24,z=L[1]+Math.sin(a)*24,y=IN_H[0]+14;if(Math.hypot(x-nef.x,z-nef.z)>14&&!collidesBox(x,y,z,2.4,6))spawnMob('inTisse',x,y,z);}
+    if(loin<100||D0<t0||n.some(m=>!m.T.calm)||mobs.filter(m=>m.T.ab&&!m.T.calm&&m.T.dmg>0).length>2)return;const pref={7:'inFils',9:'inEteint',10:'inSilence',11:'inDouble'}[pr],s=inS();let C=['inDouble','inFils','inSilence','inEteint'];const N=C.filter(k=>!s[k]);if(N.length&&Math.random()<.7)C=N;const t=pref&&Math.random()<.6?pref:C[Math.random()*C.length|0],T=MOBT[t];
+    for(let k=0;k<16;k++){const a=Math.random()*6.283,r=33+Math.random()*10,x=nef.x+Math.cos(a)*r,z=nef.z+Math.sin(a)*r,y=Math.max(12,Math.min(98,nef.y+(t==='inFils'?16:(Math.random()-.5)*8)));if(!merIn(x,y+T.h,z)||collidesBox(x,y,z,Math.min(2.4,T.w*.5),T.h))continue;spawnMob(t,x,y,z);t0=D0+45000+Math.random()*50000;break;}};
+  // les endroits : on les découvre, et chacun a son petit pouvoir
+  let nt=0,no=0,gz=null;const q=nefTick;nefTick=function(dt){const r=q.apply(this,arguments);if(!P.abysse||!nef||DRM)return r;inNuit+=(inNx-inNuit)*Math.min(1,dt*1.8);inNx=0;const L=inPres(nef.x,nef.z);if(!L||profBusy){gz=null;return r;}const [X,Z,b,d]=L;if(d<30)inTrouve('L'+b);
+    if(b===9&&d<24&&nef.y<IN_H[2]+22)nef.o2=Math.min(NEF[nef.t].air,nef.o2+dt*7);
+    if(b===10&&d<44&&(nt-=dt)<0){nt=.42;const G=[262,294,330,392,440,523,587,659,784,880];tone(G[no%10],.9,'sine',.045*(1-d/50),1);if(++no%10===0)nt=2.6;}
+    if(b===11){const z=nef.z-Z,y=nef.y+1-(IN_H[4]+20),dd=Math.hypot(nef.x-X,y);if(dd<16&&gz!=null&&gz*z<0){[196,294,392,588].forEach((f,i)=>setTimeout(()=>tone(f,2.4,'sine',.07,1),i*90));SN.p.value.forEach((p,i)=>{p.set(X,IN_H[4]+20,Z,abNow()+i*.4);SN.q.value[i].set(1,95);});TR.libre=Math.max(TR.libre,abNow()+45);for(const m of mobs)if(m.T.ab&&!m.T.calm){m.colle=false;m.st='fuit';m.tm=12;}for(let k=0;k<40;k++){const a=k/40*6.283;puff(X+Math.cos(a)*14,IN_H[4]+20+Math.sin(a)*14,Z,'#c8f8ff',-Math.cos(a)*6,-Math.sin(a)*6,0,1.2,1.4);}S.stats.inPorte=(S.stats.inPorte||0)+1;}gz=dd<20?z:null;}
+    return r;};}
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
