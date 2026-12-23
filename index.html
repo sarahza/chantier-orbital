@@ -14532,8 +14532,8 @@ const abR=(a,b,k)=>mulberry32((Math.imul(a,73856093)^Math.imul(b,19349663)^Math.
 function abCentre(i,j){if(!i&&!j)return[80,80,0];const V={'1,0':4,'-1,0':1,'0,1':2,'0,-1':6,'1,1':5,'-1,-1':3}[i+','+j];return[80+(i+(hash3(i,900,j)-.5)*.55)*92,80+(j+(hash3(i,902,j)-.5)*.55)*92,V!=null?V:Math.min(6,hash3(i,901,j)*7|0)];}
 function abBio(x,z){const X=x+(vnoise(x*.035,60,z*.035)-.5)*34,Z=z+(vnoise(x*.035,64,z*.035)-.5)*34,I=Math.round((X-80)/92),J=Math.round((Z-80)/92);let a=1e9,b=1e9,r=0;for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){const c=abCentre(i,j),d=Math.hypot(X-c[0],Z-c[1]);if(d<a){b=a;a=d;r=c[2];}else if(d<b)b=d;}return[r,Math.max(0,Math.min(1,(b-a)/30))];}
 const abH0=new Map();
-function abH(x,z){x|=0;z|=0;const k=x*65536+z;let h=abH0.get(k);if(h!==undefined)return h;const [b,e]=abBio(x,z);h=9+fbm2(x*.02,z*.02)*30;
-  const ra=Math.abs(vnoise(x*.013,5.5,z*.013)-.5);if(ra<.05)h-=(.05-ra)*380;h+=Math.max(0,vnoise(x*.011,33,z*.011)-.6)*70;
+function abH(x,z){x|=0;z|=0;const k=x*65536+z;let h=abH0.get(k);if(h!==undefined)return h;const [b,e]=abBio(x,z);h=8+fbm2(x*.02,z*.02)*17;
+  const ra=Math.abs(vnoise(x*.013,5.5,z*.013)-.5);if(ra<.05)h-=(.05-ra)*380;h+=Math.max(0,vnoise(x*.011,33,z*.011)-.6)*42;
   if(b===5)h-=e*17;else if(b===4)h+=(13-h)*e;else if(b===1)h+=e*5;else if(b===3)h=h*(1-e)+Math.round(h/5)*5*e;h=Math.max(3,Math.min(56,Math.floor(h)));if(abH0.size>70000)abH0.clear();abH0.set(k,h);return h;}
 // écrire un bloc, seulement dans la partie du monde qu'on est en train de créer
 function abMet(gx,y,gz,id){const x=gx-AB.ox,z=gz-AB.oz;if(x<AB.x0||x>=AB.x1||z<AB.z0||z>=AB.z1||y<2||y>117)return;world[x+W*(z+D*y)]=id;}
@@ -14547,20 +14547,22 @@ function abGen(x0,x1,z0,z1){AB.x0=x0;AB.x1=x1;AB.z0=z0;AB.z1=z1;const {ox,oz}=AB
   for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)abCase(i,j);
   const I0=Math.floor((x0+ox-80)/92)-1,I1=Math.ceil((x1+ox-80)/92)+1,J0=Math.floor((z0+oz-80)/92)-1,J1=Math.ceil((z1+oz-80)/92)+1;
   for(let j=J0;j<=J1;j++)for(let i=I0;i<=I1;i++){const c=abCentre(i,j);abTemple(Math.round(c[0])+(i||j?0:20),Math.round(c[1])+(i||j?0:-18),c[2]);}}
-const abFor=(x,z)=>vnoise(x*.024,88,z*.024)-.6;
+// un seul bosquet d'algues par paysage, bien à part, entre deux temples
+function abBosq(i,j){const c=abCentre(i,j),a=hash3(i,910,j)*6.283;return[Math.round(c[0]+Math.cos(a)*40),Math.round(c[1]+Math.sin(a)*40)];}
+function abFor(x,z){const i=Math.round((x-80)/92),j=Math.round((z-80)/92);let f=-1;for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const c=abBosq(a,b);f=Math.max(f,1-Math.hypot(x-c[0],z-c[1])/10);}return f;}
 // pas d'algues devant les temples
 function abPres(x,z){const i=Math.round((x-80)/92),j=Math.round((z-80)/92);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const c=abCentre(a,b);if(Math.hypot(x-c[0]-(a||b?0:20),z-c[1]-(a||b?0:-18))<17)return true;}return false;}
 function abPousse(gx,y,gz,id){const x=gx-AB.ox,z=gz-AB.oz;if(x<AB.x0||x>=AB.x1||z<AB.z0||z>=AB.z1||y<2||y>117)return;const k=x+W*(z+D*y);if(!world[k])world[k]=id;}
 /* --- ce qui pousse dans chaque case de 16 blocs --- */
 function abCase(i,j){const R=abR(i,j,7),X=i*16,Z=j*16,px=()=>X+(R()*16|0),pz=()=>Z+(R()*16|0),[b,e]=abBio(X+8,Z+8),S=[];
   // des petites lumières flottent partout, du haut jusqu'en bas
-  const L=['vmLum',AB_V[b],AB_V[(b+2)%7]];for(let k=0;k<(b===5?15:4);k++){const x=px(),z=pz(),y=abH(x,z)+4+R()*(104-abH(x,z))|0,id=b===5?['vmLum','neonBR','electron','neonRose'][R()*4|0]:L[R()*3|0];abMet(x,y,z,ID[id]);if(b===5&&R()<.14)for(const [p,q,r] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])abMet(x+p,y+q,z+r,ID.vmLum);}
-  const n=b===0?1+(R()<.55):b===1?1+(R()<.4):b===2?1+(R()<.5):b===3?(R()<.62?1:0):b===4?(R()<.72?1:0):b===6?(R()<.3?1:0):0;
-  for(let k=0;k<n;k++){const x=px(),z=pz();if(Math.hypot(x-80,z-80)<11)continue;(b===0?abArbre:b===1?abCristal:b===2?abSphere:b===3?abCheminee:b===4?abTour:abArbre)(x,z,R);}
+  const L=['vmLum',AB_V[b],AB_V[(b+2)%7]];for(let k=0;k<(b===5?5:1);k++){const x=px(),z=pz(),y=abH(x,z)+4+R()*(104-abH(x,z))|0,id=b===5?['vmLum','neonBR','electron','neonRose'][R()*4|0]:L[R()*3|0];abMet(x,y,z,ID[id]);if(b===5&&R()<.14)for(const [p,q,r] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])abMet(x+p,y+q,z+r,ID.vmLum);}
+  const n=R()<[.26,.24,.3,.2,.26,0,.1][b]?1:0;
+  for(let k=0;k<n;k++){const x=px(),z=pz();if(Math.hypot(x-80,z-80)<16||abPres(x,z)||abFor(x,z)>0)continue;(b===0?abArbre:b===1?abCristal:b===2?abSphere:b===3?abCheminee:b===4?abTour:abArbre)(x,z,R);}
   // de grandes forêts d'algues : c'est là que le Colosse se cache
-  {const f=abFor(X+8,Z+8);if(f>0&&b!==5)for(let k=0;k<Math.min(15,5+f*80|0);k++){const x=px(),z=pz(),h=abH(x,z),t=13+R()*24|0,w=R()*6;if(Math.hypot(x-80,z-80)<11||abPres(x,z))continue;for(let y=1;y<=t&&h+y<102;y++)abPousse(x+(Math.sin(y*.28+w)>.75?1:0),h+y,z+(Math.cos(y*.23+w)>.8?1:0),ID.algue);}}
+  {if(abFor(X+8,Z+8)>-1.2)for(let k=0;k<9;k++){const x=px(),z=pz(),h=abH(x,z),t=13+R()*24|0,w=R()*6;if(abFor(x,z)<=0||Math.hypot(x-80,z-80)<16||abPres(x,z))continue;for(let y=1;y<=t&&h+y<102;y++)abPousse(x+(Math.sin(y*.28+w)>.75?1:0),h+y,z+(Math.cos(y*.23+w)>.8?1:0),ID.algue);}}
   // des coraux, des champignons de lumière, des perles et les cristaux précieux
-  for(let k=0;k<9;k++){const x=px(),z=pz(),y=abH(x,z)+1,r=R(),t=1+(R()*5|0);if(r<.45){for(let q=0;q<t;q++)abMet(x,y+q,z,ID.corail);if(t>2)abMet(x,y+t,z,ID[AB_V[b]]);}else if(r<.75)abMet(x,y,z,ID.champiLum);else abMet(x,y,z,ID.mousseLum);}
+  for(let k=0;k<3;k++){const x=px(),z=pz(),y=abH(x,z)+1,r=R(),t=1+(R()*3|0);if(r<.45){for(let q=0;q<t;q++)abMet(x,y+q,z,ID.corail);if(t>2)abMet(x,y+t,z,ID[AB_V[b]]);}else if(r<.75)abMet(x,y,z,ID.champiLum);else abMet(x,y,z,ID.mousseLum);}
   const tas=(id,p,t)=>{if(R()>p)return;const x=px(),z=pz(),y=abH(x,z)+1;for(let q=0;q<t;q++)abMet(x+(q&1),abH(x+(q&1),z)+1+(q>>1),z,ID[id]);};tas('thorix',.13,3);tas('ombrix',.1,2);tas('perle',.4,1);tas('solarix',.12,2);
   for(let k=0;k<3;k++){const x=px(),z=pz(),h=abH(x,z),id=['titane','diamant','or','saphir','rubis'][R()*5|0];if(h>7)for(let q=0;q<4;q++)abMet(x+(q>>1),h-(q&1)-(R()<.5?0:2),z,ID[id]);}}
 // un arbre-lampe : un tronc noir, et des branches qui pleurent de la lumière
@@ -14685,13 +14687,18 @@ function abChaine(m,pas){const G=m.a.segs,y0=m.y+m.T.h/2;if(!m.ch){m.ch=G.map((_
       a.an=(m,t,hs,vu)=>{for(const [h,x,i] of al){h.rotation.z=Math.sin(t*1.2-i*.7+x)*.2;h.rotation.x=.16+Math.cos(t-i*.6+x)*.12;}abChaine(m,2.3);k.rotation.set(t*.4,t*.5,0);k.scale.setScalar(1+Math.sin(t*1.8)*.12);r.forEach((p,q)=>{p.position.y=2.1+Math.sin(t*1.8+q*.4)*.28;});M2.rotation.x=Math.sin(t*.9)*.07;a.segs.forEach((w,q)=>{w.rotation.z=t*.35*(q%2?1:-1);});eclat(0,.7+.35*Math.sin(t*1.8));eclat(1,1);for(let q=0;q<9;q++)eclat(q+2,.35+.8*Math.max(0,Math.sin(t*2.4-q*.6)));};}
     return{g,a};};}
 /* --- qui vit où --- */
-{const o=merPeuple;let porT=0;merPeuple=function(){if(!P.abysse)return o.apply(this,arguments);const n=mobs.filter(m=>m.T.mer);for(const m of n)if(Math.hypot(m.x-pos.x,m.y-pos.y,m.z-pos.z)>(m.T.w>5?85:64)&&!(m.cach&&m.type==='colosse'&&Math.hypot(m.x-pos.x,m.z-pos.z)<72))removeMob(m);if(n.length>=15)return;
-    const bas=pos.y<72,has=t=>n.some(m=>m.type===t);let L=bas?['luciolin','lanterneau','milia','voiletoile','spirale','rosace','ruban','gobenuit']:['luciolin','luciolin','lanterneau','milia','voiletoile','voiletoile','spirale'];
-    L=L.filter(t=>t==='luciolin'?n.filter(m=>m.type===t).length<8:n.filter(m=>m.type===t).length<2);if(!has('portecite')&&Date.now()-porT>9e4&&Math.random()<.18)L=['portecite'];
-    if(!has('colosse')&&Date.now()-colT>1.5e5&&Math.random()<.4){const c=abCachette(26,58);if(c){const m=spawnMob('colosse',c[0],c[1],c[2]);if(m){m.st='algue';m.cach=true;m.g.visible=false;}return;}}if(!L.length)return;
-    const t=L[Math.random()*L.length|0],T=MOBT[t],G=T.w>5;for(let k=0;k<14;k++){const a=Math.random()*6.283,r=(G?28:22)+Math.random()*16,x=pos.x+Math.cos(a)*r,z=pos.z+Math.sin(a)*r,y=Math.max(8,Math.min(100,pos.y-T.h/2+(Math.random()-.5)*22));if(!merIn(x,y+T.h,z)||collidesBox(x,y,z,Math.min(T.w*.55,7),T.h))continue;
-      const nb=t==='luciolin'?6:1;for(let q=0;q<nb;q++){const X=x+(q%3)*1.1,Z=z+(q>>1)*.9;if(!collidesBox(X,y,Z,.4,.6)||nb===1)spawnMob(t,X,y+(q%2)*.8,Z);}
-      if(t==='portecite'){porT=Date.now();tone(70,2.4,'sine',.09,1.3);if(!S.stats.abPC){S.stats.abPC=1;toast('Un Porte-cité ! Il est immense, mais très gentil : il porte une vieille ville sur son dos. Approche-toi !',7000,true);}}break;}};}
+// peu de monde : trois chasseurs au plus, un seul par espèce, et ils arrivent toujours de loin, dans le noir
+const AB_CH=['milia','voiletoile','spirale','rosace','ruban','gobenuit'],AB_AF=['milia','voiletoile','gobenuit'];
+{const o=merPeuple;let porT=0,chT=0;merPeuple=function(){if(!P.abysse)return o.apply(this,arguments);const n=mobs.filter(m=>m.T.mer),D0=Date.now();for(const m of n)if(Math.hypot(m.x-pos.x,m.y-pos.y,m.z-pos.z)>(m.T.w>5?85:64)&&!(m.cach&&m.type==='colosse'&&Math.hypot(m.x-pos.x,m.z-pos.z)<72))removeMob(m);
+    const has=t=>n.some(m=>m.type===t),C=n.filter(m=>AB_CH.includes(m.type)).length;let L=[];
+    if(!has('colosse')&&D0-colT>2.4e5&&Math.random()<.3){const c=abCachette(28,62);if(c){const m=spawnMob('colosse',c[0],c[1],c[2]);if(m){m.st='algue';m.cach=true;m.g.visible=false;}return;}}
+    if(!has('portecite')&&D0-porT>1.5e5&&Math.random()<.08)L=['portecite'];else if(C<3&&D0>chT){L=AB_CH.filter(t=>!has(t));if(pos.y>72)L=L.filter(t=>t!=='milia'&&t!=='voiletoile');}
+    else if(!has('luciolin')&&Math.random()<.03)L=['luciolin'];else if(!has('lanterneau')&&(has('gobenuit')||has('colosse'))&&Math.random()<.03)L=['lanterneau'];if(!L.length)return;
+    const t=L[Math.random()*L.length|0],T=MOBT[t],aff=AB_AF.includes(t),fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+    for(let k=0;k<18;k++){const a=Math.random()*6.283,r=32+Math.random()*12,cx=Math.cos(a),cz=Math.sin(a),dv=cx*fx+cz*fz,x=pos.x+cx*r,z=pos.z+cz*r;if(AB_CH.includes(t)&&(aff?dv<.5:dv>.2))continue;
+      let y=Math.max(8,Math.min(100,pos.y-T.h/2+(Math.random()-.5)*14));if(t==='milia'||t==='voiletoile')y=abH(Math.floor(x)+AB.ox,Math.floor(z)+AB.oz)+1.1;if(!merIn(x,y+T.h,z)||collidesBox(x,y,z,t==='voiletoile'?1.4:Math.min(T.w*.55,7),t==='milia'?4:T.h))continue;
+      const nb=t==='luciolin'?4:1;for(let q=0;q<nb;q++){const X=x+(q%3)*1.1,Z=z+(q>>1)*.9;if(!collidesBox(X,y,Z,.4,.6)||nb===1)spawnMob(t,X,y+(q%2)*.8,Z);}if(AB_CH.includes(t))chT=D0+9000+Math.random()*8000;
+      if(t==='portecite'){porT=D0;tone(70,2.4,'sine',.09,1.3);if(!S.stats.abPC){S.stats.abPC=1;toast('Un Porte-cité ! Il est immense, mais très gentil : il porte une vieille ville sur son dos. Approche-toi !',7000,true);}}break;}};}
 /* --- le nom des paysages --- */
 let abLa=-1,abLt=0;setInterval(()=>{try{if(!S||!playing||sleeping||!P.abysse||!nef||uiOpen())return;const [b,e]=abBio(Math.round(nef.x+AB.ox),Math.round(nef.z+AB.oz));if(b===abLa||e<.15||nef.y>98||Date.now()-abLt<4000)return;abLa=b;abLt=Date.now();bigText(AB_NOM[b],2.2);const V=S.stats.abB=S.stats.abB||{};if(!V[b]){V[b]=1;checkContracts();}}catch(e){}},700);
 CONTRACTS.push({id:'abysse7',t:'Lumières dans le noir',d:'Découvre les 7 paysages des abysses',goal:7,val:()=>Object.keys(S.stats.abB||{}).length});
@@ -14704,7 +14711,7 @@ function abDit(k,t){const A=S.stats.abA=S.stats.abA||{};if(A[k])return;A[k]=1;to
 /* --- le sonar : une petite onde automatique, et une grande quand on appuie --- */
 function snPing(fort){if(!S||!P.abysse||!nef||profBusy)return false;const t=abNow();if(t<snPanne){if(fort)warn('snP','Le sonar est en panne ! Attends quelques secondes.');return false;}if(fort&&t-snFort<2.2)return false;
   snI^=1;SN.p.value[snI].set(nef.x,nef.y+1,nef.z,t);SN.q.value[snI].set(fort?1:.42,fort?82:30);if(fort)snFort=t;else snAuto=t;tone(fort?1350:900,fort?1.1:.5,'sine',fort?.07:.018,fort?.55:.7);
-  if(fort){S.stats.snN=(S.stats.snN||0)+1;for(const m of mobs)if(m.type==='spirale'&&m.st!=='repos'&&Math.hypot(m.x-nef.x,m.y-nef.y,m.z-nef.z)<62){m.st='fonce';m.tm=5.5;m.but=[nef.x+AB.ox,nef.y+1,nef.z+AB.oz];}}return true;}
+  if(fort){S.stats.snN=(S.stats.snN||0)+1;for(const m of mobs)if(m.type==='spirale'&&!m.st&&Math.hypot(m.x-nef.x,m.y-nef.y,m.z-nef.z)<62&&abOse(m,6)){m.st='fonce';m.tm=5.5;m.but=[nef.x+AB.ox,nef.y+1,nef.z+AB.oz];}}return true;}
 const SNR=document.createElement('button');SNR.id='sn79';SNR.type='button';SNR.hidden=true;SNR.setAttribute('aria-label','Lancer le sonar');
 SNR.innerHTML='<canvas width="192" height="192"></canvas><span></span>';document.body.appendChild(SNR);
 {const st=document.createElement('style');st.textContent='#sn79{position:fixed;left:16px;top:250px;z-index:6;padding:0;border:0;background:none;color:#9affe0;font:700 12px sans-serif;text-align:center;cursor:pointer;width:120px}#sn79 canvas{width:120px;height:120px;display:block;border-radius:50%;background:rgba(2,14,14,.86);border:1px solid #1f7a68;box-sizing:border-box}#sn79 span{display:block;margin-top:3px;text-shadow:0 1px 2px #000}#sn79[hidden],#tSonar[hidden],.ab79 #tShip,.ab79 #tEngine{display:none!important}body.etroit #sn79{left:6px;top:178px;width:92px;font-size:10px}body.etroit #sn79 canvas{width:92px;height:92px}#tSonar{background:rgba(10,90,76,.85)!important;color:#fff!important}';document.head.appendChild(st);}
@@ -14716,10 +14723,10 @@ function snRadar(dt){const on=!!(S&&playing&&P.abysse&&nef&&!DRM&&!sleeping);if(
   const c=SNR.firstChild.getContext('2d'),t=abNow(),R=92,E=R/64,ca=Math.cos(yaw),sa=Math.sin(yaw);c.setTransform(1,0,0,1,96,96);c.clearRect(-96,-96,192,192);c.strokeStyle='#14584c';c.lineWidth=1.5;for(const r of [30,61,91]){c.beginPath();c.arc(0,0,r,0,7);c.stroke();}
   const pan=t<snPanne;SNR.lastChild.textContent=pan?'Sonar en panne':(isTouch?'Sonar':'N : sonar');if(pan){c.fillStyle='#ff5a4a';for(let k=0;k<70;k++)c.fillRect((Math.random()-.5)*150,(Math.random()-.5)*150,3,3);return;}
   // un écho reste visible un moment après le passage de l'onde
-  const echo=(x,z,col,s,q,dy)=>{const X=x-nef.x,Z=z-nef.z,d=Math.hypot(X,Z);if(d>63)return;let a=0;SN.p.value.forEach((p,i)=>{const e=Math.hypot(x-p.x,z-p.z),g=t-p.w-e/SNV;if(g>0&&e<SN.q.value[i].y)a=Math.max(a,1-g/(q||3.2));});if(a<=0)return;c.globalAlpha=a;c.fillStyle=col;const u=(X*ca-Z*sa)*E,v=(X*sa+Z*ca)*E;if(q)c.fillRect(u-s,v-s,s*2,s*2);else{c.beginPath();c.arc(u,v,s,0,7);c.fill();if(Math.abs(dy)>7){c.beginPath();const k=dy>0?-1:1;c.moveTo(u-4,v+k*(s+3));c.lineTo(u+4,v+k*(s+3));c.lineTo(u,v+k*(s+8));c.fill();}}c.globalAlpha=1;};
+  const echo=(x,z,col,s,q,dy,gr)=>{const X=x-nef.x,Z=z-nef.z,d=Math.hypot(X,Z);if(d>63)return;let a=0;SN.p.value.forEach((p,i)=>{if(gr&&SN.q.value[i].x<1)return;const e=Math.hypot(x-p.x,z-p.z),g=t-p.w-e/SNV;if(g>0&&e<SN.q.value[i].y)a=Math.max(a,1-g/(q||3.2));});if(a<=0)return;c.globalAlpha=a;c.fillStyle=col;const u=(X*ca-Z*sa)*E,v=(X*sa+Z*ca)*E;if(q)c.fillRect(u-s,v-s,s*2,s*2);else{c.beginPath();c.arc(u,v,s,0,7);c.fill();if(Math.abs(dy)>7){c.beginPath();const k=dy>0?-1:1;c.moveTo(u-4,v+k*(s+3));c.lineTo(u+4,v+k*(s+3));c.lineTo(u,v+k*(s+8));c.fill();}}c.globalAlpha=1;};
   SN.p.value.forEach((p,i)=>{const r=(t-p.w)*SNV;if(r>0&&r<SN.q.value[i].y){c.strokeStyle='rgba(120,255,215,'+(.8*(1-r/SN.q.value[i].y)).toFixed(2)+')';c.lineWidth=3;c.beginPath();c.arc(0,0,Math.min(91,r*E),0,7);c.stroke();}});
   const I=Math.round((nef.x+AB.ox-80)/92),J=Math.round((nef.z+AB.oz-80)/92);for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){const q=abCentre(i,j);echo(Math.round(q[0])+(i||j?0:20)-AB.ox,Math.round(q[1])+(i||j?0:-18)-AB.oz,'#ffe9a0',5,6);}
-  for(const m of mobs)if(m.T.ab&&!m.cach&&!m.dead)echo(m.x,m.z,m.T.calm?'#7dff9a':'#ff4a3a',m.T.w>5?9:m.T.w<1?2.5:5,0,m.y+m.T.h/2-nef.y-1);
+  for(const m of mobs)if(m.T.ab&&!m.cach&&!m.dead)echo(m.x,m.z,m.T.calm?'#7dff9a':'#ff4a3a',m.T.w>5?9:m.T.w<1?2.5:5,0,m.y+m.T.h/2-nef.y-1,!m.T.calm);
   c.fillStyle='#ffffff';c.beginPath();c.moveTo(0,-8);c.lineTo(5,6);c.lineTo(-5,6);c.fill();}
 /* --- le bras mécanique --- */
 const brasL=()=>P.abysse&&nef&&nef.t==='bathy'?11:REACH;
@@ -14747,7 +14754,14 @@ const _bv=new THREE.Vector3();
 CONTRACTS.push({id:'brasfer',t:'Un bras très habile',d:'Attrape 15 blocs avec le bras mécanique du bathyscaphe',goal:15,val:()=>S.stats.brasN||0},{id:'lacheprise',t:'Lâche ma coque !',d:'Donne 10 coups de bras aux chasseurs des abysses',goal:10,val:()=>S.stats.brasC||0});
 /* --- les ruses : chaque chasseur a la sienne --- */
 // une cachette dans les algues, ni trop près ni trop loin du bathyscaphe
-function abCachette(r0,r1){if(!nef)return null;let b=null,n=2;for(let k=0;k<70;k++){const a=Math.random()*6.283,r=r0+Math.random()*(r1-r0),x=Math.round(nef.x+Math.cos(a)*r),z=Math.round(nef.z+Math.sin(a)*r);if(x<8||z<8||x>W-9||z>D-9)continue;const y=abH(x+AB.ox,z+AB.oz)+2;let c=0;for(let i=0;i<14;i++)if(world[idx(x+(i*7%13)-6,y+5,z+(i*5%13)-6)]===ID.algue)c++;if(c<=n||collidesBox(x,y,z,1.6,5.5))continue;n=c;b=[x+.5,y,z+.5];}return b;}
+function abCachette(r0,r1){if(!nef)return null;const I=Math.round((nef.x+AB.ox-80)/92),J=Math.round((nef.z+AB.oz-80)/92),L=[];for(let j=J-2;j<=J+2;j++)for(let i=I-2;i<=I+2;i++){const c=abBosq(i,j),x=c[0]-AB.ox,z=c[1]-AB.oz,d=Math.hypot(x-nef.x,z-nef.z);if(d<r0||d>r1||x<8||z<8||x>W-9||z>D-9)continue;const y=abH(c[0],c[1])+2;if(!collidesBox(x,y,z,1.6,5.5))L.push([x+.5,y,z+.5]);}return L.length?L[Math.random()*L.length|0]:null;}
+/* --- un seul chasseur attaque à la fois ; ensuite, un moment de calme --- */
+const TR={m:null,libre:25},AB_ATQ=new Set(['serre','monte','couvre','fonce','tombe','agrippe','cercle','bond','alerte','charge']);
+function abRend(m){TR.m=null;TR.libre=abNow()+16+Math.random()*14;if(m&&m.type!=='colosse')m.fini=true;}
+// guet : le temps passé à guetter sans bruit avant d'oser attaquer
+function abOse(m,guet){if(TR.m&&TR.m!==m&&(TR.m.dead||!mobs.includes(TR.m)))abRend(null);if(m.fini||TR.m&&TR.m!==m||abNow()<TR.libre||(m.gu||0)<guet)return false;TR.m=m;return true;}
+// il rôde loin autour du bathyscaphe, toutes lampes éteintes
+function abRode(m,dt,R,v){if(m.ro==null){m.ro=Math.atan2(m.z-nef.z,m.x-nef.x);m.rs=Math.random()<.5?-1:1;}m.ro+=m.rs*dt*.13;if(abVa(m,nef.x+Math.cos(m.ro)*R,Math.max(9,nef.y+1+Math.sin(m.t*.3)*4),nef.z+Math.sin(m.ro)*R,v,dt,1.6))m.rs=Math.random()<dt*2?-m.rs:m.rs;}
 const abBon=(m,x,y,z)=>y>1.5&&y+m.T.h*.8<118&&x>3&&z>3&&x<W-3&&z<D-3&&!collidesBox(x,y,z,Math.min(1.6,m.T.w*.45),m.T.h*.8);
 function abVa(m,gx,gy,gz,sp,dt,k){const ex=gx-m.x,ey=gy-m.y-m.T.h/2,ez=gz-m.z,l=Math.hypot(ex,ey,ez)||1,q=Math.min(1,dt*(k||2.4)),v=Math.min(sp,l*2.2),dedans=!abBon(m,m.x,m.y,m.z);m.vx+=(ex/l*v-m.vx)*q;m.vy+=(ey/l*v-m.vy)*q;m.vz+=(ez/l*v-m.vz)*q;let mur=false;
   for(const a of ['x','y','z']){const o=m[a];m[a]+=m['v'+a]*dt;if(!dedans&&!abBon(m,m.x,m.y,m.z)){m[a]=o;m['v'+a]*=-.3;mur=true;}}if(mur)m.vy+=dt*14;if(dedans)m.y+=dt*2;return mur;}
@@ -14757,51 +14771,52 @@ const abPanne=s=>{snPanne=Math.max(snPanne,abNow()+s);for(const p of SN.p.value)
 const abAccroche=(m,dt,x,y,z)=>{m.colle=true;const k=Math.min(1,dt*10);m.x+=(nef.x+x-m.x)*k;m.y+=(nef.y+y-m.y)*k;m.z+=(nef.z+z-m.z)*k;m.vx=m.vy=m.vz=0;};
 function abFuit(m,dt,d){const x=m.x-nef.x,y=m.y-nef.y,z=m.z-nef.z,l=Math.hypot(x,z)||1;abVa(m,m.x+x/l*9,Math.max(8,Math.min(100,m.y+(y>0?3:-2))),m.z+z/l*9,Math.min(12,m.T.sp),dt);}
 function abIA(m,dt){const T=m.T,A=m.a,N=nef,t=abNow(),nx=N.x,ny=N.y+1.2,nz=N.z;m.t+=dt;m.cd-=dt;m.tm=(m.tm||0)-dt;if(m.flash>0)m.flash-=dt;
-  const dx=nx-m.x,dy=ny-m.y-T.h/2,dz=nz-m.z,h=Math.hypot(dx,dz),d=Math.hypot(h,dy),calme=P.mer.e==='calme'||sleeping||profBusy,vue=(t<abVu?1.6:1);let lum=1,attaque=false;
+  const dx=nx-m.x,dy=ny-m.y-T.h/2,dz=nz-m.z,h=Math.hypot(dx,dz),d=Math.hypot(h,dy),calme=P.mer.e==='calme'||sleeping||profBusy,vue=(t<abVu?1.6:1);let lum=1,attaque=false;if(d<38)m.gu=(m.gu||0)+dt;
   // près du Porte-cité, les chasseurs n'osent pas approcher
   if(!T.calm&&T.dmg&&m.st!=='algue'&&(calme||mobs.some(q=>q.type==='portecite'&&Math.hypot(q.x-nx,q.y+4-ny,q.z-nz)<21))){if(m.colle)m.colle=false;m.cach=false;m.g.visible=true;m.st='fuit';m.tm=2;if(d<40)abDit('refuge','Les chasseurs s’enfuient ! Ils n’osent pas s’approcher du Porte-cité : reste près de lui pour souffler un peu.');}
-  if(m.st==='fuit'){m.cach=false;m.colle=false;abFuit(m,dt,d);if(m.tm<=0)m.st='';}
+  if(m.st==='fuit'||m.fini){m.st='fuit';m.cach=false;m.colle=false;lum=.2;abFuit(m,dt,d);if(m.fini){m.fg=(m.fg||0)+dt;if(d>42||m.fg>12){if(TR.m===m)abRend(null);removeMob(m);return;}}else if(m.tm<=0)m.st='';}
   else switch(m.type){
     // 1. en banc, ils éclairent la coque pour les autres chasseurs
-    case 'luciolin':if(d<T.aggro){m.orb+=dt*1.6;const a=m.orb+(m.k79||(m.k79=Math.random()*6.283));abVa(m,nx+Math.cos(a)*3.2,ny+Math.sin(a*1.7)*1.6,nz+Math.sin(a)*3.2,8,dt,4);if(d<5.5){m.pres=t;if(mobs.filter(q=>q.type==='luciolin'&&t-(q.pres||-9)<.5).length>=3){abVu=t+1.5;abDit('luciolin','Les Luciolins éclairent ta coque : maintenant, tous les chasseurs te voient de plus loin ! Chasse-les avec le bras.');}}}else abFlane(m,dt,1.6);break;
+    case 'luciolin':if(d<14){m.orb+=dt*.5;const a=m.orb+(m.k79||(m.k79=Math.random()*6.283));abVa(m,nx+Math.cos(a)*6.5,ny+Math.sin(a*1.7)*2,nz+Math.sin(a)*6.5,3.6,dt,2);if(d<9){m.pres=t;if(mobs.filter(q=>q.type==='luciolin'&&t-(q.pres||-9)<.5).length>=3){abVu=t+1.5;abDit('luciolin','Les Luciolins éclairent ta coque : maintenant, tous les chasseurs te voient de plus loin ! Chasse-les avec le bras.');}}}else abFlane(m,dt,1.6);break;
     // 2. une fausse amie : sa lumière mène tout droit vers un chasseur
     case 'lanterneau':{if(d>24){abFlane(m,dt,1);break;}const q=mobs.find(q=>(q.type==='gobenuit'||q.type==='voiletoile'||q.type==='colosse')&&Math.hypot(q.x-nx,q.z-nz)>9&&Math.hypot(q.x-m.x,q.y-m.y,q.z-m.z)<60);let g=q?[q.x,q.y+q.T.h/2,q.z]:[m.x-dx,m.y,m.z-dz];if(d<12)abVa(m,g[0],g[1],g[2],d<7?8:5.2,dt);else abVa(m,m.x,m.y+T.h/2+Math.sin(m.t)*.4,m.z,1,dt);if(d<13&&q)abDit('lanterneau','Le Lanterneau a une jolie lumière… mais c’est une ruse ! Il t’attire vers un chasseur caché.');break;}
     // 3. il se déguise en algue et s'enroule autour de la coque
     case 'milia':if(m.st==='serre'){abAccroche(m,dt,.4,-4.2,.4);m.yaw+=dt*2.4;attaque=true;abLent=t+.3;if(m.cd<=0){m.cd=.9;abMord(m,T.dmg*vue,'Le Mille-lampes serre la coque ! Frappe-le avec le bras.');}if(m.tm<=0){m.st='fuit';m.tm=7;}}
-      else{m.cach=true;lum=0;m.vx=m.vz=0;const s=abH(Math.floor(m.x)+AB.ox,Math.floor(m.z)+AB.oz)+1;if(m.y>s+.6)m.y-=dt*Math.min(6,m.y-s);if(h<3.8*vue&&Math.abs(dy)<8){m.cach=false;m.st='serre';m.tm=5.5;m.cd=.5;tone(260,.4,'sawtooth',.05,2);abDit('milia','Ce n’était pas une algue ! Le Mille-lampes s’enroule autour de toi et te ralentit : frappe-le avec le bras.');}}break;
+      else{m.cach=true;lum=0;m.vx=m.vz=0;const s=abH(Math.floor(m.x)+AB.ox,Math.floor(m.z)+AB.oz)+1;if(m.y>s+.6)m.y-=dt*Math.min(6,m.y-s);if(h<3.8*vue&&Math.abs(dy)<8&&abOse(m,0)){m.cach=false;m.st='serre';m.tm=5.5;m.cd=.5;tone(260,.4,'sawtooth',.05,2);abDit('milia','Ce n’était pas une algue ! Le Mille-lampes s’enroule autour de toi et te ralentit : frappe-le avec le bras.');}}break;
     // 4. plate sur le sable, elle se lève quand on passe au-dessus
     case 'voiletoile':if(m.st==='couvre'){abAccroche(m,dt,0,1.2,0);attaque=true;abLent=t+.3;if(m.tm<=0){m.st='fuit';m.tm=7;}}
       else if(m.st==='monte'){attaque=true;abVa(m,nx,ny,nz,T.sp*vue,dt,3);if(d<3.4){m.st='couvre';m.tm=4;abMord(m,T.dmg,'La Voilétoile recouvre le bathyscaphe !');abPanne(4);abDit('voiletoile','La Voilétoile attend, toute plate, sur le sable. Quand tu passes au-dessus, elle te recouvre et bloque ton sonar. Un coup de bras, et elle lâche !');}else if(m.tm<=0){m.st='fuit';m.tm=4;}}
-      else{const s=abH(Math.floor(m.x)+AB.ox,Math.floor(m.z)+AB.oz)+1.1;if(m.y>s+.5){lum=.3;m.cach=false;abVa(m,m.x,s+T.h/2,m.z,5,dt);if(m.vy>-.3)m.pose=(m.pose||0)+dt;}else m.pose=9;if((m.pose||0)>1.2){m.cach=true;lum=0;m.vx=m.vy=m.vz=0;if(h<8*vue&&dy>0&&dy<26){m.cach=false;m.pose=0;m.st='monte';m.tm=4;tone(110,.7,'sine',.09,2.2);}}}break;
+      else{const s=abH(Math.floor(m.x)+AB.ox,Math.floor(m.z)+AB.oz)+1.1;if(m.y>s+.5){lum=.3;m.cach=false;abVa(m,m.x,s+T.h/2,m.z,5,dt);if(m.vy>-.3)m.pose=(m.pose||0)+dt;}else m.pose=9;if((m.pose||0)>1.2){m.cach=true;lum=0;m.vx=m.vy=m.vz=0;if(h<8*vue&&dy>0&&dy<26&&abOse(m,0)){m.cach=false;m.pose=0;m.st='monte';m.tm=4;tone(110,.7,'sine',.09,2.2);}}}break;
     // 5. elle n'a pas d'yeux : elle fonce vers l'endroit où le sonar a sonné
     case 'spirale':if(m.st==='fonce'){attaque=true;const gx=m.but[0]-AB.ox,gz=m.but[2]-AB.oz;abVa(m,gx,m.but[1],gz,T.sp,dt,3.2);if(d<3){abMord(m,T.dmg,'La Spiralune a entendu ton sonar !');N.vx-=dx/(h||1)*-7;N.vz-=dz/(h||1)*-7;m.st='repos';m.tm=5;}else if(Math.hypot(gx-m.x,m.but[1]-m.y-1.5,gz-m.z)<2||m.tm<=0){m.st='repos';m.tm=3.5;}abDit('spirale','La Spiralune n’a pas d’yeux, mais elle entend ton sonar ! Après chaque onde, change vite de place : elle fonce là où l’onde est partie.');}
-      else{lum=.12;abFlane(m,dt,2.2);if(m.st==='repos'&&m.tm<=0)m.st='';}break;
+      else{lum=0;if(d<60)abRode(m,dt,25,5);else abFlane(m,dt,2.2);if(m.st==='repos'&&m.tm<=0)m.st='';}break;
     // 6. elle plane sans bruit au-dessus, puis se laisse tomber
     case 'rosace':if(m.st==='agrippe'){abAccroche(m,dt,0,1.9,0);attaque=true;abLent=t+.2;if(m.cd<=0){m.cd=1;abMord(m,T.dmg,'La Rosace est accrochée à la coque ! Frappe-la avec le bras.');}if(m.tm<=0){m.st='fuit';m.tm=7;}}
       else if(m.st==='tombe'){attaque=true;abVa(m,nx,ny,nz,T.sp,dt,3);if(d<2.9){m.st='agrippe';m.tm=8;m.cd=0;abDit('rosace','La Rosace plane au-dessus de toi, puis se laisse tomber sur la coque. Regarde souvent vers le haut ! Un coup de bras la décroche.');}else if(m.tm<=0){m.st='fuit';m.tm=3;}}
-      else{lum=0;if(h<32){abVa(m,nx,Math.min(110,ny+12),nz,3.4*vue,dt);if(h<3.4&&dy<-4){m.st='tombe';m.tm=2.6;tone(700,.5,'sine',.05,.3);}}else abFlane(m,dt,2);}break;
+      else{lum=0;if(h<40){const pr=abNow()>TR.libre&&(m.gu||0)>7&&!TR.m;abVa(m,nx+(pr?0:9),Math.min(110,ny+(pr?12:17)),nz,4*vue,dt);if(pr&&h<3.4&&dy<-4&&abOse(m,7)){m.st='tombe';m.tm=2.6;tone(700,.5,'sine',.05,.3);}}else abFlane(m,dt,2);}break;
     // 7. il tourne autour, de plus en plus près, puis se décharge
-    case 'ruban':if(d<T.aggro*vue||m.st==='cercle'&&d<45){if(m.st!=='cercle'){m.st='cercle';m.r79=17;m.an79=Math.atan2(-dz,-dx);m.sn79=Math.random()<.5?-1:1;}m.r79=Math.max(2.6,m.r79-dt*1.7);m.an79+=m.sn79*dt*Math.min(2.6,11/m.r79);lum=m.r79<8?.6:.14;attaque=m.r79<8;abVa(m,nx+Math.cos(m.an79)*m.r79,ny+Math.sin(m.t*1.3)*1.5,nz+Math.sin(m.an79)*m.r79,T.sp*1.3,dt,5);
-        if(m.r79<11)abDit('ruban','Le Ruban électrique tourne autour de toi, de plus en plus près. Frappe-le avant qu’il ne se décharge : il met ton sonar en panne !');if(m.r79<4.2&&d<4.6){abMord(m,T.dmg,'Décharge ! Le sonar est en panne.');abPanne(4);abLent=t+2.5;for(let q=0;q<18;q++)puff(nx,ny,nz,'#9af8ff',(Math.random()-.5)*13,(Math.random()-.5)*13,(Math.random()-.5)*13,.4,1.2);m.st='fuit';m.tm=9;}}else{lum=.14;m.st='';abFlane(m,dt,3);}break;
+    case 'ruban':if(m.st==='cercle'&&d<45||d<T.aggro*vue&&abOse(m,8)){if(m.st!=='cercle'){m.st='cercle';m.r79=20;m.an79=Math.atan2(-dz,-dx);m.sn79=Math.random()<.5?-1:1;}m.r79=Math.max(2.6,m.r79-dt*1.7);m.an79+=m.sn79*dt*Math.min(2.6,11/m.r79);lum=m.r79<7?.7:0;attaque=m.r79<8;abVa(m,nx+Math.cos(m.an79)*m.r79,ny+Math.sin(m.t*1.3)*1.5,nz+Math.sin(m.an79)*m.r79,T.sp*1.3,dt,5);
+        if(m.r79<11)abDit('ruban','Le Ruban électrique tourne autour de toi, de plus en plus près. Frappe-le avant qu’il ne se décharge : il met ton sonar en panne !');if(m.r79<4.2&&d<4.6){abMord(m,T.dmg,'Décharge ! Le sonar est en panne.');abPanne(4);abLent=t+2.5;for(let q=0;q<18;q++)puff(nx,ny,nz,'#9af8ff',(Math.random()-.5)*13,(Math.random()-.5)*13,(Math.random()-.5)*13,.4,1.2);m.st='fuit';m.tm=9;}}else{lum=0;m.st='';if(d<60)abRode(m,dt,23,6);else abFlane(m,dt,3);}break;
     // 8. dans le noir, on ne voit que sa petite lumière
     case 'gobenuit':if(m.st==='bond'){attaque=true;abVa(m,nx,ny,nz,T.sp,dt,5);if(d<3.3){abMord(m,T.dmg,'Le Gobe-nuit referme ses pétales sur toi !');m.st='fuit';m.tm=9;abDit('gobenuit','Cette petite lumière était le piège du Gobe-nuit ! Avant de t’approcher d’une lumière seule dans le noir, lance ton sonar.');}else if(m.tm<=0){m.st='fuit';m.tm=4;}}
-      else{m.st='leurre';lum=0;abVa(m,m.x,m.y+T.h/2+Math.sin(m.t*.8)*.5,m.z,.6,dt);if(d<7.5*vue){m.st='bond';m.tm=1.3;tone(75,.7,'sawtooth',.08,2.4);}}break;
+      else{m.st='leurre';lum=0;abVa(m,m.x,m.y+T.h/2+Math.sin(m.t*.8)*.5,m.z,.6,dt);if(d<7.5*vue&&abOse(m,0)){m.st='bond';m.tm=1.3;tone(75,.7,'sawtooth',.08,2.4);}}break;
     // 9. il disparaît dans les algues : même le sonar ne le voit pas
     case 'colosse':if(m.st==='alerte'){m.vx=m.vy=m.vz=0;for(let q=0;q<2;q++)puff(m.x+(Math.random()-.5)*9,m.y+Math.random()*7,m.z+(Math.random()-.5)*9,'#4fae8c',(Math.random()-.5)*4,2+Math.random()*3,(Math.random()-.5)*4,.9,1.2);shake=Math.max(shake,.12);if(m.tm<=0){m.st='charge';m.tm=2.6;m.g.visible=true;m.cach=false;m.ch=null;A.lum=1;bigText('Le Colosse !',1.6);tone(42,1.8,'sawtooth',.1,.6);}}
       else if(m.st==='charge'){attaque=true;abVa(m,nx,ny,nz,T.sp,dt,3.4);if(d<5.6){abMord(m,T.dmg,'Le Colosse a jailli des algues !');N.vx+=dx/(h||1)*14;N.vz+=dz/(h||1)*14;N.vy+=3;shake=Math.max(shake,.7);m.st='repli';m.tm=16;m.but=null;abDit('colosse','Le Colosse se cache dans les forêts d’algues, et même le sonar ne le voit pas ! Regarde les bulles : s’il y en a beaucoup au même endroit, fais demi-tour.');}else if(m.tm<=0){m.st='repli';m.tm=16;m.but=null;}}
       else if(m.st==='repli'){if(!m.but){const c=abCachette(24,60);m.but=c?[c[0]+AB.ox,c[1],c[2]+AB.oz]:[m.x+AB.ox-dx/(h||1)*40,m.y,m.z+AB.oz-dz/(h||1)*40];}const x=m.but[0]-AB.ox,z=m.but[2]-AB.oz;abVa(m,x,m.but[1]+T.h/2,z,13,dt);lum=.35;if((Math.hypot(x-m.x,z-m.z)<4||m.tm<=0)&&d>13){m.st='algue';if(Math.hypot(x-m.x,z-m.z)>=4||!abCache(m)){removeMob(m);colT=Date.now()-1.1e5;return;}}}
-      else{if(!m.st)m.st='algue';lum=0;A.lum=0;m.cach=true;m.g.visible=false;m.vx=m.vy=m.vz=0;if(m.flash>0){m.st='alerte';m.tm=.1;}if(d<34&&Math.random()<dt*(d<24?7:3))puff(m.x+(Math.random()-.5)*5,m.y+2,m.z+(Math.random()-.5)*5,'#bffff0',0,2.4,0,2.2,.7,.995);if(d<T.aggro*vue){m.st='alerte';m.tm=.95;tone(55,1,'sine',.13,1.6);}}break;
+      else{if(!m.st)m.st='algue';lum=0;A.lum=0;m.cach=true;m.g.visible=false;m.vx=m.vy=m.vz=0;if(m.flash>0&&(!TR.m||TR.m===m)){TR.m=m;m.st='alerte';m.tm=.1;}if(d<34&&Math.random()<dt*(d<24?7:3))puff(m.x+(Math.random()-.5)*5,m.y+2,m.z+(Math.random()-.5)*5,'#bffff0',0,2.4,0,2.2,.7,.995);if(d<T.aggro*vue&&abOse(m,0)){m.st='alerte';m.tm=.95;tone(55,1,'sine',.13,1.6);}}break;
     case 'portecite':abFlane(m,dt,T.sp);break;
     default:abFlane(m,dt,T.sp*.4);}
+  if(TR.m===m&&!AB_ATQ.has(m.st))abRend(m);
   if(m.type==='portecite'||m.type==='luciolin'||m.type==='lanterneau')lum=1;A.lum+=(lum-A.lum)*Math.min(1,dt*(attaque?9:4));
   const hs=Math.hypot(m.vx,m.vz);if(m.colle&&m.type!=='milia'){m.yaw+=dt*.6;}else if(m.st==='bond'||m.st==='leurre'&&d<16||m.st==='charge')m.yaw=Math.atan2(-dx,-dz);else if(hs>.25){const w=((Math.atan2(-m.vx,-m.vz)-m.yaw+Math.PI*3)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;m.yaw+=w*Math.min(1,dt*3.5);}
   if(m.g.visible){A.body.rotation.x=m.type==='milia'||m.type==='voiletoile'?0:Math.max(-.6,Math.min(.6,m.vy*.09));A.an(m,m.t,hs,attaque,d,dt);}placeMob(m);}
-const abCache=m=>{let c=0;for(let i=0;i<14;i++)if(world[idx(Math.max(0,Math.min(W-1,Math.floor(m.x)+(i*7%13)-6)),Math.max(2,Math.min(110,Math.floor(m.y)+4)),Math.max(0,Math.min(D-1,Math.floor(m.z)+(i*5%13)-6)))]===ID.algue)c++;return c>1;};
+const abCache=m=>abFor(m.x+AB.ox,m.z+AB.oz)>.3;
 {const s=mobStep;mobStep=function(m,dt){if(m.T.ab&&P.abysse&&nef&&!m.leave&&!(m.stun>0)){abIA(m,dt);return;}return s.apply(this,arguments);};
   const n=nefTick;nefTick=function(dt){if(P.abysse&&nef&&abNow()<abLent){const k=Math.pow(.12,dt);nef.vx*=k;nef.vz*=k;nef.vy*=k;}const r=n.apply(this,arguments);
     if(nef&&P.abysse){const t=abNow();if(t-Math.max(snAuto,snFort)>5.2)snPing(0);if(S.mode!=='libre'&&t-abTouche>9&&nef.hp<NEF[nef.t].hp*.7)nef.hp+=dt*4;}
     if(nef)brasTick(dt);return r;};
-  const k=kartTick;kartTick=function(dt){k.apply(this,arguments);snRadar(dt);};
+  const k=kartTick;kartTick=function(dt){if(!P.abysse){TR.m=null;TR.libre=abNow()+22;}k.apply(this,arguments);snRadar(dt);};
   const h=killMob;killMob=function(m){if(m.type==='colosse')colT=Date.now()+1.5e5;return h.apply(this,arguments);};
   const g=merGo;merGo=function(how){if(how==='bas'&&!profBusy)setTimeout(()=>{if(P.abysse){snFort=-99;snPing(1);toast('Il fait tout noir ! Lance le sonar avec '+(isTouch?'le bouton « Sonar »':'la touche N')+' : l’onde dessine ce qui t’entoure. Et avec « Forer », le bras mécanique attrape les blocs, ouvre les coffres et frappe les chasseurs.',11000,true);}},2300);return g.apply(this,arguments);};}
 
