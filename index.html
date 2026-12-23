@@ -5447,7 +5447,7 @@ function startPlay(){
   renderHotbar();updateChips();renderContracts();canvas.focus({preventScroll:true});
 }
 function pause(){if(!playing)return;playing=false;clearInputs();setRumble(0);save(true);showOverlay('pause');}
-ovP.addEventListener('click',startPlay);
+ovP.addEventListener('click',()=>startPlay());
 ovS.addEventListener('click',()=>{
   if(!confirmNew){confirmNew=true;ovS.textContent='Confirmer : effacer la partie actuelle';return;}
   const mode=S?S.mode:'survie';clearSave();hasSave=false;newGame(mode);updateChips();started=false;startPlay();
@@ -16180,9 +16180,9 @@ function nMinuit(){const n=nN();n.vu.minuit=1;S.stats.veillee=(S.stats.veillee||
 {const o=clearChunks;clearChunks=function(){nVol&&(nJette(nVol.g),nVol=null);nVk=nPk=nDk='?';nVi=nJette(nVi);nGr=nJette(nGr);nPl=nJette(nPl);nDg=nJette(nDg);return o.apply(this,arguments);};
   const s=updateSky;updateSky=function(){const r=s.apply(this,arguments);if(nDans){for(let k=0;k<3;k++){const c=MATS[k].color;c.r=Math.max(c.r,.98);c.g=Math.max(c.g,.9);c.b=Math.max(c.b,.8);}amb.intensity=Math.max(amb.intensity,.78);}return r;};}
 /* --- voyager en traîneau-bus --- */
-function nBusGo(){if(profBusy||warp||DRM||sleeping||inShip)return;const vers=PI_CUR===NOELP?0:NOELP;profBusy=true;sleeping=true;clearInputs();const f=$('#sleepFade');f.style.opacity=1;[660,880,1175].forEach((q,i)=>setTimeout(()=>tone(q,.5,'sine',.05,1.3),i*160));
-  setTimeout(()=>{try{S.pedits[PI_CUR]=planetEditsArray();for(const q of fallers)scene.remove(q.o);fallers.length=0;endEvent();clearMeteors();clearChunks();enterPlanet(vers);clearMining();lavaT=-9;shipM.visible=true;parkShip();inShip=false;if(vers)[pos.x,pos.y,pos.z,yaw]=[80.5,NOY+.02,64.5,0];else[pos.x,pos.y,pos.z,yaw]=[72.5,VILLE.y+1.02,22.4,Math.PI/2];pitch=.05;vel.x=vel.y=vel.z=0;setSafe();markAll(pos.x,pos.y,pos.z);S.visited[vers]=1;save(true);}catch(e){console.error('traîneau',e);}
-    setTimeout(()=>{f.style.opacity=0;sleeping=false;profBusy=false;if(vers)_toast80(nSoir()?'La veillée a commencé ! Tout le monde est dans la grande salle, juste devant toi.':nVeille()?'Tout Balisland est là, et les colonies aussi ! Ce soir, à la tombée de la nuit, tout le monde se retrouve dans la grande salle.':'La grande salle se prépare pour la veille de Noël. En attendant, l’atelier du Père Noël est ouvert : c’est le grand bâtiment orange, à gauche.',9000,true);},350);},600);}
+function nBusGo(ou,la){if(profBusy||warp||DRM||sleeping||inShip)return;const vers=ou!=null?ou:PI_CUR===NOELP?0:NOELP;profBusy=true;sleeping=true;clearInputs();const f=$('#sleepFade');f.style.opacity=1;[660,880,1175].forEach((q,i)=>setTimeout(()=>tone(q,.5,'sine',.05,1.3),i*160));
+  setTimeout(()=>{try{S.pedits[PI_CUR]=planetEditsArray();for(const q of fallers)scene.remove(q.o);fallers.length=0;endEvent();clearMeteors();clearChunks();enterPlanet(vers);clearMining();lavaT=-9;shipM.visible=true;parkShip();inShip=false;if(vers)[pos.x,pos.y,pos.z,yaw]=[80.5,NOY+.02,64.5,0];else[pos.x,pos.y,pos.z,yaw]=[72.5,VILLE.y+1.02,22.4,Math.PI/2];if(la)[pos.x,pos.y,pos.z,yaw]=la();pitch=.05;vel.x=vel.y=vel.z=0;setSafe();markAll(pos.x,pos.y,pos.z);S.visited[vers]=1;save(true);}catch(e){console.error('traîneau',e);}
+    setTimeout(()=>{f.style.opacity=0;sleeping=false;profBusy=false;if(la)_toast80('Te voilà devant l’étal d’Épinette ! '+(isTouch?'Touche « Agir »':'Appuie sur U')+' pour lui parler.',7000,true);else if(vers)_toast80(nSoir()?'La veillée a commencé ! Tout le monde est dans la grande salle, juste devant toi.':nVeille()?'Tout Balisland est là, et les colonies aussi ! Ce soir, à la tombée de la nuit, tout le monde se retrouve dans la grande salle.':'La grande salle se prépare pour la veille de Noël. En attendant, l’atelier du Père Noël est ouvert : c’est le grand bâtiment orange, à gauche.',9000,true);},350);},600);}
 /* --- ce qu'on peut faire, sans menu : la boîte, le traîneau, la table, les sapins --- */
 function nPres(){if(inShip||ride||DRM||!S)return null;const j=nJour(),d=(x,z,r)=>Math.hypot(pos.x-x,pos.z-z)<r,s=target&&target.id===ID.sapinN;
   if(PI_CUR===0&&j&&Math.abs(pos.y-VILLE.y-1)<4){if(d(66.5,15.2,2.3))return[nN().let&&nN().let.rep===1?'lire la lettre du Père Noël':'ouvrir la boîte aux lettres du Père Noël',()=>nOuvre('noelLettre','La boîte aux lettres')];if(d(73,25.3,2.6))return['monter dans le traîneau-bus, pour la planète Noël',nBusGo];if(j===25&&d(68.5,20.5,5.4)&&nN().ouv.length<4)return['ouvrir tes cadeaux',()=>nOuvre('noelCadeaux','Tes cadeaux')];}
@@ -16253,6 +16253,10 @@ function nDit(n){const d=n.d,j=nJour(),id=d.id,E=nN().enf;if(id==='epinette'||id
     if(n.d.kid&&NPC_BY[id]&&j&&j<25&&!nN().enf[id])add('Je poste ta lettre au Père Noël ?',()=>{nN().enf[id]=1;amiAdd(id,1);tone(988,.1,'triangle',.05);save(true);const k=nEnf().filter(d=>nN().enf[d.id]).length;talkSay('Oh oui, merci ! Tiens, la voilà. Ne la lis pas, c’est secret ! (Tu as '+k+' lettre'+(k>1?'s':'')+' sur '+nEnf().length+'.)');});return r;};
   const c=closeTalk;closeTalk=function(){const r=c.apply(this,arguments);if(!talkOpen)nAc=false;return r;};}
 const nAc2=()=>{nAc=true;pcRefresh();};
+/* --- le lien « chez Épinette » : …/#epinette amène devant son étal, dans la partie en cours --- */
+function nChez(){if(!nJour()){_toast80('Épinette revient le 1er décembre, avec ses sapins !',6000);return;}if(DRM||P.prof||P.abysse||P.hid){_toast80('Reviens d’abord à la surface, puis rouvre le lien pour aller chez Épinette.',7000);return;}
+  if(ride){ride.rider=false;ride=null;}inShip=false;const v=nVeille();nBusGo(v?NOELP:0,()=>v?[96,NOY+.02,64.7,0]:[70.6,VILLE.y+1.02,12.7,Math.PI]);}
+{const o=startPlay;let fait=false;startPlay=function(){const r=o.apply(this,arguments);if(!fait&&location.hash==='#epinette'){fait=true;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(nChez,700);}return r;};}
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
