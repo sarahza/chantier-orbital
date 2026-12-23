@@ -97,6 +97,7 @@ Au nord de Balis s'étend **Balisland**, une vraie ville vivante !
 - Un **bouclier** qui s'allume pour protéger la ville des pluies de météorites.
 - **Des bâtiments bien visibles**, avec leurs grandes pancartes : boulangerie, docteur, mairie, cinéma, bowling, glacier, marché, chocolaterie, pharmacie, la Poste (un colis surprise chaque jour), l'école de Maîtresse Craie, le magasin de jeux vidéo **Balis Games** et la pizzeria de Tonio.
 - 📚 **La bibliothèque de Balisland** : Madame Virgule te prête 11 livres (les mers, les grottes, les abysses, les araignées géantes, les ruses des chasseurs, les légendes…) et le **grand atlas des étoiles**. Quand tu lis la page d'une étoile, ses planètes apparaissent sur ta carte !
+- ✍️ **Les Ballis écrivent des livres** sur leur métier : EinsteinBalis explique la physique, le Capitaine Glouglou raconte ses voyages, Volta parle d'électricité, et Petit Balis a écrit son tout premier livre ! Il y en a 24, et un nouveau arrive chaque jour. Demande à un Ballis : « Tu écris un livre ? »
 - 🗺️ **Des cartes à découvrir** : le jeu n'écrit plus où tu es, à toi d'explorer ! La **Carte d'ici** se dessine toute seule là où tu es passé, dans les villes, les grottes et les abysses. Le reste est noir, et les planètes jamais visitées s'appellent « Planète inconnue ».
 - 📓 **Le carnet de Ballis** : les alertes extraterrestres, les pannes, les comètes et tes découvertes s'y rangent. Ouvre-le depuis le Menu.
 - **Les Ballis comprennent ce que tu leur écris** : demande « où est la pharmacie ? » et une flèche jaune te montre le chemin !
