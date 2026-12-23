@@ -96,6 +96,9 @@ Au nord de Balis s'étend **Balisland**, une vraie ville vivante !
 - **Des petits boulots** pour aider les Ballis, des mamans à qui donner un coup de main, et **une fête de nuit** avec feux d'artifice chaque samedi soir.
 - Un **bouclier** qui s'allume pour protéger la ville des pluies de météorites.
 - **Des bâtiments bien visibles**, avec leurs grandes pancartes : boulangerie, docteur, mairie, cinéma, bowling, glacier, marché, chocolaterie, pharmacie, la Poste (un colis surprise chaque jour), l'école de Maîtresse Craie, le magasin de jeux vidéo **Balis Games** et la pizzeria de Tonio.
+- 📚 **La bibliothèque de Balisland** : Madame Virgule te prête 11 livres (les mers, les grottes, les abysses, les araignées géantes, les ruses des chasseurs, les légendes…) et le **grand atlas des étoiles**. Quand tu lis la page d'une étoile, ses planètes apparaissent sur ta carte !
+- 🗺️ **Des cartes à découvrir** : le jeu n'écrit plus où tu es, à toi d'explorer ! La **Carte d'ici** se dessine toute seule là où tu es passé, dans les villes, les grottes et les abysses. Le reste est noir, et les planètes jamais visitées s'appellent « Planète inconnue ».
+- 📓 **Le carnet de Ballis** : les alertes extraterrestres, les pannes, les comètes et tes découvertes s'y rangent. Ouvre-le depuis le Menu.
 - **Les Ballis comprennent ce que tu leur écris** : demande « où est la pharmacie ? » et une flèche jaune te montre le chemin !
 - **Deux saisons** : la belle saison avec ses fleurs, et la saison froide avec la neige et l'écharpe rouge de Ballis.
 - **Des maladies rigolotes** (le balhume, la rebondite, les taches bleues…) que le docteur et le Sirop Balis guérissent.
@@ -132,7 +135,7 @@ Au nord de Balis s'étend **Balisland**, une vraie ville vivante !
 | Clic gauche / clic droit | Forer / poser un bloc |
 | V, T | Monter dans la fusée, lancer le moteur |
 | E | Soute et atelier |
-| M | Carte des galaxies |
+| M | Carte d'ici et carte des galaxies |
 | G | Manger |
 | U | Parler aux Ballis, monter dans un Coin-Coin, utiliser une machine, caresser tes animaux |
 | B | Bureau scientifique |

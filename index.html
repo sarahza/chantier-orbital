@@ -801,6 +801,7 @@ blk('sousMarin','Sous-marin',{hard:.5,color:'#2aa8a0'});
 blk('bathy','Bathyscaphe quantique',{hard:.5,color:'#5a3ab0'});
 blk('perle','Perle des abysses',{hard:.5,color:'#f0e8ff',glow:true,raw:true,hard:.5});
 blk('algue','Algue des abysses',{hard:.5,color:'#2a6a58',cat:2,pass:true,raw:true,hard:.15});
+blk('livres','Étagère de livres',{hard:.5,color:'#8a5a34',cat:3,hard:.6});
 const OPAQ=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)OPAQ[i]=BLOCKS[i].cat===0?1:0;
 const SOLID=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)SOLID[i]=BLOCKS[i].liq||BLOCKS[i].pass?0:1;
 const GONE=new Set(['moquette','papierPeint','plafond','neonBR','caisse','sortie','moquetteBleue','papierFete','lampeRouge','amande','tuyau','carrelage','murBlanc',
@@ -1182,6 +1183,7 @@ const atlas=document.createElement('canvas');atlas.width=TS*ACOLS;atlas.height=T
   T('champ',mc('#0c3a3a',(x,y)=>{const d=Math.hypot(x-7.5,y-10);return y<11&&(d>5&&d<6.4||d<2)?'#3affb0':null;}));
   T('foreuseT',mc('#1a5a44',(x,y)=>y<4?((x+y)%4<2?'#12201c':'#3affb0'):y>5&&Math.abs(x-7.5)<(14-y)*.55?(y%2?'#c8ffe8':'#3affb0'):null));
   // version 76 : la mer
+  T('livres',(x,y)=>{if(y%8===7||x===0||x===15)return '#6b4426';const n=[0,2,2,3,3,3,5,5,6,8,8,9,9,11,11,12][x]+(y>7?5:0),h=(n*7)%4;if(y%8<=(h>2?1:0))return '#2a1a10';return ['#c0392b','#2a6a9a','#3a8a4a','#d8a020','#7a4a9a','#d8c8a0','#b85a20'][n%7];});
   T('algue',(x,y)=>{const c=7.5+Math.sin(y*.785)*2.2,d=Math.abs(x-c),f=y%8<4?x-c:c-x;if(d<1.6)return d<.8?'#5abf9a':'#3a8a70';if(f>0&&f<6-(y%4)*1.3)return (x+y)%3?'#2a6a58':'#357f6a';});
   T('mer',(x,y)=>(x+y*3)%7?'#ff9a2e':'#ffc070');T('vedette',mc('#7ac8f0',(x,y)=>y>8&&y<13&&x>12-y&&x<15?(y===9?'#e8402f':'#f4f6f8'):y>5&&y<9&&x>6&&x<11?'#bfe6ff':null));
   T('sousMarin',mc('#1a3a5a',(x,y)=>y>6&&y<12&&x>1&&x<14?(x<5?'#bfefff':(x%4===2&&y===9)?'#fff6c0':'#2aa8a0'):y>3&&y<7&&x>6&&x<10?'#ffb52e':null));T('bathy',mc('#1a1040',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<3.4?'#bfefff':d<5?'#5a3ab0':d<6.4&&(x+y)%3===0?'#c86bff':null;}));T('perle',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<5.5?(Math.hypot(x-5.5,y-5.5)<1.8?'#ffffff':(x+y)%3?'#e8dcff':'#f8f0ff'):(x+y)%2?'#3a3a5a':'#2c2c4a';});
@@ -5145,6 +5147,7 @@ function useAction(){if(inShip){if(vehMode())vehMenu();return;}
   if(target&&target.id===ID.enceinte){openSono(target.x,target.y,target.z);return;}
   if(target&&target.id===ID.tableMix){openMix(target.x,target.y,target.z);return;}
   if(target&&target.id===ID.tele){openTele(target.x,target.y,target.z);return;}
+  if(target&&target.id===ID.livres){biOpen();return;}
   if(target&&target.id===ID.ordi){pcOpen('accueil');return;}
   if(target&&target.id===ID.cuisiniere){openCook(target.x,target.y,target.z);return;}
   if(target&&target.id===ID.comptoir){openComptoir(target.x,target.y,target.z);return;}
@@ -5171,6 +5174,7 @@ function friendPrompt(){if(inShip)return null;
   if(target&&target.id===ID.enceinte)return (isTouch?'« Agir »':'U')+' : choisir la musique de l’enceinte';
   if(target&&target.id===ID.tableMix)return (isTouch?'« Agir »':'U')+' : jouer avec la table de mixage';
   if(target&&target.id===ID.tele)return (isTouch?'« Agir »':'U')+' : choisir un dessin animé';
+  if(target&&target.id===ID.livres)return (isTouch?'« Agir »':'U')+' : lire un livre';
   if(target&&target.id===ID.ordi)return (isTouch?'« Agir »':'U')+' : allumer l’ordinateur';
   if(target&&target.id===ID.cuisiniere)return (isTouch?'« Agir »':'U')+' : cuisiner';
   if(target&&target.id===ID.comptoir)return (isTouch?'« Agir »':'U')+' : ouvrir le comptoir de ton entreprise';
@@ -14819,6 +14823,145 @@ const abCache=m=>abFor(m.x+AB.ox,m.z+AB.oz)>.3;
   const k=kartTick;kartTick=function(dt){if(!P.abysse){TR.m=null;TR.libre=abNow()+22;}k.apply(this,arguments);snRadar(dt);};
   const h=killMob;killMob=function(m){if(m.type==='colosse')colT=Date.now()+1.5e5;return h.apply(this,arguments);};
   const g=merGo;merGo=function(how){if(how==='bas'&&!profBusy)setTimeout(()=>{if(P.abysse){snFort=-99;snPing(1);toast('Il fait tout noir ! Lance le sonar avec '+(isTouch?'le bouton « Sonar »':'la touche N')+' : l’onde dessine ce qui t’entoure. Et avec « Forer », le bras mécanique attrape les blocs, ouvre les coffres et frappe les chasseurs.',11000,true);}},2300);return g.apply(this,arguments);};}
+
+/* ================= Version 80 : l'aventure sans pancartes : le carnet, les cartes à découvrir et la bibliothèque ================= */
+/* --- le jeu n'écrit plus où on est : les lieux et les alertes vont dans le carnet --- */
+const CA_CAT={a:'Alertes',l:'Découvertes',r:'Créatures'};
+const CA_AL=new Set(['Alerte extraterrestre !','Invasion !','Éclipse !','Éclipse totale !','PANNE DE COURANT !','La lumière revient !','La saison froide arrive !','Vive la belle saison !']);
+const CA_LI=new Set(['Balisland','Quartier des loisirs','Studios Balis','Les abysses','Chez toi','Le vide théorique','Retour à la surface','Au fond du trou','La surface']);
+function caLieu(s){if(CA_LI.has(s)||AB_NOM.includes(s)||QUARTIERS.some(q=>q.name===s)||COLONIES.some(c=>c.name===s)||PROF_Z.some(z=>z[1]===s)||GALAXIES.some(g=>g.name===s)||PLANETS.some(p=>p.name===s))return true;for(const k in TH76_N)if(TH76_N[k]===s)return true;for(const k in MERS)if(merMaj(MERS[k].n)===s)return true;return s.startsWith('Bienvenue sur ');}
+let caF=null,caFT=0;
+// ce qui s'écrit juste après un lieu ou une alerte va avec, dans le carnet
+function caSuite(c,t){caF={c,t};const n=++caFT;Promise.resolve().then(()=>{if(caFT===n)caF=null;});}
+function carnet(c,t,x){if(!S||!S.stats)return;const L=S.stats.car=S.stats.car||[];if(c!=='a'&&L.some(e=>e.t===t&&e.x===x))return;if(L.length&&L[0].t===t&&L[0].x===x)return;L.unshift({c,t,x:x||'',j:S.cal?S.cal.d|0:0});if(L.length>80)L.length=80;S.stats.carN=Math.min(99,(S.stats.carN||0)+1);caBadge();
+  if(c==='a'){tone(740,.12,'sine',.035);setTimeout(()=>tone(990,.16,'sine',.03),130);}
+  if(!S.stats.carI){S.stats.carI=1;setTimeout(()=>_toast80('Les alertes et les découvertes se rangent dans ton carnet. Ouvre le Menu pour les lire.',7000,true),900);}}
+const _toast80=toast;
+const CA_JAMAIS=/^(De retour sur |Tu es à \d)/,CA_DEUX=/^(Cette planète est colonisée|Cette planète a un océan|Planète extra-bio|Des Ballis vivent ici|Un immense dôme|Te voilà dans le cœur)/;
+toast=function(m,ms,g){m=String(m);if(CA_JAMAIS.test(m))return;if(caF){carnet(caF.c,caF.t,m);return;}if(CA_DEUX.test(m)){carnet('l',P.name,m);return;}return _toast80.apply(this,arguments);};
+{const o=bigText;bigText=function(s){s=String(s);if(CA_AL.has(s)){caSuite('a',s);return;}if(caLieu(s)){if(s!=='Chez toi'&&s!=='Au fond du trou')caSuite('l',s);return;}return o.apply(this,arguments);};
+  const e=startEvent;startEvent=function(t){caF={c:'a',t:EVENTS[t].name};const n=++caFT;try{return e.apply(this,arguments);}finally{if(caFT===n||caF)caF=null;}};
+  const d=abDit;abDit=function(k){caF={c:'r',t:(MOBT[k]||{name:'Le Porte-cité'}).name};try{return d.apply(this,arguments);}finally{caF=null;}};
+  const u=updateHud;updateHud=function(){u.apply(this,arguments);const c=$('#gravChip');if(c.textContent.startsWith('Sol de '))c.textContent='Gravité '+fmtG(P.g);if(PI_CUR!==0)$('#stationData').textContent='';};
+  const v=showOverlay;showOverlay=function(){const r=v.apply(this,arguments),q=$('#ovEyebrow');q.textContent=q.textContent.replace(/Planète [^·]*· (partie en cours)/,'$1');caBadge();return r;};}
+{const st=document.createElement('style');st.textContent='#brandPlanet,#coords,#evChip{display:none!important}#btnMenu i{font-style:normal;background:#e8302a;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}#btnMenu i[hidden]{display:none}'
+  +'#ici80{display:none;min-height:0;overflow:auto;padding:14px;gap:14px}#map.ici #ici80{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;justify-content:center}#map.ici .map-body,#map.ici #mapGals,#map.ici .seg.filt80,#map.ici #mapRandom{display:none!important}#ici80 canvas{width:min(100%,560px,calc(100dvh - 190px));min-width:260px;aspect-ratio:1;image-rendering:pixelated;border:1px solid var(--rule);background:#070910}#ici80 ol{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.6;min-width:190px;max-width:320px}#ici80 li b{display:inline-block;min-width:24px;color:#ffd23a}#ici80 p{margin:0 0 8px;font-size:13.5px;opacity:.85;max-width:320px}'
+  +'body.etroit #map{grid-template-columns:minmax(0,1fr)}body.etroit #map .panel-box{min-width:0;width:100%;grid-template-columns:minmax(0,1fr)}body.etroit #map .panel-head{min-width:0;padding:10px 12px;gap:8px}body.etroit #map .panel-head .eyebrow{display:none}body.etroit #map .seg{flex-wrap:wrap;max-width:100%;min-width:0}body.etroit #map .seg button{padding:5px 8px;font-size:11.5px;min-height:34px}body.etroit #map .map-body{min-width:0;grid-template-columns:minmax(0,1fr)}body.etroit #mapInfo{min-width:0;overflow-wrap:anywhere}';document.head.appendChild(st);}
+const CAB=document.createElement('i');CAB.hidden=true;{const b=$('#btnMenu');if(b)b.appendChild(CAB);}
+const caBtn=document.createElement('button');
+function caBadge(){const n=S&&S.stats?S.stats.carN|0:0;CAB.hidden=!n;CAB.textContent=n;caBtn.textContent=n?'Carnet ('+n+')':'Carnet';}
+/* --- la fenêtre du carnet --- */
+let caV='a';
+const CW=(()=>{const w=document.createElement('div');w.id='carWin';w.hidden=true;w.style.cssText='position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(10,8,20,.72);padding:12px;';
+  w.innerHTML='<style>#carWin[hidden]{display:none!important}</style><div style="background:#1e1a2e;border:2px solid #ffd23a;border-radius:14px;max-width:560px;width:100%;max-height:calc(100% - 8px);overflow:auto;padding:16px;color:#f4f0ff;font:15px/1.45 system-ui,sans-serif"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">Carnet de Ballis</b><button type="button" class="btn small" id="cwClose">Fermer</button></div><div id="cwBody"></div></div>';
+  document.body.appendChild(w);w.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')w.hidden=true;});w.addEventListener('click',e=>{if(e.target===w)w.hidden=true;});w.querySelector('#cwClose').addEventListener('click',()=>{w.hidden=true;});return w;})();
+function caRender(){const B=CW.querySelector('#cwBody'),L=(S&&S.stats&&S.stats.car||[]).filter(e=>e.c===caV);B.textContent='';const r=nwE('div','display:flex;flex-wrap:wrap;gap:6px;margin:12px 0');for(const k in CA_CAT)r.append(nwBtn(CA_CAT[k],()=>{caV=k;caRender();},k===caV));B.append(r);
+  if(!L.length)B.append(nwE('p','opacity:.75',{a:'Aucune alerte. Tout est calme !',l:'Pars à l’aventure : tes découvertes s’écriront ici.',r:'Tu n’as pas encore percé la ruse d’un chasseur des abysses.'}[caV]));
+  for(const e of L){const d=nwE('div','padding:9px 0;border-top:1px solid #3a3450');d.append(nwE('b','',e.t),nwE('span','opacity:.6;font-size:12.5px;margin-left:8px','jour '+(e.j+1)),nwE('div','margin-top:2px;opacity:.9',e.x));B.append(d);}}
+function caShow(){caV=(S.stats.car||[]).length?S.stats.car[0].c:'a';S.stats.carN=0;caBadge();caRender();CW.hidden=false;setTimeout(()=>CW.querySelector('#cwClose').focus(),0);}
+{const A=$('#overlay .ov-actions');caBtn.id='ovCarnet';caBtn.type='button';caBtn.className='btn ghost';caBtn.textContent='Carnet';caBtn.addEventListener('click',()=>{if(S&&S.stats)caShow();});if(A)A.appendChild(caBtn);
+  const g=gpP1;gpP1=function(p){if(!CW.hidden){if(gpEdge(p,1)||gpEdge(p,9))CW.hidden=true;const g1=GP.p1;g1.f=g1.s=0;g1.up=g1.down=false;gpRelease();return;}return g.apply(this,arguments);};}
+/* --- la carte d'ici : elle se dessine toute seule, seulement là où on est passé --- */
+// une carte par planète, et une par étage dans les grottes
+const iciCle=()=>P.abysse?'a'+profH():P.prof?'g'+profH()+'.'+Math.max(0,profZone(pos.y)):String(PI_CUR);
+let iciS=null,iciK='';
+const iciAb=(i,j)=>(i+2048)*4096+j+2048;
+function iciMem(){const V=S.stats.vuC=S.stats.vuC||{},k=iciCle();if(!V[k])V[k]=P.abysse?[]:new Array(20).fill(0);if(P.abysse&&(iciK!==k||iciS.o!==V[k])){iciS=new Set(V[k]);iciS.o=V[k];iciK=k;}return V[k];}
+// ce coin de la carte est-il découvert ? (x et z dans la fenêtre du monde)
+function iciVu(x,z){const M=iciMem();if(P.abysse)return iciS.has(iciAb(Math.floor((x+AB.ox)/16),Math.floor((z+AB.oz)/16)));const c=x>>3,r=z>>3;return c>=0&&r>=0&&c<20&&r<20&&!!(M[r]>>c&1);}
+function iciTick(){if(!S||!playing||DRM||sleeping||profBusy||warp)return;const M=iciMem(),o=inShip?sh:pos;if(inShip&&sh.y>75)return;
+  if(P.abysse){const I=Math.floor((o.x+AB.ox)/16),J=Math.floor((o.z+AB.oz)/16);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const k=iciAb(I+i,J+j);if(!iciS.has(k)){iciS.add(k);M.push(k);if(M.length>6000)iciS.delete(M.shift());}}return;}
+  const I=Math.floor(o.x)>>3,J=Math.floor(o.z)>>3,R=P.prof?1:2;let n=0;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const c=I+i,r=J+j;if(c<0||r<0||c>19||r>19||M[r]>>c&1)continue;M[r]|=1<<c;n++;}
+  if(n){let t=0;for(const v of M)for(let b=v;b;b&=b-1)t++;if(t>(S.stats.vuMax||0)){S.stats.vuMax=t;if(t%25<n)checkContracts();}}}
+setInterval(()=>{try{iciTick();if(mapOpen&&$('#map').classList.contains('ici'))iciDraw();}catch(e){console.error('carte',e);}},500);
+let iciRGB=null;const iciImg=document.createElement('canvas');iciImg.width=W;iciImg.height=D;
+function iciFond(){if(!iciRGB)iciRGB=BLOCKS.map(b=>{const c=new THREE.Color(b&&b.color||'#888888');return[c.r*255,c.g*255,c.b*255];});const g=iciImg.getContext('2d'),I=g.createImageData(W,D),A=I.data,py=Math.max(1,Math.min(H-3,Math.floor(pos.y+.2)));
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){const k=(x+z*W)*4;let c=null,f=1;
+    if(!iciVu(x,z)){const q=(x+z)%8===0?17:11;A[k]=q;A[k+1]=q+2;A[k+2]=q+9;A[k+3]=255;continue;}
+    if(P.prof&&!P.abysse){if(world[idx(x,py,z)]&&world[idx(x,py+1,z)]){c=iciRGB[world[idx(x,py,z)]];f=.5;}else{let y=py;while(y>0&&!world[idx(x,y,z)])y--;c=iciRGB[world[idx(x,y,z)]]||[0,0,0];f=Math.max(.9,1.7-(py-y)*.03);}}
+    else{let y=H-1;while(y>0&&!world[idx(x,y,z)])y--;c=iciRGB[world[idx(x,y,z)]]||[0,0,0];f=P.abysse?.45+y/70:.62+y/H*1.1;}
+    A[k]=Math.min(255,c[0]*f);A[k+1]=Math.min(255,c[1]*f);A[k+2]=Math.min(255,c[2]*f);A[k+3]=255;}
+  g.putImageData(I,0,0);}
+function iciLieux(){const L=[],a=(n,x,z)=>{if(x>=0&&z>=0&&x<W&&z<D&&iciVu(Math.floor(x),Math.floor(z)))L.push([n,x,z]);};
+  if(P.abysse){const I=Math.round((AB.ox)/92),J=Math.round((AB.oz)/92);for(let j=J-2;j<=J+2;j++)for(let i=I-2;i<=I+2;i++){const c=abCentre(i,j);a(AB_NOM[c[2]],Math.round(c[0])+(i||j?0:20)-AB.ox,Math.round(c[1])+(i||j?0:-18)-AB.oz);}return L;}
+  if(P.prof)return L;a('Ta fusée',sh.x,sh.z);if(P.mer&&P.port&&P.port.u!=null){const q=merXZ(P.merCote,P.port.u,P.port.v);a('Le port',q[0],q[1]);}
+  if(PI_CUR===0)for(const B of SG_B)if(!L.some(l=>Math.hypot(l[1]-B.x,l[2]-B.z)<5))a(B.t.charAt(0)+B.t.slice(1).toLowerCase().replace('balis','Balis').replace('ballis','Ballis'),B.x,B.z);return L;}
+function iciDraw(){const cv=$('#iciCv'),g=cv.getContext('2d'),E=cv.width/W,o=inShip?sh:pos;g.imageSmoothingEnabled=false;g.drawImage(iciImg,0,0,cv.width,cv.height);const L=iciDraw.L||[];g.textAlign='center';g.textBaseline='middle';g.font='bold 17px system-ui,sans-serif';
+  L.forEach((l,i)=>{const x=l[1]*E,y=l[2]*E;g.fillStyle='#14101f';g.beginPath();g.arc(x,y,12,0,7);g.fill();g.strokeStyle='#ffd23a';g.lineWidth=2;g.stroke();g.fillStyle='#ffd23a';g.fillText(String(i+1),x,y+1);});
+  const x=o.x*E,y=o.z*E;g.save();g.translate(x,y);g.rotate(-yaw);g.fillStyle='#74ffb5';g.strokeStyle='#04140c';g.lineWidth=3;g.beginPath();g.moveTo(0,-19);g.lineTo(13,14);g.lineTo(0,7);g.lineTo(-13,14);g.closePath();g.stroke();g.fill();g.restore();}
+function iciShow(v){const M=$('#map');M.classList.toggle('ici',v);for(const [b,k] of [['#ongIci',true],['#ongGal',false]])$(b).setAttribute('aria-pressed',String(k===v));M.querySelector('h2').textContent=v?'Carte d’ici':'Carte des galaxies';M.querySelector('.panel-head .eyebrow').textContent=v?'Ce que Ballis a déjà exploré':'Hyperpropulseur';
+  if(!v){requestAnimationFrame(drawMap);return;}const non=!!DRM;$('#iciCv').style.display=non?'none':'';const T=$('#iciTxt'),O=$('#iciL');O.textContent='';if(non){T.textContent='Il n’y a pas de carte dans les rêves…';return;}
+  iciTick();iciFond();iciDraw.L=iciLieux();const lieu=P.abysse?P.name:P.prof?P.name+' · '+Math.round((118-pos.y)*10)+' mètres sous terre':P.name;
+  T.textContent='Tu es ici : '+lieu+'. La flèche verte, c’est Ballis. Ce qui est noir, personne ne l’a encore exploré !';iciDraw.L.forEach((l,i)=>{const e=document.createElement('li');e.append(nwE('b','',String(i+1)),l[0]);O.append(e);});iciDraw();}
+{const M=$('#map'),H0=M.querySelector('.panel-head'),s=document.createElement('div');s.className='seg';s.setAttribute('role','group');s.setAttribute('aria-label','Quelle carte ?');s.innerHTML='<button type="button" id="ongIci">Ici</button><button type="button" id="ongGal">Galaxies</button>';H0.insertBefore(s,H0.children[1]);
+  const f=M.querySelector('.mapF');if(f)f.parentElement.classList.add('filt80');const d=document.createElement('div');d.id='ici80';d.innerHTML='<canvas id="iciCv" width="640" height="640" aria-label="Carte de l’endroit où tu es"></canvas><div><p id="iciTxt"></p><ol id="iciL"></ol></div>';M.querySelector('.map-box').appendChild(d);
+  $('#ongIci').addEventListener('click',()=>iciShow(true));$('#ongGal').addEventListener('click',()=>iciShow(false));
+  const o=openMap;openMap=function(){const r=o.apply(this,arguments);if(mapOpen)iciShow(false);return r;};
+  toggleMap=function(){if(mapOpen){closeMap();return;}openMap();if(mapOpen&&!inShip)iciShow(true);};
+  const b=$('#btnMap'),n=b.cloneNode(true);n.innerHTML='Carte <kbd>M</kbd>';b.replaceWith(n);n.addEventListener('click',()=>toggleMap());
+  const t=$('#tMap');if(t){const k=t.cloneNode(true);t.replaceWith(k);holdBtn(k,()=>{if(playing&&!uiOpen())toggleMap();},()=>{});}}
+/* --- la carte des galaxies : on ne connaît que ce qu'on a visité, ou lu --- */
+const liS=()=>S.stats.lu=S.stats.lu||{s:[],p:[]};
+const sysReel=SYSTEMS.findIndex(s=>s.real);
+function plConnu(p){if(!S||!S.stats)return true;const L=liS();return !!(S.visited[p.i]||p.i===PI_CUR||p.i===HALLO||p.i===OUBL||p.hid||p.sun||p.adn||S.colonies[p.i]||p.sys>=0&&(p.sys===PLANETS[0].sys||p.sys===sysReel||L.s.includes(p.sys))||L.p.includes(p.i));}
+const sysConnu=s=>!!STARS[s.star].special||s.i===PLANETS[0].sys||s.i===sysReel||liS().s.includes(s.i)||s.bodies.some(j=>plConnu(PLANETS[j]));
+// pendant qu'on dessine, les endroits inconnus perdent leur nom
+function sansNoms(f){const A=[];for(const p of PLANETS)if(!plConnu(p)){A.push([p,p.name,p.desc,p.res]);p.name='Planète inconnue';p.desc='Personne n’a encore raconté cette planète. Va la voir toi-même, ou cherche-la dans l’atlas de la bibliothèque de Balisland !';p.res=[];}
+  for(const s of SYSTEMS)if(!sysConnu(s)){A.push([s,s.name]);s.name='Étoile inconnue';}try{return f();}finally{for(const a of A){a[0].name=a[1];if(a.length>2){a[0].desc=a[2];a[0].res=a[3];}}}}
+{const d=drawMap;drawMap=function(){const a=arguments;return sansNoms(()=>d.apply(this,a));};
+  const r=renderMapInfo;renderMapInfo=function(){const a=arguments,v=sansNoms(()=>r.apply(this,a));if(mapSel>=0&&!plConnu(PLANETS[mapSel])){const E=$('#mapInfo');E.querySelectorAll('.pi-stats dt').forEach(t=>{if(['Vie','À explorer','Lunes'].includes(t.textContent)){t.nextElementSibling.remove();t.remove();}});const q=E.querySelector('.pi-res');if(q)q.remove();}return v;};}
+CONTRACTS.push({id:'carto80',t:'Cartographe',d:'Découvre la moitié de la carte d’une planète',goal:200,val:()=>S.stats.vuMax||0},{id:'lecteur80',t:'Rat de bibliothèque',d:'Lis 5 livres à la bibliothèque de Balisland',goal:5,val:()=>Object.keys(S.stats.livres||{}).length});
+/* --- la bibliothèque de Balisland --- */
+const B80={k:'bibliotheque',x0:90,x1:98,z0:69,z1:76,h:6,door:'N',wall:'brique',trim:'marbre',roof:'ardoise'};B54.push(B80);
+{const o=stamp54;stamp54=function(){const gy=VILLE.y,s=(x,y,z,id)=>{world[idx(x,y,z)]=id;};const NAT=new Set(['rocheRouge','sable','sableRouge','glace','neige','roche','argile','fer','cuivre','cristal','charbon','or','titane'].map(k=>ID[k]).filter(v=>v!=null));
+    // une petite place bien plate : on enlève la colline, quelle que soit la partie, mais jamais un bâtiment
+    for(let z=65;z<=77;z++)for(let x=89;x<=101;x++){if(x>98&&z>68)continue;const v0=world[idx(x,gy+1,z)];if(z<69&&v0&&!NAT.has(v0))continue;for(let y=1;y<gy;y++)if(!world[idx(x,y,z)])s(x,y,z,ID.rocheRouge);
+      for(let y=gy+1,vide=0;y<H&&!(y>gy+14&&vide>5);y++){const v=world[idx(x,y,z)];if(!v)vide++;else{vide=0;if(z>68&&y<=gy+14||NAT.has(v))s(x,y,z,0);}}s(x,gy,z,ID.beton);}
+    const r=o.apply(this,arguments),B=B80,{dx,dz,cz}=b54Door(B);
+    // des livres du sol au plafond sur trois murs, deux rangées au milieu et une table pour lire
+    for(let x=B.x0+1;x<B.x1;x++)for(let y=1;y<=4;y++)s(x,gy+y,B.z1-1,ID.livres);for(const x of [B.x0+1,B.x1-1])for(let z=B.z0+2;z<B.z1-1;z++)for(let y=1;y<=3;y++)if(z!==cz)s(x,gy+y,z,ID.livres);
+    s(B.x0+3,gy+4,B.z1-1,ID.neon);s(B.x1-3,gy+4,B.z1-1,ID.neon);try{cityNav();}catch(e){}return r;};}
+SG_EM.livre=(g,x,y,s)=>{g.fillStyle='#fff6e0';for(const d of [-1,1]){g.beginPath();g.moveTo(x,y-s*.45);g.lineTo(x+d*s*.9,y-s*.65);g.lineTo(x+d*s*.9,y+s*.5);g.lineTo(x,y+s*.7);g.fill();}g.strokeStyle='#8a5a34';g.lineWidth=Math.max(1,s*.1);g.beginPath();g.moveTo(x,y-s*.45);g.lineTo(x,y+s*.7);g.stroke();};
+SG_B.push({k:'bibliotheque',t:'BIBLIOTHÈQUE',s:'Tous les secrets de l’univers',x:94.5,z:69,f:'N',w:4.8,bg:'#5a3a6b',fg:'#ffe9a0',em:'livre',roof:[94.5,73,7.1],y:6.6});
+SG_POT.push({x:100.5,z:66.5,to:['bibliotheque','marche','ecole']});if(SG_POT[0])SG_POT[0].to.push('bibliotheque');
+{const d={id:'biblio',name:'Madame Virgule, bibliothécaire',where:'marche',at:at54(B80,0),perso:'savant',look:{fur:'#e0c8f0',bun:'#5a3a6b',coat:'#fff6e0'},hi:'Chut… Bonjour ! Bienvenue à la bibliothèque. Ici, on trouve les secrets de tout l’univers. Mais les plus beaux, il faut aller les voir soi-même !',
+    lines:['Un livre, c’est comme une fusée : ça t’emmène très loin.','L’atlas des étoiles est mon préféré. Il pèse plus lourd que moi !','Quelqu’un a rendu un livre tout mouillé. Il sentait la biole !','Tu cherches une planète ? Dis-moi son nom, et je te trouve la bonne page.']};NPCS.push(d);NPC_BY[d.id]=d;
+  const t=talkSay;talkSay=function(){const r=t.apply(this,arguments);if(talkNpc&&talkNpc.d.id==='biblio'){const b=document.createElement('button');b.type='button';b.className='btn small primary';b.dataset.a='lire';b.textContent='Lire un livre';b.addEventListener('click',()=>biOpen());$('#talkActs').prepend(b);}return r;};}
+const BI_A={solo:1,addr:'Bibliothèque de Balisland'};let biL=null,biP=0,biG=0,biQ='';
+function biOpen(){biL=null;pcOpen('biblio',BI_A);}
+const biGo=()=>pcGo('biblio',BI_A);
+const LIVRES=[
+ {k:'ville',t:'Balisland, la ville des Ballis',p:['Balisland est au nord de Balis, la planète rouge. Trois quartiers se touchent : les Jardins à l’ouest, le Centre-ville au milieu et le Quartier moderne à l’est.','Au sud du Centre-ville, il y a le quartier des loisirs et les studios de cinéma. La centrale électrique de Volta est derrière le bowling.','Encore plus au sud, derrière la base, une mer orange attend les marins : la mer de Biole. Suis les lampes jusqu’au port !','Quand il y a une panne de courant, toute la ville est dans le noir. Volta connaît la solution. Les pannes sont notées dans ton carnet.']},
+ {k:'etoiles',t:'Petit guide des étoiles et des trous',p:['Il existe des étoiles de toutes les couleurs. Les rouges sont les moins chaudes, et les bleues sont les plus chaudes.','Un trou noir attire tout, même la lumière. Au fond, on dit qu’il n’y a rien… sauf une prison. Pour en sortir, il faut résoudre une théorie.','Un trou de ver est un tunnel. On entre d’un côté, et on ressort dans une autre galaxie, sans dépenser de carburant.','Un trou blanc est le contraire d’un trou noir : il repousse tout ce qui s’approche. Accroche-toi !','Une planète errante n’a pas de soleil. Il y fait toujours nuit et très froid.']},
+ {k:'dessous',t:'Le monde sous nos pieds',p:['Sous presque toutes les planètes, il y a des grottes. Pour y aller, creuse tout droit, jusqu’à percer le fond.','On traverse d’abord la roche profonde, puis les galeries oubliées. Le thorix brille en vert un peu plus bas. Tout au fond, il y a un nid…','Certaines salles sont magnifiques : des forêts de champignons, des lacs qui brillent, des jardins cachés et des géodes géantes.','Pour récolter le thorix et l’ombrix, il faut la Foreuse Mk II.','Perdu dans le noir ? La touche H, ou le bouton pour rentrer, te ramène en haut.']},
+ {k:'araignees',t:'Les araignées géantes',p:['Dix espèces vivent dans les grandes salles. Chacune a sa forme, sa couleur et son pouvoir.','La Tarentular bondit. L’Arakvolt lance des éclairs. La Guetteuse attend au plafond, toute plate : lève les yeux !','Quand on bat une Scindrax, elle se coupe en deux. Garde des forces !','La plus grande est la Tarantrix. Elle est très rare. On raconte qu’il y en a une sous la planète Fournaise.','Un champ de force te protège quand tu as besoin de souffler.']},
+ {k:'mers',t:'Les mers et les océans',p:()=>['Les mers ne sont pas remplies d’eau ! Chacune a son liquide, sa couleur et son effet. La biole de Balis est orange, et on peut la boire.','Plus on descend, plus la pression est forte. Sans protection, il faut vite remonter. Le masque d’oxygène donne de l’air illimité.','Il faut un sous-marin pour aller vraiment profond. Et pour les abysses, un seul engin résiste : le bathyscaphe quantique.'].concat(biPar(Object.keys(MERS).map(i=>{const m=MERS[i];return merMaj(m.n)+(PLANETS[i]?', sur '+PLANETS[i].name:'')+' : '+MER_FX[m.e]+'.';}),4))},
+ {k:'abysses',t:'Voyage dans les abysses',p:['Au fond de quelques océans, il y a une fosse : un grand trou rond et sombre. Elle mène aux abysses.','Il y fait complètement noir. Le sonar dessine ce qui t’entoure, mais seulement un instant. Et quelqu’un peut l’entendre…','Il y a sept paysages, et au cœur de chacun un petit temple avec un coffre. Personne n’a jamais trouvé le bord des abysses.','Le bras mécanique du bathyscaphe attrape les blocs, ouvre les coffres et décroche les créatures qui s’agrippent.']},
+ {k:'chasseurs',t:'Les ruses des chasseurs',p:['Le Lanterneau a une jolie lumière. Ne la suis pas : elle mène à un chasseur caché.','La Spiralune n’a pas d’yeux. Elle fonce là où ton sonar a sonné. Change vite de place !','Une petite lumière toute seule dans le noir ? C’est peut-être le Gobe-nuit. Une algue toute seule ? C’est peut-être le Mille-lampes.','La Voilétoile attend à plat sur le sable, et la Rosace plane au-dessus de toi. Un coup de bras, et elles lâchent prise.','Le Ruban électrique tourne de plus en plus près. Frappe-le avant qu’il se décharge.','Le Colosse se cache dans les algues, et le sonar ne le voit pas. Mais ses bulles le trahissent…','Le Porte-cité est immense et gentil. Près de lui, aucun chasseur n’ose approcher.']},
+ {k:'extra',t:'Les extraterrestres',p:['Sur les planètes extra-bio vivent des extraterrestres très évolués. De temps en temps, ils envoient un vaisseau coloniser une autre planète.','Chaque alerte est notée dans ton carnet, avec le nom de la planète. Elle apparaît alors sur la carte des galaxies.','Pour libérer une planète, il faut détruire ses cœurs de colonie : ce sont les blocs verts qui brillent dans les dômes.','Le pistolet laser est très utile. On l’installe à l’atelier.']},
+ {k:'machines',t:'Le grand livre des machines',p:['La foreuse automatique trouve des minerais toute seule. Le fabricateur se sert dans sa réserve et construit ce que tu choisis.','Toutes les machines ont besoin d’électricité. Les éoliennes et les panneaux solaires en donnent.','L’antimatiérateur change le thorix en antimatière. Elle remplit une fusée, ou elle fait tout disparaître autour d’elle. Recule vite !','Deux plaques de téléportation, et tu passes de l’une à l’autre en un instant.']},
+ {k:'codingbalis',t:'CodingBalis pour les débutants',p:['CodingBalis est le langage des ordinateurs de Balisland. ploc pose un bloc, yop monte, et zum 5 { } répète cinq fois.','kwi veut dire « si ». mok sert à inventer tes propres mots.','Bidul, le petit robot volant, construit ce que tu as programmé.','L’Extracodeur écrit du code tout seul. Il a grandi grâce aux programmeurs de l’Atelier. Ils cherchent toujours de l’aide !']},
+ {k:'legendes',t:'Contes et légendes de l’espace',p:['On raconte qu’un Ballis de pierre marche dans les grottes. Il ne bouge que quand on ne le regarde pas.','On raconte qu’une planète oubliée cache une jungle sous un dôme de verre, et que tous ceux qui y entrent se perdent.','On raconte que, dans une galaxie toute sucrée, les montagnes se mangent.','On raconte que le Porte-cité portait une ville pleine de lumière, et qu’il cherche encore ses habitants.','Est-ce que c’est vrai ? Il n’y a qu’une façon de le savoir : aller voir !']}];
+function biPar(L,n){const r=[];for(let i=0;i<L.length;i+=n)r.push(L.slice(i,i+n).join('\n'));return r;}
+function biLu(k){const L=S.stats.livres=S.stats.livres||{};if(!L[k]){L[k]=1;checkContracts();}}
+SITE_R.biblio=b=>{b.classList.remove('cb-big');
+  if(biL==='atlas'){biAtlas(b);return;}const L=LIVRES.find(l=>l.k===biL);
+  if(L){const p=typeof L.p==='function'?L.p():L.p;biP=Math.max(0,Math.min(p.length-1,biP));pcHead(b,'',L.t,'Page '+(biP+1)+' sur '+p.length,'#c8a0ff');const d=el_('div');d.style.cssText='background:#fff6e0;color:#3a2a1a;border-radius:8px;padding:22px 20px;font:18px/1.6 Georgia,serif;white-space:pre-line;min-height:150px;margin:10px 0';d.textContent=p[biP];b.appendChild(d);
+    if(biP===p.length-1)biLu(L.k);const r=pcRow(b);if(biP>0)r.appendChild(pcBtn('Page d’avant',()=>{biP--;biGo();}));if(biP<p.length-1)r.appendChild(pcBtn('Tourner la page',()=>{biP++;tone(520,.05,'triangle',.03);biGo();},true));r.appendChild(pcBtn('Ranger le livre',()=>{biL=null;biGo();},biP===p.length-1));return;}
+  pcHead(b,'','Bibliothèque de Balisland','Choisis un livre. Chut, on lit !','#c8a0ff');const V=S.stats.livres||{},r0=pcRow(b);r0.appendChild(pcBtn('Le grand atlas des étoiles',()=>{biL='atlas';biQ='';biGo();},true));
+  const r=pcRow(b);for(const l of LIVRES)r.appendChild(pcBtn(esc(l.t)+(V[l.k]?' · lu':''),()=>{biL=l.k;biP=0;biGo();}));};
+// l'atlas : lire la page d'une étoile fait apparaître ses planètes sur la carte
+function biAtlas(b){pcHead(b,'','Le grand atlas des étoiles','Lis la page d’une étoile : ses planètes apparaîtront sur ta carte des galaxies.','#c8a0ff');const L=liS(),f=pcRow(b),i=document.createElement('input');i.type='text';i.maxLength=30;i.placeholder='Nom d’une planète';i.value=biQ;i.setAttribute('aria-label','Chercher une planète');i.style.cssText='font:16px sans-serif;padding:8px;border-radius:6px;border:1px solid #888;min-width:0;flex:1 1 170px';
+  const ch=()=>{biQ=i.value.trim();biGo();};i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ch();if(e.key==='Escape')i.blur();});f.append(i,pcBtn('Chercher',ch,true),pcBtn('Ranger l’atlas',()=>{biL=null;biGo();}));
+  const nu=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),page=(titre,P0)=>{const d=el_('div');d.style.cssText='background:#fff6e0;color:#3a2a1a;border-radius:8px;padding:14px 18px;font:16px/1.5 Georgia,serif;margin:10px 0';d.appendChild(el_('b','',esc(titre)));for(const p of P0)d.appendChild(el_('p','','<b>'+esc(p.name)+'</b> · '+esc(p.label)+(MERS[p.i]?' · '+esc(MERS[p.i].n):'')+'<br>'+esc(p.desc)));b.appendChild(d);};
+  const lire=p=>{if(p.sys>=0){if(!L.s.includes(p.sys))L.s.push(p.sys);}else if(!L.p.includes(p.i))L.p.push(p.i);biLu('atlas');};
+  if(biQ){const q=nu(biQ),R=PLANETS.filter(p=>!p.hid&&!p.sun&&nu(p.name).includes(q)).slice(0,6);if(!R.length)pcP(b,'Aucune planète ne s’appelle comme ça. Vérifie les lettres !');for(const p of R){lire(p);page((p.sys>=0?SYSTEMS[p.sys].name:'Planète errante, sans soleil')+' · '+GALAXIES[p.gal].name,[p]);}return;}
+  const g=pcRow(b);GALAXIES.forEach((G0,k)=>g.appendChild(pcBtn(esc(G0.name),()=>{biG=k;biAtlas.s=-1;biGo();},k===biG)));
+  const s=SYSTEMS[biAtlas.s];if(s&&s.gal===biG){if(!L.s.includes(s.i))L.s.push(s.i);biLu('atlas');page(s.name,s.bodies.map(j=>PLANETS[j]));}
+  const r=pcRow(b);for(const y of SYSTEMS)if(y.gal===biG&&y.bodies.length)r.appendChild(pcBtn(esc(y.name)+(L.s.includes(y.i)?' · lu':''),()=>{biAtlas.s=y.i;biGo();},y.i===biAtlas.s));
+  const e=PLANETS.filter(p=>p.gal===biG&&p.rogue&&!p.hid);if(e.length){const q=pcRow(b);q.appendChild(pcBtn('Les planètes errantes',()=>{biAtlas.s=-2;biGo();},biAtlas.s===-2));if(biAtlas.s===-2){for(const p of e)if(!L.p.includes(p.i))L.p.push(p.i);biLu('atlas');page('Planètes errantes, sans soleil',e);}}}
+biAtlas.s=-1;
+caBadge();
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
