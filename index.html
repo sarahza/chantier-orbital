@@ -16186,7 +16186,7 @@ function nFete(dt,T){clouds.visible=!nDans;const so=nSoir(),v=nVeille();LIT.phas
   nHeure=so?nHeure+dt:0;if(nNuitV()&&nHeure>25&&!nN().vu.arrive&&!nVol)nMinuit();
   for(const n of npcs){if(n.danse&&!(talkOpen&&talkNpc===n)){n.g.position.y=n.y+Math.abs(Math.sin(T*5+n.t))*.3;n.yaw+=dt*(n.y>NOY?.5:1.6);n.g.rotation.y=n.yaw;}if(n.pere){if(so&&nN().vu.arrive&&!nVol&&!n.la){n.la=1;n.x=80.5;n.z=31.5;n.y=NOY;n.yaw=Math.PI;}const la=!so||n.la;n.g.visible=!!la;if(!la&&npcFocus===n)npcFocus=null;}}
   // trop de monde pour un téléphone : on ne dessine que les plus proches
-  if((nCy+=dt)>.35){nCy=0;const m=isTouch?34:60,L=npcs.filter(n=>n.inv!=null).map(n=>[Math.hypot(n.x-pos.x,n.z-pos.z),n]).sort((a,b)=>a[0]-b[0]);L.forEach(([d,n],i)=>{n.g.visible=i<m&&d<70;});}
+  if((nCy+=dt)>.35){nCy=0;if(so&&npcs.some(n=>n.inv!=null&&!(n.x>NHA.x0&&n.x<NHA.x1&&n.z>NHA.z0&&n.z<NHA.z1)))nPhase='';const m=isTouch?34:60,L=npcs.filter(n=>n.inv!=null).map(n=>[Math.hypot(n.x-pos.x,n.z-pos.z),n]).sort((a,b)=>a[0]-b[0]);L.forEach(([d,n],i)=>{n.g.visible=i<m&&d<70;});}
   if(nVol){nVol.t+=dt;const t=nVol.t,a=t*.62;nVol.g.position.set(80.5+Math.sin(a)*21,NOY+13+Math.sin(t*1.3)*1.5,32+Math.cos(a)*14);nVol.g.rotation.y=a-Math.PI/2;if(Math.random()<dt*9){const p=nVol.g.position;puff(p.x,p.y,p.z,NMU[Math.random()*5|0],(Math.random()-.5)*2,-1,(Math.random()-.5)*2,2.4,.4);}if(t>34){nVol.g=nJette(nVol.g);nVol=null;const n=npcs.find(n=>n.pere);if(n){n.la=1;n.x=80.5;n.z=31.5;n.yaw=Math.PI;}_toast80('Le Père Noël se pose devant le sapin. Va lui dire bonjour !',5000,true);}}}
 function nMinuit(){const n=nN();n.vu.arrive=1;S.stats.veillee=(S.stats.veillee||0)+1;bigText('Joyeux Noël !',4);[523,659,784,1046,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.6,'triangle',.06,1),i*190));if(nDans)for(let i=0;i<6;i++)setTimeout(()=>confetti(pos.x+(Math.random()-.5)*10,pos.y+3,pos.z-4+(Math.random()-.5)*8,16),i*450);if(!nVol){const B=nBat();nBus(B.t(0,-1,0));nBonh(B.t(0,.5,.6),.01);const g=B.fin(),p=makeNpcModel(NSP.perenoel.look);p.scale.setScalar(.95);p.position.set(0,-.1,.7);g.add(p);scene.add(g);nVol={g,t:0};}_toast80('La nuit est tombée ! Le Père Noël entre dans la grande salle, sur son traîneau volant !',7000,true);carnet('l','La veille de Noël','Le Père Noël a fait le tour de la grande salle sur son traîneau, tiré par deux cornuages.');save(true);}
 {const o=clearChunks;clearChunks=function(){nVol&&(nJette(nVol.g),nVol=null);nVk=nPk=nDk='?';nVi=nJette(nVi);nGr=nJette(nGr);nPl=nJette(nPl);nDg=nJette(nDg);return o.apply(this,arguments);};
@@ -16514,6 +16514,23 @@ SITE_R.fete9choco=b=>{pcHead(b,'','Le chocolat chaud de Cacaotte','C’est gratu
 const F9FF=[['Boule','rond'],['Étoile','etoile'],['Cœur','coeur'],['Spirale','spirale'],['Ballis','ballis']];let f9F2=[0,0];
 SITE_R.fete9feu=b=>{pcHead(b,'','Les feux d’artifice','Regarde en l’air !',NP);f9Rang(b,'La forme',F9FF.map(q=>q[0]),f9F2[0],i=>{f9F2[0]=i;});f9Rang(b,'La couleur',[...f9CN,'Arc-en-ciel'],f9F2[1],i=>{f9F2[1]=i;});const go=()=>{setTimeout(()=>{F9.voir=8;},0);closeTalk();yaw=Math.PI;pitch=.66;F9.voir=8;f9Ok('feu');};pcRow(b,pcBtn('Allumer la mèche',()=>{go();f9Feu(F9FF[f9F2[0]][1],f9F2[1],92.5,138);},true),pcBtn('Le grand bouquet',()=>{go();for(let i=0;i<14;i++)setTimeout(()=>{if(f9Ici())f9Feu(F9FF[i%5][1],i%9,81+Math.random()*23,134+Math.random()*14);},i*430);}));};
 let f9LC=7;SITE_R.fete9lant=b=>{pcHead(b,'','Les lanternes à vœux','Fais un vœu dans ta tête. Chut, ne le dis pas !',NO);f9Rang(b,'Sa couleur',f9CN,f9LC,i=>{f9LC=i;});pcRow(b,pcBtn('La laisser s’envoler',()=>{closeTalk();yaw=Math.PI;pitch=.35;F9.voir=7;f9Lant(f9LC,78.5,108);for(let i=0;i<6;i++)setTimeout(()=>{if(f9Ici())f9Lant(Math.random()*8|0,72+Math.random()*14,109+Math.random()*7);},900+i*800);f9N([523,659,784,988,1175],.045,260);f9Ok('lanterne');_toast80('Ta lanterne s’envole… et les Ballis lâchent les leurs avec toi.',5000,true);},true));};
+
+/* ================= Version 91 : le jeu prévient quand une nouvelle version est en ligne ================= */
+const VERSION=91,VRS={dit:0,t:0};
+const VRB=(()=>{const b=document.createElement('button');b.type='button';b.id='vrsBtn';b.hidden=true;b.textContent='Nouvelle version : recharger le jeu';
+  b.style.cssText='position:fixed;top:calc(176px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;border:2px solid #ffd23a;background:rgba(30,60,40,.95);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation';
+  for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
+  b.addEventListener('click',e=>{e.stopPropagation();b.disabled=true;b.textContent='Je recharge…';try{if(started&&S)save(true);}catch(x){console.error('sauvegarde',x);}setTimeout(()=>{location.href=location.pathname+'?v='+Date.now().toString(36);},250);});
+  document.body.appendChild(b);return b;})();
+// la page en ligne est-elle plus récente que celle-ci ? On compare seulement leurs dates.
+const vrsPlus=(ici,la)=>isFinite(ici)&&isFinite(la)&&la-ici>30000;
+async function vrsVoir(){if(VRS.dit||!/^https:$/.test(location.protocol)||performance.now()-VRS.t<6e4&&VRS.t)return;VRS.t=performance.now();
+  try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});if(r.ok&&vrsPlus(Date.parse(document.lastModified),Date.parse(r.headers.get('last-modified'))))VRS.dit=1;}catch(e){}}
+setInterval(()=>{const v=!!VRS.dit&&!DRM&&!(started&&playing&&uiOpen());if(VRB.hidden===v)VRB.hidden=!v;},500);
+setTimeout(vrsVoir,4000);setInterval(vrsVoir,24e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vrsVoir();});
+// le numéro de la version, en bas de l'écran de départ et dans les Réglages
+{const p=document.createElement('p');p.id='vrsNum';p.textContent='Version '+VERSION;p.style.cssText='margin:2px 0 6px;font:600 13px system-ui,sans-serif;opacity:.7';$('#ovEyebrow').after(p);
+  const r=regRender;regRender=function(){const v=r.apply(this,arguments),B=RW.querySelector('#rwBody');if(B){const q=document.createElement('p');q.textContent='Version '+VERSION+' du jeu';q.style.cssText='opacity:.75;font-size:13px;margin:12px 0 0';B.append(q);}return v;};}
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
