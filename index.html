@@ -820,6 +820,8 @@ blk('lv13','Livre',{hard:.5,color:'#8a5a34',cat:2,hard:.15,t:241});
 blk('lv14','Livre',{hard:.5,color:'#8a5a34',cat:2,hard:.15,t:241});
 blk('sapinN','Sapin de Noël',{hard:.5,color:'#2f8a3f',cat:2,hard:.2});
 blk('decoN','Carton de Noël',{hard:.5,color:'#b08a54',cat:2,pass:true,hard:.1});
+blk('buche','Bûche aux étoiles',{hard:.5,color:'#6b3b22',cat:2,hard:.1,food:70,dish:1});
+blk('biscuit','Biscuit étoile',{hard:.5,color:'#f0c888',cat:2,hard:.1,food:25,dish:1});
 const OPAQ=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)OPAQ[i]=BLOCKS[i].cat===0?1:0;
 const SOLID=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)SOLID[i]=BLOCKS[i].liq||BLOCKS[i].pass?0:1;
 const GONE=new Set(['moquette','papierPeint','plafond','neonBR','caisse','sortie','moquetteBleue','papierFete','lampeRouge','amande','tuyau','carrelage','murBlanc',
@@ -1202,7 +1204,7 @@ const atlas=document.createElement('canvas');atlas.width=TS*ACOLS;atlas.height=T
   T('foreuseT',mc('#1a5a44',(x,y)=>y<4?((x+y)%4<2?'#12201c':'#3affb0'):y>5&&Math.abs(x-7.5)<(14-y)*.55?(y%2?'#c8ffe8':'#3affb0'):null));
   // version 76 : la mer
   T('livres',(x,y)=>y>13?(y===14?'#a8784a':'#7a5230'):y===0?'#8a5f38':x===0||x===15?'#6b4426':(x*3+y*5)%7===0?'#33210f':'#3c2814');
-  T('livrePose',()=>null);T('sapinN',()=>null);T('decoN',()=>null);
+  T('livrePose',()=>null);T('sapinN',()=>null);T('decoN',()=>null);T('buche',(x,y)=>y<4||y>12?((x+y)%5?'#fff4f8':'#e8dcec'):x<3||x>12?(Math.abs(y-8)<2?'#8a5a34':'#e8c088'):(x*5+y*3)%13===0?['#ffd23a','#ff4f5a','#5adf6a'][(x+y)%3]:y%3?'#6b3b22':'#5a3018');T('biscuit',(x,y)=>{const u=x-7.5,v=y-7.8,d=Math.hypot(u,v),a=Math.cos(5*Math.atan2(u,-v));return d<5+a*2.2?((x*3+y*7)%11===0?'#ff4f5a':(x*5+y)%9===0?'#ffffff':'#f0c888'):d<6+a*2.2?'#c88a48':'#fff4f8';});
   T('algue',(x,y)=>{const c=7.5+Math.sin(y*.785)*2.2,d=Math.abs(x-c),f=y%8<4?x-c:c-x;if(d<1.6)return d<.8?'#5abf9a':'#3a8a70';if(f>0&&f<6-(y%4)*1.3)return (x+y)%3?'#2a6a58':'#357f6a';});
   T('mer',(x,y)=>(x+y*3)%7?'#ff9a2e':'#ffc070');T('vedette',mc('#7ac8f0',(x,y)=>y>8&&y<13&&x>12-y&&x<15?(y===9?'#e8402f':'#f4f6f8'):y>5&&y<9&&x>6&&x<11?'#bfe6ff':null));
   T('sousMarin',mc('#1a3a5a',(x,y)=>y>6&&y<12&&x>1&&x<14?(x<5?'#bfefff':(x%4===2&&y===9)?'#fff6c0':'#2aa8a0'):y>3&&y<7&&x>6&&x<10?'#ffb52e':null));T('bathy',mc('#1a1040',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<3.4?'#bfefff':d<5?'#5a3ab0':d<6.4&&(x+y)%3===0?'#c86bff':null;}));T('perle',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<5.5?(Math.hypot(x-5.5,y-5.5)<1.8?'#ffffff':(x+y)%3?'#e8dcff':'#f8f0ff'):(x+y)%2?'#3a3a5a':'#2c2c4a';});
@@ -9263,7 +9265,7 @@ $('#kitX').addEventListener('click',kitClose);$('#kitBook').addEventListener('cl
 setInterval(()=>{if(kitShown()&&!talkOpen){K=null;kit.w.hidden=true;}},200);
 // la cuisinière ouvre maintenant la vraie cuisine
 function openCook(x,y,z,msg){kitOpen(x,y,z);}
-const kHave=k=>S.mode==='libre'?99:(S.inv[ID[k]]||0);
+const kHave=k=>S.mode==='libre'||nKui()?99:(S.inv[ID[k]]||0);
 const kCan=r=>Object.entries(r.ing).every(([k,q])=>kHave(k)>=q);
 const kStars=n=>n>0?'★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(3-n)+'</span>':'<span class="dim">pas encore cuisiné</span>';
 function kitBook(msg){K=null;$('#kitT').textContent='La cuisine de Ballis · livre de recettes';const b=$('#kitBody');b.innerHTML='';S.cuis=S.cuis||{best:{}};S.cuis.best=S.cuis.best||{};
@@ -9271,13 +9273,13 @@ function kitBook(msg){K=null;$('#kitT').textContent='La cuisine de Ballis · liv
   const grid=el_('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px';b.appendChild(grid);
   for(const r of KREC){const B=BLOCKS[ID[r.key]];if(!B)continue;const ok=kCan(r),c=el_('div');c.style.cssText='border:1px solid var(--rule);border-radius:10px;padding:8px;display:grid;gap:6px;background:#0a0e17';
     c.innerHTML='<div style="display:flex;gap:8px;align-items:center"><img alt="" src="'+(ICONS[ID[r.key]]||'')+'" style="width:40px;height:40px;image-rendering:pixelated"><div><b>'+esc(B.name)+'</b> <span class="dim">(×'+r.n+')</span><div style="color:#ffd23a;font-size:15px">'+kStars(S.cuis.best[r.key]||0)+'</div></div></div>'+
-      '<div style="font-size:13px">'+Object.entries(r.ing).map(([k,q])=>{const h=kHave(k);return '<span style="color:'+(h>=q?'var(--ok)':'#ff8a8a')+'">'+q+' '+esc(kNoArt(k))+'</span>'+(S.mode==='libre'?'':' <span class="dim">('+h+')</span>');}).join(' · ')+'</div>'+
-      '<div class="dim" style="font-size:12px">'+r.st.length+' étapes : '+r.st.map(s=>({laver:'laver',eplucher:'éplucher',couper:'couper',verser:'verser',melanger:'mélanger',etaler:'étaler',garnir:'garnir',cuire:'cuire',four:'four',dresser:'servir'})[s.k]).filter((x,i,a)=>a.indexOf(x)===i).join(', ')+'</div>';
+      '<div style="font-size:13px">'+Object.entries(r.ing).map(([k,q])=>{const h=kHave(k);return '<span style="color:'+(h>=q?'var(--ok)':'#ff8a8a')+'">'+q+' '+esc(kNoArt(k))+'</span>'+(S.mode==='libre'||nKui()?'':' <span class="dim">('+h+')</span>');}).join(' · ')+'</div>'+
+      '<div class="dim" style="font-size:12px">'+r.st.length+' étapes : '+r.st.map(s=>({laver:'laver',eplucher:'éplucher',couper:'couper',verser:'verser',melanger:'mélanger',etaler:'étaler',garnir:'garnir',cuire:'cuire',four:'four',dresser:'servir',rouler:'rouler',emporte:'découper',decor:'décorer'})[s.k]).filter((x,i,a)=>a.indexOf(x)===i).join(', ')+'</div>';
     const row=el_('div');row.style.cssText='display:flex;gap:6px';const go=pcBtn('Cuisiner',()=>kitStart(r),ok,!ok);go.style.flex='1';row.appendChild(go);
     const q=pcBtn('Vite',()=>kitQuick(r),false,!ok);q.title='Cuisiner en un clic, sans les petits jeux';row.appendChild(q);c.appendChild(row);grid.appendChild(c);}}
 function kitQuick(r){if(!kCan(r))return;kUse(r);const nm=BLOCKS[ID[r.key]].name;addInv(ID[r.key],r.n);renderHotbar();S.stats.cooked=(S.stats.cooked||0)+r.n;
   tone(784,.1,'triangle',.05);setTimeout(()=>tone(1046,.16,'triangle',.05),110);cityLog('Ballis a cuisiné : '+nm.toLowerCase()+'.',null);checkContracts();kitBook('C’est prêt : '+r.n+' × '+nm.toLowerCase()+' ! (G pour manger)');}
-function kUse(r){if(S.mode==='libre')return;for(const [k,q] of Object.entries(r.ing))S.inv[ID[k]]=Math.max(0,(S.inv[ID[k]]||0)-q);renderHotbar();}
+function kUse(r){if(S.mode==='libre'||nKui())return;for(const [k,q] of Object.entries(r.ing))S.inv[ID[k]]=Math.max(0,(S.inv[ID[k]]||0)-q);renderHotbar();}
 
 /* --- une partie de cuisine : les étapes les unes après les autres --- */
 function kitStart(r){if(!kCan(r)){kitBook('Il te manque des ingrédients !');return;}
@@ -9422,7 +9424,7 @@ function kBg(g){g.fillStyle='#f4e8d8';g.fillRect(0,0,640,400);g.fillStyle='#e8d8
 function kBoard(g){g.fillStyle='#d8a868';g.fillRect(110,110,420,230);g.fillStyle='#c89858';g.fillRect(110,330,420,10);g.fillStyle='#e8b878';g.fillRect(118,118,404,8);}
 // la boucle d'animation et la souris
 (function kLoop(){requestAnimationFrame(kLoop);if(!K||!kitShown())return;const now=performance.now(),dt=Math.min(.05,(now-K.last)/1000);K.last=now;K.t+=dt;const g=kit.g;
-  try{if(K.end){K.end.t+=dt;kBg(g);kBoard(g);g.fillStyle='#ffffff';g.beginPath();g.ellipse(KC.x,KC.y+10,180,120,0,0,6.3);g.fill();g.imageSmoothingEnabled=false;const im=kImg(K.r.key);if(im&&im.complete)g.drawImage(im,KC.x-90,KC.y-80,180,180);
+  try{if(K.end){K.end.t+=dt;kBg(g);kBoard(g);g.fillStyle='#ffffff';g.beginPath();g.ellipse(KC.x,KC.y+10,180,120,0,0,6.3);g.fill();g.imageSmoothingEnabled=false;const im=K.fin?(K.fin(g),null):kImg(K.r.key);if(im&&im.complete)g.drawImage(im,KC.x-90,KC.y-80,180,180);
       g.fillStyle='#ffd23a';g.font='bold 48px sans-serif';g.textAlign='center';g.fillText('★'.repeat(K.end.st),KC.x,70);g.textAlign='left';if(Math.random()<dt*20)kPuff(kRnd(60,580),kRnd(20,120),pick(['#ffd23a','#ff4fd8','#4ab0ff','#74e0b5']),2,{g:200,s:6});}
     else if(K.step){if(K.step.update)K.step.update.call(K.step,dt);K.step.draw(g,K.t);}
     for(const p of K.P){p.t+=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;g.globalAlpha=Math.max(0,1-p.t/p.life);g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s);}g.globalAlpha=1;K.P=K.P.filter(p=>p.t<p.life);}
@@ -9442,7 +9444,7 @@ SITE_R.recettes=b=>{pcHead(b,'','Les recettes de Grand-mère','« Une bonne cuis
   S.cuis=S.cuis||{best:{}};for(const r of KREC){const B=BLOCKS[ID[r.key]];if(!B)continue;const ok=kCan(r);
     pcCard(b,'<b>'+esc(B.name)+'</b> (×'+r.n+') · <span style="color:#ffd23a">'+kStars((S.cuis.best||{})[r.key]||0)+'</span> · '+(ok?'tu as tout !':'il te manque quelque chose')+'<br>'+
       Object.entries(r.ing).map(([k,q])=>q+' '+esc(kNoArt(k))+' <span class="dim">(tu en as '+(S.mode==='libre'?'∞':(S.inv[ID[k]]||0))+')</span>').join(' · ')+'<br><span class="dim">'+
-      r.st.map((s,j)=>(j+1)+'. '+({laver:'laver '+kName(s.i),eplucher:'éplucher '+kName(s.i),couper:'couper '+kName(s.i)+' en '+s.n,verser:'verser '+kName(s.i),melanger:'mélanger',etaler:'étaler la pâte',garnir:'garnir',cuire:s.i==='poele'?'cuire à la poêle':'cuire dans la casserole',four:'cuire au four',dresser:'servir'})[s.k]).join(' · ')+'</span>');}};
+      r.st.map((s,j)=>(j+1)+'. '+({laver:'laver '+kName(s.i),eplucher:'éplucher '+kName(s.i),couper:'couper '+kName(s.i)+' en '+s.n,verser:'verser '+kName(s.i),melanger:'mélanger',etaler:'étaler la pâte',garnir:'garnir',cuire:s.i==='poele'?'cuire à la poêle':'cuire dans la casserole',four:'cuire au four',dresser:'servir',rouler:'rouler',emporte:'découper des étoiles',decor:'décorer'})[s.k]).join(' · ')+'</span>');}};
 // les Ballis parlent de la cuisine
 Object.assign(CH_DICO,{cuisine:'La cuisine, c’est l’art de faire des bons plats ! À la cuisinière, tu peux laver, éplucher, couper, mélanger et cuire toi-même.',
   carotte:'Une carotte, c’est un légume orange tout croquant qui pousse dans la terre. On peut la couper en rondelles !',courgette:'Une courgette, c’est un long légume vert. Coupée en rondelles et cuite à la poêle, c’est délicieux !',
@@ -16111,6 +16113,8 @@ function stampNoel(){const s=(x,y,z,k)=>{if(x>=0&&y>0&&z>=0&&x<W&&y<H&&z<D)world
   for(const x of NTAB)for(let z=NT0;z<=NT1;z++)for(const a of [0,1])s(x+a,Y,z,(z-NT0)%4===2?'rubis':'planche');
   for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++)s(74+a,Y,51+c,a||c?'planche':'dore');
   for(const x of [x0,x1]){const d=x===x0?1:-1;for(let z=27;z<=37;z++)for(let y=Y;y<=Y+6;y++){const f=z>28&&z<36&&y<Y+4;s(x+d,y,z,f?(y===Y?'lanterne':(z*3+y)%4===0?'pyrix':'graphite'):'pierreAncienne');if(!f)s(x+2*d,y,z,'pierreAncienne');}}
+  // la cuisine ouverte à tous, à droite de l'entrée
+  for(let x=85;x<=90;x++){s(x,Y,52,x===86||x===89?'cuisiniere':'planche');s(x,Y+5,52,x%2?'neonBR':'dore');}s(85,Y+1,52,'farine');s(87,Y+1,52,'chocolat');s(88,Y+1,52,'lait');for(const x of [84,91])for(let y=0;y<6;y++)s(x,Y+y,52,'bois');
   // la scène des musiciens
   for(let z=13;z<=21;z++)for(let x=94;x<=107;x++)s(x,Y,z,'planche');for(let x=94;x<=107;x+=3)s(x,Y,22,'neonRose');s(95,Y+1,14,'enceinte');s(106,Y+1,14,'enceinte');
   // un balcon de chaque côté, avec son escalier
@@ -16133,7 +16137,7 @@ function nPlanete(){const so=nSoir(),k=PI_CUR===NOELP&&!DRM?'p'+(nJour()?1:0)+so
   if(nJour()){const T=B.t(66,Y,63,-Math.PI/2);nBus(T);nStand(B.t(96,Y,63,Math.PI));const Q=[[58,64],[58,76],[58,92],[70,96],[86,100],[102,98],[104,76],[102,62]];Q.forEach(([x,z],i)=>{const T=B.t(x+.5,Y,z+.5);for(let k=0;k<6;k++)T.b(.4,.8,.4,k%2?NBL:NR,0,.4+k*.8,0);nEtoile(T,0,5.3,0,.5,NO,3);const n=Q[i+1];if(n)nFil(B,[x+.5,Y+4.7,z+.5],[n[0]+.5,Y+4.7,n[1]+.5],16,1.1);nSapin(B.t(x+(x<80?-3:3),Y,z,i),{v:i%6,g:1+i%4,b:1+i%5,t:1+i%5,n:1},3.4+i%3);nCadeau(B,x+1.4,Y,z+.6,.8,NMU[i%5],NMU[(i+2)%5]);});}
   // le plat de chacun, posé devant sa place
   if(so){const L=nInvites();L.forEach((d,i)=>{const p=nPlace(i);nPlat(d)[1](B.t(p[2],Y+1,p[3],nH(d.id)%6));});}
-  nPl=B.fin();nN().table.forEach((id,i)=>{const m=bkCube(id);m.scale.setScalar(.5);m.position.set(73.6+i%3*.9,Y+1.27,50.6+(i/3|0)*.9);nPl.add(m);});scene.add(nPl);}
+  nPl=B.fin();nN().table.forEach((id,i)=>{const m=nPlatM(id)||bkCube(id);m.scale.setScalar(.5);m.position.set(73.6+i%3*.9,Y+1.27,50.6+(i/3|0)*.9);nPl.add(m);});scene.add(nPl);}
 // toutes les places à table : [x, z, plat x, plat z]
 const nPlace=i=>{const n=4*2*11,k=(i*17)%n,t=k>>1&3,c=k&1,r=k>>3;return[NTAB[t]+(c?2.75:-.75),NT0+.6+r*1.9,NTAB[t]+(c?1.5:.5),NT0+.6+r*1.9];};
 const nInvites=()=>NPCS.filter(d=>d.id!=='perenoel');
@@ -16173,12 +16177,12 @@ function nSeconde(j){nVille();nPlanete();nPoses();if(S.colonies&&S.colonies[NOEL
   if(j&&n.vu.j!==j){n.vu.j=j;const t=j===24?['C’est la veille de Noël !','Toute la ville et les trois colonies sont parties sur la planète Noël. Le traîneau-bus t’attend sur la place de Balisland, près de la fontaine. Ce soir, grande veillée !']:j===25?['Joyeux Noël, Ballis !',n.ouv.length<4?'Tes cadeaux t’attendent sous le grand sapin, sur la place de Balisland. Va aussi voir les enfants !':'Va voir les enfants sur la place : ils sont fous de joie !']:n.vu.a?[24-j===1?'Demain, c’est la veille de Noël !':'Plus que '+(24-j)+' jours avant la veille de Noël','Les Ballis achètent leur sapin et décorent leur maison.'+(n.let?'':' N’oublie pas ta lettre au Père Noël : la boîte est sur la place de Balisland.')]:['Noël arrive à Balisland !','Les Ballis décorent leurs maisons, et chacun a eu une drôle d’idée ! Sur la place, il y a Épinette et ses sapins, une boîte pour écrire au Père Noël, et un traîneau-bus pour la planète Noël.'];
     n.vu.a=1;_toast80(t[0]+' '+t[1],10000,true);carnet('l',t[0],t[1]);[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.4,'sine',.05,1),i*140));save(true);}
   if(j&&n.let&&!n.let.rep&&(S.cal.d>n.let.j||Date.now()-n.let.t>18e4||Date.now()<n.let.t)){n.let.rep=1;_toast80('Le Père Noël t’a répondu ! Sa lettre est dans la boîte, sur la place de Balisland.',7000,true);carnet('l','Une lettre du Père Noël','Il t’a répondu ! Va voir la boîte aux lettres, sur la place de Balisland.');save(true);}
-  if(nSoir()&&PI_CUR!==NOELP&&!n.vu.cloche){n.vu.cloche=1;for(let i=0;i<4;i++)setTimeout(()=>tone(392,1.4,'sine',.06,1),i*700);_toast80('La fête de la veille de Noël commence ! Le traîneau-bus t’attend sur la place de Balisland.',9000,true);carnet('l','La fête commence !','Tout le monde est dans la grande salle de la planète Noël. Le Père Noël arrive quand la nuit est tombée.');save(true);}
+  if(nSoir()&&PI_CUR!==NOELP&&!DRM&&!n.vu.cloche){n.vu.cloche=1;for(let i=0;i<4;i++)setTimeout(()=>tone(392,1.4,'sine',.06,1),i*700);_toast80('La fête de la veille de Noël commence ! Le traîneau-bus t’attend sur la place de Balisland.',9000,true);carnet('l','La fête commence !','Tout le monde est dans la grande salle de la planète Noël. Le Père Noël arrive quand la nuit est tombée.');save(true);}
   if(nPassee()&&n.an&&n.let&&n.ouv.length<4&&!n.vu.fin){n.vu.fin=1;_toast80('Le facteur t’apporte les cadeaux de Noël que tu n’avais pas ouverts !',6000,true);pcOpen('noelCadeaux',{solo:1,addr:'Tes cadeaux'});}}
 // la fête, sur la planète Noël
 function nFete(dt,T){clouds.visible=!nDans;const so=nSoir(),v=nVeille();LIT.phase=v?nPhaseV():S.cal.ph;
   const ph=v?so?'soir':'jour':'calme';if(ph!==nPhase){const av=nPhase;nPhase=ph;for(const n of npcs)if(n.inv!=null){if(so){const p=nPlace(n.inv);n.x=p[0];n.z=p[1];n.y=NOY;n.sw=n.sw||n.walk;n.walk=null;n.yaw=p[2]>p[0]?-Math.PI/2:Math.PI/2;if(n.nObj)n.nObj.visible=false;if(n.inv%6===5){const a=n.inv*.7;n.x=80.5+Math.cos(a)*6.5;n.z=39+Math.sin(a)*6;n.danse=1;}if(n.d.id==='musicien'||n.d.id==='pilote'){n.x=n.d.id==='pilote'?103:99;n.z=17.5;n.y=NOY+1;n.danse=1;}}else{n.danse=0;n.y=NOY;const z=NZ[n.inv%NZ.length];n.x=z[0]+.5;n.z=z[1]+.5;n.walk=n.sw||n.walk;if(n.nObj)n.nObj.visible=true;}}
-    if(av&&so){for(let i=0;i<5;i++)setTimeout(()=>tone(392,1.4,'sine',.07,1),i*700);_toast80('Les cloches sonnent ! Tout le monde entre dans la grande salle, avec ce qu’il a préparé. Tu peux poser quelque chose sur la petite table, près de l’entrée.',9000,true);}}
+    if(av&&so){for(let i=0;i<5;i++)setTimeout(()=>tone(392,1.4,'sine',.07,1),i*700);_toast80('Les cloches sonnent ! Tout le monde entre dans la grande salle, avec ce qu’il a préparé. Toi aussi, prépare un plat ! La cuisine est à droite de l’entrée, et la petite table à gauche.',9000,true);}}
   nHeure=so?nHeure+dt:0;if(nNuitV()&&nHeure>25&&!nN().vu.arrive&&!nVol)nMinuit();
   for(const n of npcs){if(n.danse&&!(talkOpen&&talkNpc===n)){n.g.position.y=n.y+Math.abs(Math.sin(T*5+n.t))*.3;n.yaw+=dt*(n.y>NOY?.5:1.6);n.g.rotation.y=n.yaw;}if(n.pere){if(so&&nN().vu.arrive&&!nVol&&!n.la){n.la=1;n.x=80.5;n.z=31.5;n.y=NOY;n.yaw=Math.PI;}const la=!so||n.la;n.g.visible=!!la;if(!la&&npcFocus===n)npcFocus=null;}}
   // trop de monde pour un téléphone : on ne dessine que les plus proches
@@ -16190,16 +16194,16 @@ function nMinuit(){const n=nN();n.vu.arrive=1;S.stats.veillee=(S.stats.veillee||
 /* --- voyager en traîneau-bus --- */
 function nBusGo(ou,la){if(profBusy||warp||DRM||sleeping||inShip)return;const vers=ou!=null?ou:PI_CUR===NOELP?0:NOELP;profBusy=true;sleeping=true;clearInputs();const f=$('#sleepFade');f.style.opacity=1;[660,880,1175].forEach((q,i)=>setTimeout(()=>tone(q,.5,'sine',.05,1.3),i*160));
   setTimeout(()=>{try{S.pedits[PI_CUR]=planetEditsArray();for(const q of fallers)scene.remove(q.o);fallers.length=0;endEvent();clearMeteors();clearChunks();enterPlanet(vers);clearMining();lavaT=-9;shipM.visible=true;parkShip();inShip=false;if(vers)[pos.x,pos.y,pos.z,yaw]=[80.5,NOY+.02,64.5,0];else[pos.x,pos.y,pos.z,yaw]=[72.5,VILLE.y+1.02,22.4,Math.PI/2];if(la)[pos.x,pos.y,pos.z,yaw]=la();pitch=.05;vel.x=vel.y=vel.z=0;setSafe();markAll(pos.x,pos.y,pos.z);S.visited[vers]=1;save(true);}catch(e){console.error('traîneau',e);}
-    setTimeout(()=>{f.style.opacity=0;sleeping=false;profBusy=false;if(la)_toast80('Te voilà devant l’étal d’Épinette ! '+(isTouch?'Touche « Agir »':'Appuie sur U')+' pour lui parler.',7000,true);else if(vers)_toast80(nSoir()?'La veillée a commencé ! Tout le monde est dans la grande salle, juste devant toi.':nVeille()?'Tout Balisland est là, et les colonies aussi ! La fête commence à '+nHTxt(nDebut())+', une heure avant la nuit, dans la grande salle.':'La grande salle se prépare pour la veille de Noël. En attendant, l’atelier du Père Noël est ouvert : c’est le grand bâtiment orange, à gauche.',9000,true);},350);},600);}
+    setTimeout(()=>{f.style.opacity=0;sleeping=false;profBusy=false;if(la)_toast80('Te voilà devant l’étal d’Épinette ! '+(isTouch?'Touche « Agir »':'Appuie sur U')+' pour lui parler.',7000,true);else if(vers)_toast80(nSoir()?'La veillée a commencé ! Tout le monde est dans la grande salle, juste devant toi.':nVeille()?'Tout Balisland est là, et les colonies aussi ! La fête commence à '+nHTxt(nDebut())+', une heure avant la nuit. En attendant, prépare ton plat dans la cuisine de la grande salle, à droite de l’entrée !':'La grande salle se prépare pour la veille de Noël. En attendant, l’atelier du Père Noël est ouvert : c’est le grand bâtiment orange, à gauche.',9000,true);},350);},600);}
 /* --- ce qu'on peut faire, sans menu : la boîte, le traîneau, la table, les sapins --- */
 function nPres(){if(inShip||ride||DRM||!S)return null;const j=nJour(),d=(x,z,r)=>Math.hypot(pos.x-x,pos.z-z)<r,s=target&&target.id===ID.sapinN;
   if(PI_CUR===0&&j&&Math.abs(pos.y-VILLE.y-1)<4){if(d(66.5,15.2,2.3))return[nN().let&&nN().let.rep===1?'lire la lettre du Père Noël':'ouvrir la boîte aux lettres du Père Noël',()=>nOuvre('noelLettre','La boîte aux lettres')];if(d(73,25.3,2.6))return['monter dans le traîneau-bus, pour la planète Noël',nBusGo];if(j===25&&d(68.5,20.5,5.4)&&nN().ouv.length<4)return['ouvrir tes cadeaux',()=>nOuvre('noelCadeaux','Tes cadeaux')];}
-  if(PI_CUR===NOELP){if(j&&d(66,63,2.8))return['monter dans le traîneau-bus, pour rentrer à Balisland',nBusGo];if(d(28,72.5,4.2)&&pos.x<38)return['préparer les cadeaux des enfants',()=>nOuvre('noelAtelier','L’atelier du Père Noël')];if(nSoir()&&d(74.5,51.5,3)){const h=handItem();return h&&!LVS.has(h)&&nN().table.length<9?['poser « '+BLOCKS[h].name+' » sur la table',()=>nApporte(h)]:['regarder la table (prends quelque chose en main pour l’apporter)',()=>_toast80('Prends un gâteau, un fruit ou ce que tu veux dans ta barre, puis pose-le ici !',4500)];}}
+  if(PI_CUR===NOELP){if(j&&d(66,63,2.8))return['monter dans le traîneau-bus, pour rentrer à Balisland',nBusGo];if(d(28,72.5,4.2)&&pos.x<38)return['préparer les cadeaux des enfants',()=>nOuvre('noelAtelier','L’atelier du Père Noël')];if(nVeille()&&d(74.5,51.5,3)){const h=nPlatSac(),pl=nN().table.length>=9;return h&&!pl?['poser « '+BLOCKS[h].name+' » sur la table',()=>nApporte(h)]:['regarder la table de la fête',()=>_toast80(pl?'La petite table est pleine ! Merci pour tout ce que tu as apporté.':'Prépare d’abord un plat ! La cuisine est juste en face, de l’autre côté de l’entrée. Les ingrédients sont gratuits.',5500)];}}
   if(s)return[j===25&&nN().ouv.length<4?'ouvrir tes cadeaux':'décorer ce sapin',()=>j===25&&nN().ouv.length<4?nOuvre('noelCadeaux','Tes cadeaux'):nOuvre('noelSapin','Ton sapin')];
   if(!npcFocus&&handItem()===ID.decoN)return['choisir une décoration dans le carton',()=>nOuvre('noelCarton','Le carton de Noël')];return null;}
 const nOuvre=(s,a)=>{if(s==='noelSapin')nSk=nCle(target.x,target.y,target.z);pcOpen(s,{solo:1,addr:a});};
 {const h=friendPrompt;friendPrompt=function(){const p=npcFocus&&lvPnj()?null:nPres();return p?nA()+' : '+p[0]:h.apply(this,arguments);};const o=useAction;useAction=function(){const p=npcFocus&&lvPnj()?null:nPres();if(p){p[1]();return;}return o.apply(this,arguments);};}
-function nApporte(id){const n=nN();if(S.mode!=='libre')S.inv[id]--;n.table.push(id);renderHotbar();S.stats.noelPlat=(S.stats.noelPlat||0)+1;confetti(74.5,NOY+1.5,51.5,14);tone(880,.12,'triangle',.05);const w=pick(npcs.filter(q=>q.inv!=null));_toast80((w?w.d.name:'Tout le monde')+' : « '+pick(['Oh ! Ballis a apporté : '+BLOCKS[id].name.toLowerCase()+' ! Merci !','Regardez tous ce que Ballis a apporté !','Hmm, ça, c’est une bonne idée ! Merci, Ballis !'])+' »',5000,true);save(true);}
+function nApporte(id){const n=nN(),moi=id===RV.plat;RV.plat=0;if(S.mode!=='libre')S.inv[id]--;n.table.push(id);renderHotbar();S.stats.noelPlat=(S.stats.noelPlat||0)+1;confetti(74.5,NOY+1.5,51.5,14);tone(880,.12,'triangle',.05);const w=pick(npcs.filter(q=>q.inv!=null));_toast80((w?w.d.name:'Tout le monde')+' : « '+pick(moi?['Oh ! C’est toi qui as cuisiné ça, Ballis ? Ça sent tellement bon !','Regardez ! Ballis l’a préparé tout seul ! Bravo !','C’est le plus beau plat de toute la table. Je peux en avoir un petit bout ?']:['Oh ! Ballis a apporté : '+BLOCKS[id].name.toLowerCase()+' ! Merci !','Regardez tous ce que Ballis a apporté !','Hmm, ça, c’est une bonne idée ! Merci, Ballis !'])+' »',5000,true);save(true);}
 /* --- poser et décorer --- */
 const nLoc=()=>typeof bkLoc==='function'?bkLoc():String(PI_CUR),nCle=(x,y,z)=>nLoc()+':'+x+','+y+','+z;let nDg=null,nDk='',nSk='',nSel='guir';
 function nPoses(){const L=nLoc()+':',D0=nN().deco,A=DRM||P.abysse?[]:Object.keys(D0).filter(k=>k.startsWith(L));for(const k of A){const [x,y,z]=k.slice(L.length).split(',').map(Number),q=D0[k];if(get(x,y,z)!==(q.s?ID.sapinN:ID.decoN)){delete D0[k];if(!q.s)nN().stock[q.k]=(nN().stock[q.k]||0)+1;}}
@@ -16265,6 +16269,60 @@ const nAc2=()=>{nAc=true;pcRefresh();};
 function nChez(){if(!nJour()){_toast80('Épinette revient le 1er décembre, avec ses sapins !',6000);return;}if(DRM||P.prof||P.abysse||P.hid){_toast80('Reviens d’abord à la surface, puis rouvre le lien pour aller chez Épinette.',7000);return;}
   if(ride){ride.rider=false;ride=null;}inShip=false;const v=nVeille();nBusGo(v?NOELP:0,()=>v?[96,NOY+.02,64.7,0]:[70.6,VILLE.y+1.02,12.7,Math.PI]);}
 {const o=startPlay;let fait=false;startPlay=function(){const r=o.apply(this,arguments);if(!fait&&location.hash==='#epinette'){fait=true;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(nChez,700);}return r;};}
+
+/* ================= Version 88 : passer un rêve, ou dormir sans rêver ; apporter un plat à la fête ================= */
+// pendant un rêve : on touche deux fois le bouton (ou deux fois H), pour ne pas se réveiller par erreur
+const RV={sur:0};
+function rvPasse(){if(!DRM||DRM.waking||sleeping)return;const n=performance.now();if(n<RV.sur){RV.sur=0;dreamWake('passe');return;}
+  RV.sur=n+4500;tone(660,.1,'sine',.04);if(!isTouch)toast('Appuie encore sur H pour passer le rêve et te réveiller.',4000);}
+const RVB=(()=>{const b=document.createElement('button');b.type='button';b.id='rvPasse';b.hidden=true;b.textContent='Passer le rêve';
+  b.style.cssText='position:fixed;top:calc(128px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:12;min-height:42px;padding:8px 18px;border-radius:999px;border:2px solid #b06bff;background:rgba(40,20,70,.9);color:#fff;font:700 15px system-ui,sans-serif;white-space:nowrap;cursor:pointer;pointer-events:auto;touch-action:manipulation';
+  for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
+  b.addEventListener('click',e=>{e.stopPropagation();b.blur();rvPasse();});document.body.appendChild(b);return b;})();
+setInterval(()=>{const v=!!(DRM&&S&&!DRM.waking&&!sleeping&&playing);if(RVB.hidden===v)RVB.hidden=!v;if(!v){RV.sur=0;return;}
+  const s=performance.now()<RV.sur,t=s?'Touche encore pour te réveiller':isTouch?'Passer le rêve':'Passer le rêve (H)';if(RVB.textContent!==t){RVB.textContent=t;RVB.style.background=s?'#b06bff':'rgba(40,20,70,.9)';}},150);
+{const o=dreamTryWake;dreamTryWake=function(){if(!DRM)return;if(DRM.done||(DRM.type==='paradis'&&DRM.t>60))return o.apply(this,arguments);rvPasse();};}
+// dans les Réglages : des nuits sans rêve
+{const o=dGoDream;dGoDream=function(nap){if(REG.reves!==false)return o.apply(this,arguments);if(sleeping||DRM)return;sleeping=true;clearInputs();const f=$('#sleepFade');f.style.opacity=1;tone(392,.4,'sine',.04);setTimeout(()=>tone(330,.6,'sine',.04),350);
+    setTimeout(()=>{if(nap){LIT.phase=Math.min(S.cal.ph+3/24,12.6/24);S.cal.ph=LIT.phase;S.restD=S.cal.d;}else{S.cal.ph=Math.max(S.cal.ph,.6);S.restD=S.cal.d+1;LIT.phase=1/24;}
+      S.sv.hp=100;S.sv.o2=S.o2max;S.sv.food=Math.max(S.sv.food,80);S.stats.slept=(S.stats.slept||0)+1;FAT.t=0;FAT.warn=0;checkContracts();save(true);
+      setTimeout(()=>{f.style.opacity=0;sleeping=false;bigText(nap?'Quelle sieste !':'Bonjour !',2);tone(523,.15,'triangle',.05);setTimeout(()=>tone(784,.25,'triangle',.05),150);toast(nap?'Te voilà reposé !':'Ballis a bien dormi, sans rêver. Il est 7 h.',5000,true);},600);},1300);};
+  const r=regRender;regRender=function(){const v=r.apply(this,arguments),B=RW.querySelector('#rwBody');if(!B)return v;const fin=B.lastChild;
+    regRow(B,'Rêves','Quand Ballis dort, il part dans un rêve. Tu peux aussi dormir sans rêver.',[[true,'Avec des rêves'],[false,'Dormir sans rêver']],REG.reves!==false,x=>{REG.reves=x;regSave();});if(fin)B.append(fin);return v;};}
+/* --- la cuisine de la grande salle : on prépare soi-même son plat pour la fête --- */
+function nKui(){return PI_CUR===NOELP&&!DRM&&nJour()>0;}
+const KDE=[['#ffd23a','étoile'],['#ff4f5a','baie'],['#ffffff','neige'],['#4ab0ff','perle'],['#5adf6a','feuille'],['#ff9ad8','bonbon']];
+function kStar(g,x,y,r,c){g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.55:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.closePath();g.fill();}
+function kDeco(g,x,y,c,r){if(c===0){kStar(g,x,y,r,KDE[0][0]);return;}g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x-r*.6+2,y-r*.6+3,r*1.2,r*1.2);g.fillStyle=KDE[c][0];if(c===4){g.fillRect(x-r,y-r*.35,r*2,r*.7);g.fillRect(x-r*.5,y-r*.65,r,r*1.3);}else g.fillRect(x-r*.6,y-r*.6,r*1.2,r*1.2);}
+function kPlat(g,k){g.fillStyle='#ffffff';g.beginPath();g.ellipse(KC.x,KC.y+8,215,118,0,0,6.3);g.fill();
+  if(k==='buche'){g.fillStyle='#5a3018';g.fillRect(KC.x-170,KC.y-62,340,124);for(let i=0;i<9;i++){g.fillStyle=i%2?'#6b3b22':'#7a4628';g.fillRect(KC.x-170,KC.y-62+i*13.8,340,9);}for(const d of [-1,1]){g.fillStyle='#e8c088';g.fillRect(KC.x+d*170-11,KC.y-62,22,124);g.fillStyle='#8a5a34';g.fillRect(KC.x+d*170-11,KC.y-22,22,10);g.fillRect(KC.x+d*170-11,KC.y+14,22,10);}}
+  else{kStar(g,KC.x,KC.y+8,128,'#c88a48');kStar(g,KC.x,KC.y+8,112,'#f0c888');}}
+Object.assign(KSTEPS,{
+  rouler(){let p=0;const add=d=>{p=Math.min(1,p+d);if(Math.random()<.2)nz(300,.06,.012,'lowpass',.6);if(p>=1)kDone(1,'Une belle bûche bien ronde !');};
+    return{title:'Roule la bûche !',help:'Garde ton doigt appuyé (ou le bouton de la souris) et glisse de gauche à droite pour rouler le gâteau avec son chocolat.',move(x,y,d,dd){if(d)add(dd*.0011);},update(dt){if(K.space)add(dt*.4);},
+      draw(g){kBg(g);kBoard(g);const X=KC.x-170+300*p;g.fillStyle='#e8c088';g.fillRect(X,KC.y-80,KC.x+170-X,160);g.fillStyle='#6b3b22';g.fillRect(X,KC.y-70,Math.max(0,KC.x+160-X),140);const r=16+34*p;g.fillStyle='#d8a868';g.fillRect(X-r,KC.y-84,r*2,168);g.fillStyle='#b88850';g.fillRect(X-r*.3,KC.y-84,5,168);g.fillRect(X+r*.4,KC.y-84,5,168);}};},
+  emporte(s){const N=s.n||6,put=[];let raté=0;const pose=(x,y)=>{if(Math.abs(x-KC.x)>165||Math.abs(y-KC.y)>85||put.some(p=>Math.hypot(p[0]-x,p[1]-y)<62)){raté++;tone(200,.08,'square',.03);$('#kitHelp').textContent='Pas là ! Il faut de la pâte, et de la place entre les étoiles.';return;}put.push([x,y]);tone(600+put.length*60,.06,'triangle',.04);kPuff(x,y,'#f0d8a0',6,{s:5});if(put.length>=N)kDone(Math.max(.5,1-raté*.08),'De belles petites étoiles !');};
+    return{title:'Découpe des étoiles !',help:'Touche la pâte pour découper '+N+' étoiles, sans qu’elles se touchent. (Espace : au hasard)',down(x,y){pose(x,y);},key(){for(let i=0;i<60;i++){const x=KC.x+kRnd(-160,160),y=KC.y+kRnd(-80,80);if(!put.some(p=>Math.hypot(p[0]-x,p[1]-y)<62)){pose(x,y);return;}}put.shift();},
+      draw(g){kBg(g);kBoard(g);g.fillStyle='#f0d8a0';g.fillRect(KC.x-200,KC.y-100,400,200);for(const [x,y] of put){kStar(g,x,y,36,'#b88850');kStar(g,x,y,31,'#f8e4b8');}g.fillStyle='#4a3a20';g.font='bold 18px sans-serif';g.fillText(put.length+' / '+N,20,30);}};},
+  decor(){const k=K.r.key,put=[];let sel=0;const RX=k==='buche'?160:92,RY=k==='buche'?54:88,dans=(x,y)=>k==='buche'?Math.abs(x-KC.x)<RX&&Math.abs(y-KC.y)<RY:Math.hypot(x-KC.x,y-KC.y-8)<92,dessin=g=>{kPlat(g,k);for(const p of put)kDeco(g,p[0],p[1],p[2],13);};K.fin=dessin;
+    const fini=()=>{if(put.length<5){$('#kitHelp').textContent='Encore un peu ! Mets au moins 5 décorations.';return;}const n=nN();n.pl=n.pl||{};n.pl[k]=put.slice(-40).map(p=>[+((p[0]-KC.x)/RX).toFixed(2),+((p[1]-KC.y)/RY).toFixed(2),p[2]]);kDone(1,'Magnifique ! Personne n’a le même.');};
+    return{title:'Décore comme tu veux !',help:'Choisis une décoration en bas, puis touche le gâteau pour la poser. Quand ça te plaît, touche le bouton.',button:'C’est joli comme ça !',
+      down(x,y,bt){if(bt===true){fini();return;}if(y>342){sel=Math.max(0,Math.min(5,Math.floor((x-35)/95)));tone(500+sel*60,.05,'triangle',.03);return;}if(!dans(x,y)){$('#kitHelp').textContent='Pose tes décorations sur le gâteau !';return;}if(put.length>=40)return;put.push([x,y,sel]);tone(700+sel*80,.06,'triangle',.04);kPuff(x,y,KDE[sel][0],4,{s:4,sp:50});},
+      key(){if(put.length>=12){fini();return;}put.push([KC.x+kRnd(-.6,.6)*RX,KC.y+kRnd(-.6,.6)*RY,Math.random()*6|0]);},
+      draw(g){kBg(g);dessin(g);for(let i=0;i<6;i++){g.fillStyle=i===sel?'#ffffff':'rgba(60,34,14,.55)';g.fillRect(38+i*95,346,88,48);if(i===sel){g.fillStyle='#3a2410';g.fillRect(43+i*95,351,78,38);}kDeco(g,82+i*95,370,i,14);}}};}});
+for(const r of [{key:'buche',n:1,ing:{farine:1,chocolat:2},st:[KSTEP('verser','farine'),KSTEP('melanger','pate'),KSTEP('etaler'),KSTEP('four'),KSTEP('couper','chocolat',5),KSTEP('rouler'),KSTEP('decor')]},
+  {key:'biscuit',n:3,ing:{farine:1,lait:1},st:[KSTEP('verser','farine'),KSTEP('verser','lait'),KSTEP('melanger','pate'),KSTEP('etaler'),KSTEP('emporte',null,6),KSTEP('four'),KSTEP('decor')]}]){KREC.push(r);COOK.push([r.key,r.n,r.ing]);DISH_E[r.key]='';SELLP[r.key]=5;}
+FOOD_ORDER.push('buche','biscuit');
+{const o=kitBook;kitBook=function(){const r=o.apply(this,arguments);if(!nKui())return r;const b=$('#kitBody'),G=b.lastChild,p=b.querySelector('p');$('#kitT').textContent='La cuisine de la grande salle';
+    if(p&&!arguments[0])p.textContent='Les placards sont pleins : tout est gratuit ! Choisis une recette, prépare-la toi-même, puis apporte ton plat sur la petite table de la fête.';
+    G.querySelectorAll('button').forEach(x=>{if(x.textContent==='Vite')x.remove();});for(let i=0;i<2;i++)G.prepend(G.lastChild);return r;};
+  const f=kFinish;kFinish=function(){const id=K&&ID[K.r.key],r=f.apply(this,arguments);if(id&&nKui()){RV.plat=id;if(nVeille()){$('#kitHelp').textContent='Bravo ! Maintenant, va le poser sur la petite table de la fête, de l’autre côté de l’entrée.';$('#kitAct').prepend(pcBtn('L’apporter à la fête',kitClose,true));}}return r;};}
+// ce qu'on tient en main, sinon ce qu'on vient de cuisiner, sinon le meilleur plat du sac
+function nPlatSac(){const h=handItem(),f=i=>BLOCKS[i]&&BLOCKS[i].food;if(h&&f(h))return h;if(RV.plat&&S.inv[RV.plat]>0)return RV.plat;const L=Object.keys(S.inv).map(Number).filter(i=>S.inv[i]>0&&f(i)).sort((a,b)=>BLOCKS[b].food-BLOCKS[a].food);return L[0]||(h&&!LVS.has(h)?h:0);}
+// sur la table, le gâteau a les décorations qu'on a choisies
+function nPlatM(id){const k=id===ID.buche?'buche':id===ID.biscuit?'biscuit':'';if(!k)return null;const B=nBat(),T=B.t(0,-.5,0),L=(nN().pl||{})[k]||[];T.b(1.7,.08,1.2,'#ffffff',0,.04,0);let Y=.62;
+  if(k==='buche'){T.b(1.36,.5,.6,'#6b3b22',0,.35,0);T.b(1.36,.3,.74,'#5a3018',0,.33,0);for(const d of [-1,1]){T.b(.05,.42,.5,'#e8c088',d*.69,.34,0);T.b(.06,.1,.3,'#8a5a34',d*.695,.34,0);}}else{Y=.22;for(let i=0;i<5;i++)T.t(0,0,0,i*1.257).b(.3,.14,.62,'#f0c888',0,.15,-.28);T.b(.5,.14,.5,'#f0c888',0,.15,0);}
+  for(const [u,v,c] of L){const x=u*(k==='buche'?.62:.42),z=v*(k==='buche'?.27:.42);if(c===0)T.t(x,Y,z,.785).b(.13,.07,.13,KDE[0][0],0,0,0,1);else T.b(.1,.08,.1,KDE[c][0],x,Y,z);}return B.fin();}
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
