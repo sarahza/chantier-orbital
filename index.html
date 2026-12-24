@@ -822,6 +822,9 @@ blk('sapinN','Sapin de Noël',{hard:.5,color:'#2f8a3f',cat:2,hard:.2});
 blk('decoN','Carton de Noël',{hard:.5,color:'#b08a54',cat:2,pass:true,hard:.1});
 blk('buche','Bûche aux étoiles',{hard:.5,color:'#6b3b22',cat:2,hard:.1,food:70,dish:1});
 blk('biscuit','Biscuit étoile',{hard:.5,color:'#f0c888',cat:2,hard:.1,food:25,dish:1});
+blk('tetra','Lunettes tétrascopiques',{hard:.5,color:'#5aff9a',cat:2,hard:.2,t:244});
+blk('gamma','Outil gamma',{hard:.5,color:'#ffd23a',cat:2,hard:.2,t:245});
+blk('socleB','Socle balistech',{hard:.5,color:'#3a4a7a',hard:.4,t:246});
 const OPAQ=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)OPAQ[i]=BLOCKS[i].cat===0?1:0;
 const SOLID=new Uint8Array(BLOCKS.length);for(let i=1;i<BLOCKS.length;i++)SOLID[i]=BLOCKS[i].liq||BLOCKS[i].pass?0:1;
 const GONE=new Set(['moquette','papierPeint','plafond','neonBR','caisse','sortie','moquetteBleue','papierFete','lampeRouge','amande','tuyau','carrelage','murBlanc',
@@ -1204,7 +1207,7 @@ const atlas=document.createElement('canvas');atlas.width=TS*ACOLS;atlas.height=T
   T('foreuseT',mc('#1a5a44',(x,y)=>y<4?((x+y)%4<2?'#12201c':'#3affb0'):y>5&&Math.abs(x-7.5)<(14-y)*.55?(y%2?'#c8ffe8':'#3affb0'):null));
   // version 76 : la mer
   T('livres',(x,y)=>y>13?(y===14?'#a8784a':'#7a5230'):y===0?'#8a5f38':x===0||x===15?'#6b4426':(x*3+y*5)%7===0?'#33210f':'#3c2814');
-  T('livrePose',()=>null);T('sapinN',()=>null);T('decoN',()=>null);T('buche',(x,y)=>y<4||y>12?((x+y)%5?'#fff4f8':'#e8dcec'):x<3||x>12?(Math.abs(y-8)<2?'#8a5a34':'#e8c088'):(x*5+y*3)%13===0?['#ffd23a','#ff4f5a','#5adf6a'][(x+y)%3]:y%3?'#6b3b22':'#5a3018');T('biscuit',(x,y)=>{const u=x-7.5,v=y-7.8,d=Math.hypot(u,v),a=Math.cos(5*Math.atan2(u,-v));return d<5+a*2.2?((x*3+y*7)%11===0?'#ff4f5a':(x*5+y)%9===0?'#ffffff':'#f0c888'):d<6+a*2.2?'#c88a48':'#fff4f8';});
+  T('livrePose',()=>null);T('sapinN',()=>null);T('tetra',(x,y)=>{const a=Math.hypot(x-4,y-8),b=Math.hypot(x-11.5,y-8),d=Math.min(a,b);return d<2.3?(x+y)%5===0?'#ffffff':'#5aff9a':d<3.9?'#2a3350':y===7&&x>6&&x<10?'#2a3350':y<5&&y>2&&x>13?'#ffd23a':null;});T('gamma',(x,y)=>{const u=x+y,v=x-y;return Math.abs(u-15)<2&&x>2&&x<13?(x>10?'#5aff9a':x>5&&x<8?'#ffd23a':'#3a4668'):x>3&&x<7&&y>10&&y<15?'#5a6478':(x>12&&y<4&&(x+y)%2===0)?'#bfffd8':null;});T('socleB',(x,y)=>{const e=x===0||y===0||x===15||y===15,c=Math.hypot(x-7.5,y-7.5);if((x<2||x>13)&&(y<2||y>13))return '#ffd23a';if(e)return '#7a8ab8';return c<1?'#ffffff':c<2.2?'#8af0ff':c<5.4?'#141a38':c<6.4?'#5a6aa8':(x+y)%4===0?'#33406a':'#3a4a7a';});T('decoN',()=>null);T('buche',(x,y)=>y<4||y>12?((x+y)%5?'#fff4f8':'#e8dcec'):x<3||x>12?(Math.abs(y-8)<2?'#8a5a34':'#e8c088'):(x*5+y*3)%13===0?['#ffd23a','#ff4f5a','#5adf6a'][(x+y)%3]:y%3?'#6b3b22':'#5a3018');T('biscuit',(x,y)=>{const u=x-7.5,v=y-7.8,d=Math.hypot(u,v),a=Math.cos(5*Math.atan2(u,-v));return d<5+a*2.2?((x*3+y*7)%11===0?'#ff4f5a':(x*5+y)%9===0?'#ffffff':'#f0c888'):d<6+a*2.2?'#c88a48':'#fff4f8';});
   T('algue',(x,y)=>{const c=7.5+Math.sin(y*.785)*2.2,d=Math.abs(x-c),f=y%8<4?x-c:c-x;if(d<1.6)return d<.8?'#5abf9a':'#3a8a70';if(f>0&&f<6-(y%4)*1.3)return (x+y)%3?'#2a6a58':'#357f6a';});
   T('mer',(x,y)=>(x+y*3)%7?'#ff9a2e':'#ffc070');T('vedette',mc('#7ac8f0',(x,y)=>y>8&&y<13&&x>12-y&&x<15?(y===9?'#e8402f':'#f4f6f8'):y>5&&y<9&&x>6&&x<11?'#bfe6ff':null));
   T('sousMarin',mc('#1a3a5a',(x,y)=>y>6&&y<12&&x>1&&x<14?(x<5?'#bfefff':(x%4===2&&y===9)?'#fff6c0':'#2aa8a0'):y>3&&y<7&&x>6&&x<10?'#ffb52e':null));T('bathy',mc('#1a1040',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<3.4?'#bfefff':d<5?'#5a3ab0':d<6.4&&(x+y)%3===0?'#c86bff':null;}));T('perle',(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<5.5?(Math.hypot(x-5.5,y-5.5)<1.8?'#ffffff':(x+y)%3?'#e8dcff':'#f8f0ff'):(x+y)%2?'#3a3a5a':'#2c2c4a';});
@@ -5632,7 +5635,7 @@ function updateCamera(dt){
   const d=lookDir();
   let pv;
   if(inShip){pv={x:sh.x,y:sh.y+3,z:sh.z};const cdT=(sh.engine==='countdown'||autoT>0)?16:12;camDist+=(cdT-camDist)*Math.min(1,dt*2);}
-  else if(camMode==='third'&&!(F9.voir>0)||F9.ride){pv={x:pos.x,y:pos.y+EYE+(F9.ride?1.7:.35),z:pos.z};camDist+=((F9.ride?6.6:etrDist())-camDist)*Math.min(1,dt*6);}
+  else if(camMode==='third'&&!(F9.voir>0)||F9.ride||B9R){pv={x:pos.x,y:pos.y+EYE+(F9.ride?1.7:B9R?1.1:.35),z:pos.z};camDist+=((F9.ride||B9R?6.6:etrDist())-camDist)*Math.min(1,dt*6);}
   else{pv={x:pos.x,y:pos.y+EYE-(CROUCH?.3:0),z:pos.z};camPos.x=pv.x;camPos.y=pv.y;camPos.z=pv.z;return;}
   let dist=camDist;const back=raycast(pv.x,pv.y,pv.z,-d[0],-d[1],-d[2],dist);
   if(back)dist=Math.max(.4,back.t-.3);
@@ -5728,7 +5731,7 @@ function updateHud(){
   const te=$('#target');
   if(mobTarget){const m=mobTarget;te.textContent=m.T.name+' · santé '+Math.max(0,Math.ceil(m.hp))+'/'+m.T.hp+(m.T.mol?' · touche-la pour la récolter':m.T.calm?' · animal gentil':'');}
   else if(target&&(target.id===ID.livres||target.id===ID.livrePose))te.textContent='';
-  else if(target){const b=BLOCKS[target.id];te.textContent=b.name+(b.hard===Infinity?' · indestructible':' · dureté '+fr(b.hard,2));}else te.textContent='';
+  else if(target){const b=BLOCKS[target.id];te.textContent=target.id===ID.socleB?b9Titre(target):b.name+(b.hard===Infinity?' · indestructible':' · dureté '+fr(b.hard,2));}else te.textContent='';
 }
 let attractT=0;
 function attract(dt){if(started)return;attractT+=dt;yaw=Math.sin(attractT*.05)*.5+.15;pitch=.05+Math.sin(attractT*.07)*.05;updateCamera(dt);}
@@ -5745,7 +5748,7 @@ function frame(now){
   updateWarp(dt);if(labOpen)renderPreview(dt);sonoTick(dt);windTick();
   if(bigT>0){bigT-=dt;if(bigT<=0)big.hidden=true;}
   // modèles
-  heldTick();ballisM.visible=!inShip&&(camMode==='third'&&!(F9.voir>0)||F9.ride||!started);
+  heldTick();ballisM.visible=!inShip&&(camMode==='third'&&!(F9.voir>0)||F9.ride||B9R||!started);
   ballisM.position.set(pos.x,pos.y,pos.z);ballisM.rotation.y=yaw+f9Tour;
   drawShip(dt);
   // tremblement et grand angle pendant les décollages
@@ -5756,7 +5759,7 @@ function frame(now){
   updateClouds(dt);updateFallers(dt);
   updateSky(dt);if(playing&&!uiOpen())updateEvents(dt);
   updateParticles(dt);
-  if(!p2Render())renderer.render(scene,camera);
+  if(!b9Rend()&&!p2Render())renderer.render(scene,camera);
 }
 
 /* ================= Enceintes : la musique qu'on choisit ================= */
@@ -16517,7 +16520,7 @@ SITE_R.fete9feu=b=>{pcHead(b,'','Les feux d’artifice','Regarde en l’air !',N
 let f9LC=7;SITE_R.fete9lant=b=>{pcHead(b,'','Les lanternes à vœux','Fais un vœu dans ta tête. Chut, ne le dis pas !',NO);f9Rang(b,'Sa couleur',f9CN,f9LC,i=>{f9LC=i;});pcRow(b,pcBtn('La laisser s’envoler',()=>{closeTalk();yaw=Math.PI;pitch=.35;F9.voir=7;f9Lant(f9LC,78.5,108);for(let i=0;i<6;i++)setTimeout(()=>{if(f9Ici())f9Lant(Math.random()*8|0,72+Math.random()*14,109+Math.random()*7);},900+i*800);f9N([523,659,784,988,1175],.045,260);f9Ok('lanterne');_toast80('Ta lanterne s’envole… et les Ballis lâchent les leurs avec toi.',5000,true);},true));};
 
 /* ================= Version 91 : le jeu prévient quand une nouvelle version est en ligne ================= */
-const VERSION=93,VRS={dit:0,t:0};
+const VERSION=94,VRS={dit:0,t:0};
 const VRB=(()=>{const b=document.createElement('button');b.type='button';b.id='vrsBtn';b.hidden=true;b.textContent='Nouvelle version : recharger le jeu';
   b.style.cssText='position:fixed;top:calc(176px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;border:2px solid #ffd23a;background:rgba(30,60,40,.95);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation';
   for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
@@ -16750,6 +16753,371 @@ function a9Pres(){if(!a9Ici()||inShip||sleeping||DRM||ride||F9.jeu||F9.rb||F9.pe
 const a9La=()=>[36.2,NOY+.02,71.5,1.75];function a9Va(){[pos.x,pos.y,pos.z,yaw]=a9La();pitch=-.02;vel.x=vel.y=vel.z=0;setSafe();markAll(pos.x,pos.y,pos.z);tone(520,.2,'sine',.05,2);confetti(pos.x,pos.y,pos.z,10);}
 /* --- le lien …/#atelier amène à la porte de l'atelier, dans la partie en cours --- */
 {const o=startPlay;let fait=false;startPlay=function(){const r=o.apply(this,arguments);if(!fait&&location.hash==='#atelier'){fait=true;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(()=>{if(DRM||P.prof||P.abysse||P.hid){_toast80('Reviens d’abord à la surface, puis rouvre le lien pour aller à l’atelier.',7000);return;}if(ride){ride.rider=false;ride=null;}inShip=false;if(PI_CUR===NOELP)a9Va();else nBusGo(NOELP,a9La);},700);}return r;};}
+
+/* ================= Version 94 : la balistech, ou comment inventer ses propres machines =================
+   Un Socle balistech est un bloc. En son centre, autour d'un noyau, on assemble en volume des pièces d'un millième de bloc.
+   Des boules d'énergie (le flux) vont de pièce en pièce : c'est la forme de la machine qui décide de ce qu'elle fait. */
+// clé, nom, couleur, genre (s : source, t : transforme, e : agit, p : passif), ce qu'elle fait
+const B9L=[
+ ['coeur','Cœur','#ff4f7a','s','Il bat une fois par seconde et envoie du flux à toutes les pièces qui le touchent.'],
+ ['guet','Guettix','#ffb52e','s','Il envoie du flux quand quelqu’un s’approche du bloc.'],
+ ['nox','Noctilux','#6a7aff','s','Il envoie du flux seulement la nuit.'],
+ ['declic','Déclic','#e8302a','s','Il envoie un gros paquet de flux quand tu touches le bloc avec « Agir ».'],
+ ['pedale','Pédalix','#c8a24a','s','Il envoie du flux quand on marche sur le bloc.'],
+ ['manette','Manettix','#5adfc0','s','Quand tu pilotes, il envoie du flux du côté où tu veux aller.'],
+ ['filix','Tubix','#8ad8e8','t','Un tube de verre. Le flux passe dedans. S’il y a plusieurs chemins, il se partage.'],
+ ['micro','Microballisseceur','#63f3ff','t','Il coupe chaque boule en trois petites. Ça va plus vite, mais chacune est moins forte.'],
+ ['macro','Macroballisseur','#ff8a3a','t','Il garde trois boules, puis les colle en une seule, très forte.'],
+ ['inverse','Inverseur','#a05aff','t','Il retourne le flux. Tout marche à l’envers : pousser devient tirer, creuser devient poser !'],
+ ['goutix','Goûtix','#ff7ab0','t','Il goûte le bloc collé à la machine, du côté où va le flux. Le flux prend son goût : feu, froid, vie…'],
+ ['retard','Retardix','#d8c8a0','t','Il garde chaque boule une seconde avant de la laisser partir.'],
+ ['duo','Duetix','#4ab0ff','t','Il attend deux boules venues de deux côtés, et n’en fait qu’une.'],
+ ['froid','Refroidix','#bfefff','p','Il refroidit les pièces qui le touchent. Une pièce trop chaude finit par sauter !'],
+ ['prop','Propulsix','#ffd23a','e','Il pousse tout du côté où va le flux. Si la machine flotte, c’est elle qui avance.'],
+ ['creux','Creusix','#e08a2a','e','Il creuse du côté où va le flux. Plus la boule est forte, plus il creuse dur et loin.'],
+ ['lance','Lancebille','#ff5a3a','e','Il tire une bille du côté où va le flux. Elle garde le goût du flux.'],
+ ['bulle','Bullix','#9ad8ff','e','Il fait une bulle qui repousse les créatures. Inversé, il les attire.'],
+ ['lumi','Luminix','#fff2a0','e','Il s’allume, avec la couleur du flux.'],
+ ['sono','Sonorix','#ff5ad0','e','Il joue une note. Plus il est haut dans la machine, plus elle est aiguë.'],
+ ['font','Fontanix','#5ab4ff','e','Il souffle des étincelles du côté où va le flux.'],
+ ['soin','Soignix','#5ae06a','e','Il te soigne si tu es près. Avec un goût de vie, il te nourrit. Avec du froid, il te donne de l’oxygène.'],
+ ['saut','Sautix','#c86bff','e','Il te téléporte du côté où va le flux, si tu touches la machine.'],
+ ['decro','Décrochix','#ffffff','e','Tant qu’il reçoit du flux, le bloc ne tient plus à rien : il flotte, et tu peux monter dessus !']];
+const B9P={},B9K=[];B9L.forEach(([k,n,c,g,d],i)=>{B9P[k]={k,n,c,g,d,i};B9K.push(k);});
+/* --- les pièces se fabriquent avec de vrais matériaux, ou s'achètent au labo : [matériaux, prix, combien on en a] --- */
+const B9F={coeur:[{cuivre:2},4,2],guet:[{verre:1,cuivre:2},5,2],nox:[{verre:1,fer:1},5,2],declic:[{acier:1},3,2],pedale:[{planche:2},3,2],manette:[{acier:1,cuivre:2},8,1],filix:[{verre:1},2,4],micro:[{cristal:1,cuivre:1},6,2],macro:[{acier:2,cuivre:1},8,2],inverse:[{cristal:2},8,2],goutix:[{herbe:1,verre:1},5,2],retard:[{bois:1,sable:1},3,3],duo:[{cuivre:1,fer:1},5,2],froid:[{glace:1},4,2],prop:[{acier:1,fer:1},8,2],creux:[{fer:3},6,2],lance:[{acier:1,cuivre:1},7,2],bulle:[{verre:2},6,2],lumi:[{verre:1,neon:1},3,2],sono:[{planche:1,cuivre:1},3,3],font:[{feuilles:2,fer:1},4,2],soin:[{herbe:2,cristal:1},8,2],saut:[{cristal:4,titane:2},30,1],decro:[{acier:2,cristal:3},25,1]};
+const b9Qte=k=>S.mode==='libre'?99:(b9S().p||{})[k]||0,b9Gagne=(k,n)=>{if(S.mode==='libre')return;const d=b9S();d.p=d.p||{};d.p[k]=Math.max(0,(d.p[k]||0)+n);};
+const b9Rec=k=>Object.entries(B9F[k][0]).map(([b,n])=>n+' × '+BLOCKS[ID[b]].name).join(' + '),b9Peut=k=>S.mode==='libre'||Object.entries(B9F[k][0]).every(([b,n])=>(S.inv[ID[b]]||0)>=n);
+function b9Fab(k){if(!b9Peut(k)||!payCost(B9F[k][0]))return false;b9Gagne(k,B9F[k][2]);S.stats.b9fab=(S.stats.b9fab||0)+1;renderHotbar();[660,990,1480].forEach((f,i)=>setTimeout(()=>tone(f,.12,'triangle',.05),i*70));save(true);return true;}
+function b9Achete(k){if(!payMoney(B9F[k][1],'cette pièce'))return false;b9Gagne(k,B9F[k][2]);tone(1046,.09,'triangle',.05,1.2);save(true);return true;}
+// l'établi : on fabrique partout avec l'outil gamma, on achète seulement au comptoir du labo
+const b9Vg={};function b9Vig(k){return b9Vg[k]||(b9Vg[k]=b9Photo(b9Forme(k),2.1,0,112,112).toDataURL());}
+let b9Shop=false;function b9Etabli(shop){b9Shop=!!shop;pcOpen('b9pieces',{solo:1,addr:'Pièces balistech'});}
+SITE_R.b9pieces=b=>{const li=S.mode==='libre';pcHead(b,'',b9Shop?'Le comptoir des pièces':'Ton établi gamma','','#2a1a6a');const h=pcP(b,'');const L=el_('div','pc-list'),R=[];b.appendChild(L);
+  for(const [k,n,c,g,d] of B9L){const f=B9F[k],r=el_('div','pc-item b9i');r.innerHTML='<img alt="" src="'+b9Vig(k)+'"><span><b>'+esc(n)+'</b> <em></em><br>'+esc(d.split('. ')[0].replace(/\.$/,''))+'.<br><small>'+esc(b9Rec(k))+'</small></span>';const z=el_('div','b9z'),F=pcBtn('Fabriquer'+(f[2]>1?' '+f[2]:''),()=>{if(b9Fab(k))maj();},!b9Shop);z.appendChild(F);let A=null;if(b9Shop){A=pcBtn((f[2]>1?f[2]+' pour ':'')+(li?'0':f[1])+' $B',()=>{if(b9Achete(k))maj();},true);z.appendChild(A);}r.appendChild(z);L.appendChild(r);R.push([k,r.querySelector('em'),F,A,f]);}
+  const maj=()=>{h.textContent=li?'En mode Libre, tu as autant de pièces que tu veux.':b9Shop?'Tu as '+(S.money||0)+' dollars Balis.':'Fabrique tes pièces avec tes matériaux. Il t’en manque ? Au labo de balistech, à Balisland, tu peux aussi les acheter.';for(const [k,e,F,A,f] of R){e.textContent=li?'':'tu en as '+b9Qte(k);F.disabled=li||!b9Peut(k);if(A)A.disabled=li||(S.money||0)<f[1];}};maj();};
+{const s=document.createElement('style');s.textContent='.pc-item.b9i{align-items:center}.pc-item.b9i img{width:56px;height:56px;border-radius:8px;background:#1a1244}.pc-item.b9i span{font-size:14px;line-height:1.35}.pc-item.b9i em{font-style:normal;opacity:.75}.pc-item.b9i small{opacity:.8;font-size:13px}.b9z{display:flex;flex-direction:column;gap:6px;flex:none}.b9z .btn{min-height:44px;white-space:nowrap}';document.head.appendChild(s);}
+// les goûts du flux
+const B9G=[['rien','#8af0ff'],['feu','#ff7a2a'],['froid','#5ab4ff'],['lumière','#ffe14d'],['vie','#5ae06a'],['vide','#a05aff'],['thorix','#3affb0']];
+const b9Gout=id=>{const b=BLOCKS[id];if(!b)return 0;const k=b.key;if(k==='thorix'||k==='antimatiere'||k==='antimat')return 6;if(/lave|charbon|pyrix|coeurEtoile|meteorite|plasma|braise|feu$/i.test(k))return 1;if(/glace|neige|givr|^eau$|gel(?!ee)/i.test(k))return 2;if(/ombrix|obsidienne|neant|matiereNoire|vide/i.test(k))return 5;if(b.food||/feuille|herbe|mousse|liane|champi|fleur|algue|bois/i.test(k))return 4;if(b.glow)return 3;return 0;};
+/* --- une machine tient dans un cube de 7 sur 7 sur 7, le noyau au milieu. On l'écrit « xyzL » pour chaque pièce, L étant sa lettre --- */
+const B9V='',b9Let=k=>String.fromCharCode(65+B9P[k].i),b9Circ=L=>L.map(([x,y,z,k])=>''+x+y+z+b9Let(k)).join(''),b9I=(x,y,z)=>x+7*(z+7*y),b9Dans=(x,y,z)=>x>=0&&y>=0&&z>=0&&x<7&&y<7&&z<7;
+function b9Lire(c){const m=new Map();for(let n=0;n+3<c.length;n+=4)m.set(b9I(+c[n],+c[n+1],+c[n+2]),B9K[c.charCodeAt(n+3)-65]);return m;}
+const b9Ou=n=>[n%7,n/49|0,(n/7|0)%7];
+// les pièces d'une machine, relues seulement quand elle change
+function b9Pie(M){if(M.lu!==M.c){M.lu=M.c;M.p=b9Lire(M.c);M.n=M.p.size;}return M.p;}
+const b9At=(M,x,y,z)=>b9Dans(x,y,z)?b9Pie(M).get(b9I(x,y,z))||'':'';
+function b9Chg(M,x,y,z,k){const m=new Map(b9Pie(M)),n=b9I(x,y,z);if(k)m.set(n,k);else m.delete(n);M.c=[...m].map(([i,k])=>b9Ou(i).join('')+b9Let(k)).join('');delete M.st[n];}
+// tourner une machine d'un quart de tour, n fois
+function b9Tourne(c,n){n=((n%4)+4)%4;for(;n>0;n--){let o='';for(let k=0;k<c.length;k+=4)o+=''+c[k+2]+c[k+1]+(6-c[k])+c[k+3];c=o;}return c;}
+const b9S=()=>S.stats.bt=S.stats.bt||{m:{},sac:[],n:{}},b9Cle=(x,y,z)=>bkLoc()+':'+x+','+y+','+z,b9A=()=>isTouch?'« Agir »':'U';
+/* --- le labo de Balisland : ses machines sont déjà dans les murs --- */
+const B94={k:'balistech',x0:47,x1:59,z0:80,z1:91,h:6,door:'N',wall:'coque',trim:'neon',roof:'obsidienne'};B54.push(B94);
+const B9D=[// x, z, hauteur, titre, pièces, bloc à goûter [dx,dz,clé]
+ [49,83,2,'La lampe du volcan',[[2,4,3,'coeur'],[3,4,3,'goutix'],[4,4,3,'lumi']],[1,0,'pyrix']],
+ [49,87,2,'La boîte à musique',[[2,0,3,'coeur'],[2,1,3,'retard'],[2,1,4,'sono'],[2,2,3,'retard'],[2,3,3,'retard'],[2,3,4,'sono'],[2,4,3,'retard'],[2,5,3,'retard'],[2,5,4,'sono'],[2,6,3,'sono']]],
+ [57,83,2,'La fontaine d’étincelles',[[3,4,3,'coeur'],[3,5,3,'micro'],[3,6,3,'font']]],
+ [57,87,2,'Le bouclier',[[2,4,3,'guet'],[3,4,3,'macro'],[4,4,3,'bulle']]],
+ [66,83,0,'Le tremplin : monte dessus',[[3,4,3,'pedale'],[3,5,3,'prop']]],
+ [66,89,1,'Le canon à glace : touche-le',[[1,4,3,'declic'],[2,4,3,'filix'],[3,4,3,'goutix'],[3,4,4,'lance']],[1,0,'glace']],
+ [71,85,1,'La machine volante : monte dessus',[[3,4,3,'manette'],[3,4,2,'prop'],[3,4,4,'prop'],[2,4,3,'prop'],[4,4,3,'prop'],[3,2,3,'coeur'],[3,1,3,'decro']]]];
+{const o=stamp54;stamp54=function(){const gy=VILLE.y,s=(x,y,z,id)=>{world[idx(x,y,z)]=id;};const NAT=new Set(['rocheRouge','sable','sableRouge','glace','neige','roche','argile','fer','cuivre','cristal','charbon','or','titane'].map(k=>ID[k]).filter(v=>v!=null));
+    for(let z=77;z<=93;z++)for(let x=45;x<=74;x++){let bat=false;for(let y=gy+1;y<gy+20;y++){const v=world[idx(x,y,z)];if(v&&!NAT.has(v)){bat=true;break;}}const v0=world[idx(x,gy,z)];if(bat||v0&&!NAT.has(v0)&&v0!==ID.beton)continue;
+      for(let y=1;y<gy;y++)if(!world[idx(x,y,z)])s(x,y,z,ID.rocheRouge);for(let y=gy+1;y<Math.min(H,gy+34);y++)if(NAT.has(world[idx(x,y,z)]))s(x,y,z,0);s(x,gy,z,ID.beton);}
+    const r=o.apply(this,arguments),B=B94;
+    for(let z=B.z0+1;z<B.z1;z++)for(let x=B.x0+1;x<B.x1;x++)for(let y=1;y<=3;y++)s(x,gy+y,z,0);
+    for(let x=52;x<=55;x++)s(x,gy+1,B.z1-1,ID.marbre);
+    for(const [x,z,h,,,g] of B9D){if(h>1)s(x,gy+1,z,ID.obsidienne);s(x,gy+h,z,ID.socleB);if(g)s(x+g[0],gy+h,z+g[1],ID[g[2]]);}
+    try{cityNav();}catch(e){}return r;};}
+SG_EM.atome=(g,x,y,s)=>{g.strokeStyle='#8af0ff';g.lineWidth=Math.max(1,s*.13);for(let i=0;i<3;i++){g.beginPath();g.ellipse(x,y,s*.95,s*.36,i*Math.PI/3,0,7);g.stroke();}g.fillStyle='#ffd23a';g.beginPath();g.arc(x,y,s*.24,0,7);g.fill();};
+SG_B.push({k:'balistech',t:'LABO DE BALISTECH',s:'Invente tes machines',x:53.5+.5,z:80,f:'N',w:5.4,bg:'#1c1444',fg:'#8af0ff',em:'atome',roof:[54,85.5,7.1],y:6.6});
+SG_POT.push({x:54,z:67.5,to:['balistech','bibliotheque']});if(SG_POT[0])SG_POT[0].to.push('balistech');
+{const d={id:'nano',name:'Professeur Nanobalis',where:'marche',at:[56-VILLE.x,85-VILLE.z],perso:'savant',look:{fur:'#a8e0f0',bun:'#5a3ab0',coat:'#ffffff'},hi:'Attention où tu marches ! J’ai perdu un Microballisseceur par terre. Il est mille fois plus petit qu’un bloc…',
+  lines:['Mets tes lunettes tétrascopiques en main, regarde un Socle, et plonge dedans. C’est tout un monde !','La règle d’or de la balistech : le flux passe d’une pièce à celles qui la touchent, et il se partage quand il y a plusieurs chemins.','Il te manque des pièces ? Fabrique-les avec l’outil gamma, ou achète-les sur ma table.','Une pièce trop chaude saute. Pouf ! Pose un Refroidix à côté d’elle.','Démonte mes machines pour comprendre comment elles marchent. C’est comme ça que j’ai appris !','Personne ne sait tout ce qu’on peut inventer avec la balistech. Même pas moi.','Avec un Inverseur, un Creusix ne creuse plus : il construit !']};NPCS.push(d);NPC_BY[d.id]=d;}
+RECIPES.push({out:'tetra',n:1,in:{verre:2,cristal:1,acier:1}},{out:'gamma',n:1,in:{acier:2,cuivre:2,cristal:1}},{out:'socleB',n:2,in:{acier:2,cuivre:1}});
+/* --- les machines posées --- */
+const B9M=new Map();let b9T=0,b9Loc='',b9Scan=0,b9Vu=null;
+function b9New(cle,x,y,z,c){return{cle,x,y,z,c:c||B9V,lu:null,p:null,st:{},B:[],on:0,src:{},n:0,agi:{},lum:null,bul:null,der:0,min:0,dir:0,v:null};}
+const b9Garde=M=>{if(!M.cle)return;const d=b9S();if(M.c===B9V)delete d.m[M.cle];else d.m[M.cle]=M.c;};
+const b9Demo=(x,y,z)=>PI_CUR===0&&!P.prof&&!P.abysse?B9D.find(d=>d[0]===x&&d[1]===z&&VILLE.y+d[2]===y):null;
+function b9De(x,y,z,cree){const k=b9Cle(x,y,z);let M=B9M.get(k);if(M||!cree)return M||null;const d=b9Demo(x,y,z),s=b9S().m[k];M=b9New(k,x,y,z,s||(d&&!(b9S().dm||{})[k]?b9Circ(d[4]):B9V));B9M.set(k,M);return M;}
+function b9Vide(){for(const M of B9M.values())b9Eteint(M);B9M.clear();}
+function b9Eteint(M){M.lum=nJette(M.lum);M.pt=nJette(M.pt);M.bul=nJette(M.bul);}
+// garder la liste des machines à jour, deux fois par seconde
+function b9Liste(){const L=bkLoc();if(L!==b9Loc){b9Vide();b9Loc=L;}if(DRM||P.abysse){b9Vide();return;}
+  const D=b9S().m,p=L+':';for(const k in D){if(!k.startsWith(p))continue;const [x,y,z]=k.slice(p.length).split(',').map(Number);if(Math.hypot(x-pos.x,z-pos.z)<46&&B9M.size<30&&get(x,y,z)===ID.socleB)b9De(x,y,z,true);else if(get(x,y,z)!==ID.socleB){b9S().sac.push(D[k]);delete D[k];}}
+  if(PI_CUR===0&&!P.prof&&Math.hypot(pos.x-60,pos.z-85)<46)for(const d of B9D){const y=VILLE.y+d[2];if(get(d[0],y,d[1])===ID.socleB)b9De(d[0],y,d[1],true);}
+  for(const [k,M] of B9M)if(get(M.x,M.y,M.z)!==ID.socleB||Math.hypot(M.x-pos.x,M.z-pos.z)>52){b9Eteint(M);B9M.delete(k);}}
+/* --- le flux --- */
+const B9Q=[[1,0],[0,1],[-1,0],[0,-1]],B9S=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const b9Prend=k=>!!k&&B9P[k].g!=='s'&&B9P[k].g!=='p';
+function b9Voisins(M,x,y,z,d){const L=[];for(const v of B9S)if(!(d&&v[0]===-d[0]&&v[1]===-d[1]&&v[2]===-d[2])&&b9Prend(b9At(M,x+v[0],y+v[1],z+v[2])))L.push(v);return L;}
+// d : par où va la boule ; f : une direction imposée (quand on pilote vers le haut ou vers le bas)
+function b9Envoie(M,x,y,z,q,V){if(!V.length||M.B.length>80)return;const e=q.e/V.length;if(e<.02)return;for(const d of V)M.B.push({x,y,z,d,f:q.f||null,e,g:q.g||0,id:q.id||0,inv:!!q.inv,t:q.t||0,age:(q.age||0)+1});}
+const b9St=(M,x,y,z)=>{const n=b9I(x,y,z);return M.st[n]=M.st[n]||{h:0,f:0};};
+const b9Frais=(M,x,y,z)=>{let n=0;for(const v of B9S)if(b9At(M,x+v[0],y+v[1],z+v[2])==='froid')n++;return n;};
+// la direction du flux, dans le vrai monde
+function b9Sens(M,q){const d=q.f||q.d;if(!M.v)return d;const t=M.v.yaw-M.v.q*Math.PI/2,c=Math.cos(t),s=Math.sin(t);return[d[0]*c+d[2]*s,d[1],-d[0]*s+d[2]*c];}
+const b9Centre=M=>M.v?[M.v.x,M.v.y+.5,M.v.z]:[M.x+.5,M.y+.5,M.z+.5];
+const b9Pres1=M=>{const c=b9Centre(M);return Math.hypot(c[0]-pos.x,c[1]-pos.y-.5,c[2]-pos.z);};
+function b9Son(M,f,d,t,v,s){const p=b9Pres1(M);if(p<22)tone(f,d,t,v*(1-p/24),s);}
+function b9Bouge(M,dt){for(let n=M.B.length-1;n>=0;n--){const q=M.B[n];q.t+=dt*4.5;if(q.t<1)continue;M.B.splice(n,1);if(q.age>70)continue;b9Arrive(M,q,q.x+q.d[0],q.y+q.d[1],q.z+q.d[2]);}
+  for(const k in M.st){const s=M.st[k];s.h=Math.max(0,s.h-(2.2+3*b9Frais(M,...b9Ou(+k)))*dt);s.f=Math.max(0,s.f-dt*3);}}
+function b9Arrive(M,q,x,y,z){const k=b9At(M,x,y,z);if(!b9Prend(k))return;const s=b9St(M,x,y,z);s.f=1;s.h+=q.e;if(s.h>13+10*b9Frais(M,x,y,z)){b9Pouf(M,x,y,z);return;}
+  const V=()=>b9Voisins(M,x,y,z,q.d);
+  if(k==='filix')b9Envoie(M,x,y,z,q,V());
+  else if(k==='micro'){for(let n=0;n<3;n++)b9Envoie(M,x,y,z,{...q,e:q.e/3,t:-n*1.1},V());}
+  else if(k==='macro'){s.n=(s.n||0)+1;s.e=(s.e||0)+q.e;if(s.n>=3){const e=s.e;s.n=s.e=0;b9Envoie(M,x,y,z,{...q,e,t:0},V());}}
+  else if(k==='inverse')b9Envoie(M,x,y,z,{...q,inv:!q.inv,t:0},V());
+  else if(k==='goutix'){const d=b9Sens(M,q),c=b9Centre(M),id=get(Math.floor(c[0]+d[0]),Math.floor(c[1]+d[1]),Math.floor(c[2]+d[2]));b9Envoie(M,x,y,z,{...q,g:id?b9Gout(id):q.g,id:id||q.id,t:0},V());}
+  else if(k==='retard')b9Envoie(M,x,y,z,{...q,t:-4.5},V());
+  else if(k==='duo'){const d=q.d.join();if(s.d!=null&&s.d!==d&&b9T-s.dt<1.3){const e=s.e+q.e;s.d=null;b9Envoie(M,x,y,z,{...q,e,g:q.g||s.g,id:q.id||s.id,t:0},V().filter(v=>!(s.v&&v[0]===-s.v[0]&&v[1]===-s.v[1]&&v[2]===-s.v[2])));}else{s.v=q.d;s.d=d;s.dt=b9T;s.e=q.e;s.g=q.g;s.id=q.id;}}
+  else{b9Agit(M,k,q,y);}}
+function b9Pouf(M,x,y,z){const n=b9At(M,x,y,z);b9Chg(M,x,y,z,'');b9Marque(M);const c=b9Centre(M);for(let k=0;k<12;k++)puff(c[0],c[1]+.6,c[2],k%2?'#5a5a66':'#ff8a3a',(Math.random()-.5)*2,1+Math.random()*2,(Math.random()-.5)*2,.9,1.2);b9Son(M,120,.3,'sawtooth',.06,.4);
+  if(B9Z&&B9Z.M===M)b9Dit('Pouf ! '+B9P[n].n+' a eu trop chaud','Il a reçu trop de flux d’un coup. Mets un Refroidix à côté, ou partage le flux.');else if(b9Pres1(M)<12)warn('b9pouf','Pouf ! Une pièce de la machine a eu trop chaud : '+B9P[n].n+'.');}
+const b9Marque=M=>{if(b9Demo(M.x,M.y,M.z)){const d=b9S();d.dm=d.dm||{};d.dm[M.cle]=1;}b9Garde(M);};
+/* --- les sources --- */
+const b9Nuit=()=>(LIT.dl!=null?LIT.dl:1)<.35;
+function b9Bat(M,dt,inp){const c=b9Centre(M),h=k=>{for(const v of b9Pie(M).values())if(v===k)return true;return false;},pousse=(k,e,V,q)=>{for(const [n,v] of b9Pie(M))if(v===k){const [x,y,z]=b9Ou(n);b9St(M,x,y,z).f=1;b9Envoie(M,x,y,z,Object.assign({e},q),V?V.filter(d=>b9Prend(b9At(M,x+d[0],y+d[1],z+d[2]))):b9Voisins(M,x,y,z));}};
+  const tous=(k,t,e)=>{M.src[k]=(M.src[k]||0)-dt;if(M.src[k]<=0){M.src[k]=t;pousse(k,e);}};
+  if(h('coeur'))tous('coeur',1,2);
+  if(h('nox')&&b9Nuit())tous('nox',1,2);
+  if(h('guet')&&(!M.v&&!inShip&&b9Pres1(M)<3.6||mobs.some(m=>!m.dead&&!m.T.calm&&Math.hypot(m.x-c[0],m.y-c[1],m.z-c[2])<9)))tous('guet',.9,2);
+  if(h('pedale')&&!M.v&&!inShip&&!ride&&Math.abs(pos.x-c[0])<.8&&Math.abs(pos.z-c[2])<.8&&Math.abs(pos.y-M.y-1)<.2)tous('pedale',.9,2.4);else M.src.pedale=Math.min(M.src.pedale||0,.1);
+  if(M.tape){M.tape=0;pousse('declic',4);}
+  if(M.v&&inp){M.src.manette=(M.src.manette||0)-dt;if(M.src.manette<=0&&(Math.abs(inp.f)>.2||Math.abs(inp.s)>.2||inp.up||inp.down)){M.src.manette=.3;const t=M.v.q*Math.PI/2,c0=Math.round(Math.cos(t)),s0=Math.round(Math.sin(t)),d=(u,w)=>[[u*c0+w*s0,0,-u*s0+w*c0]];
+    if(Math.abs(inp.f)>.2)pousse('manette',1.5*Math.min(1,Math.abs(inp.f)),d(0,inp.f>0?-1:1));if(Math.abs(inp.s)>.2)pousse('manette',1.2*Math.min(1,Math.abs(inp.s)),d(inp.s>0?1:-1,0));if(inp.up||inp.down)pousse('manette',1.8,B9S,{f:[0,inp.up?1:-1,0]});}}}
+/* --- les pièces qui agissent sur le vrai monde --- */
+const B9B=[],B9BG=new THREE.IcosahedronGeometry(.17,0),b9Mat={},b9Cou=c=>b9Mat[c]||(b9Mat[c]=new THREE.MeshBasicMaterial({color:c})),B9NO=[262,294,330,349,392,440,494,523,587];
+const b9BM=new THREE.MeshBasicMaterial({color:0x9ad8ff,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide}),B9BS=new THREE.IcosahedronGeometry(1,2);
+const b9Souf=(c,d,col,n,f)=>{for(let k=0;k<n;k++)puff(c[0]+d[0]*.6+(Math.random()-.5)*.4,c[1]+d[1]*.6+(Math.random()-.5)*.4,c[2]+d[2]*.6+(Math.random()-.5)*.4,col,d[0]*f+(Math.random()-.5)*1.2,d[1]*f+(Math.random()-.5)*1.2,d[2]*f+(Math.random()-.5)*1.2,.7,1);};
+// chercher le premier bloc dans une direction
+function b9Rayon(c,d,n){let der=null;for(let s=.75;s<=n+.75;s+=.5){const x=Math.floor(c[0]+d[0]*s),y=Math.floor(c[1]+d[1]*s),z=Math.floor(c[2]+d[2]*s);if(x<0||y<1||z<0||x>=W||y>=H||z>=D)break;if(der&&der[0]===x&&der[1]===y&&der[2]===z)continue;const id=get(x,y,z);if(id===ID.socleB&&Math.hypot(x+.5-c[0],y+.5-c[1],z+.5-c[2])<.9)continue;if(id&&!BLOCKS[id].liq)return{x,y,z,id,libre:der};der=[x,y,z];}return{libre:der};}
+function b9Agit(M,k,q,i){const d=b9Sens(M,q),c=b9Centre(M),f=q.inv?-1:1,e=q.e*(q.g===6?2:1),col=B9G[q.g][1],pr=b9Pres1(M);M.agi[k]=b9T;if(d[1]>.5)M.haut=b9T;if(q.inv)M.agi.inv=b9T;if(q.g)M.gout=q.g;
+  if(k==='decro')M.on=b9T+1.7;
+  else if(k==='prop'){if(M.v){const l=e*3.2/(1+M.n/40);M.v.vx+=d[0]*f*l;M.v.vy+=d[1]*f*l;M.v.vz+=d[2]*f*l;b9Souf(c,d.map(v=>-v*f),'#ffffff',2,3);return;}
+    b9Souf(f>0?c:[c[0]+d[0]*2,c[1]+d[1]*2,c[2]+d[2]*2],d.map(v=>v*f),'#ffffff',5,5);b9Son(M,240,.12,'sine',.03,2);const R=2.5+e*2,pousse=(x,y,z)=>{const u=x-c[0],v=y-c[1],w=z-c[2],a=u*d[0]+v*d[1]+w*d[2];return a>0&&a<R&&Math.hypot(u-a*d[0],v-a*d[1],w-a*d[2])<1.15;};
+    if(!inShip&&!ride&&pousse(pos.x,pos.y+.4,pos.z)){if(d[1]*f>0){vel.y=Math.max(vel.y,Math.sqrt(2*G*Math.min(26,e*3.4)));onGround=false;mqProp=performance.now()+9000;b9Son(M,300,.35,'sine',.05,4);}else{vel.x+=d[0]*f*e*5;vel.z+=d[2]*f*e*5;if(d[1])vel.y-=4;}}
+    for(const m of mobs)if(!m.dead&&pousse(m.x,m.y+.4,m.z)){m.vx+=d[0]*f*e*5;m.vz+=d[2]*f*e*5;m.vy+=d[1]*f*e*5;}}
+  else if(k==='creux'){if(b9T<M.min)return;const n=Math.min(9,1+e*1.4),r=b9Rayon(c,d,n);
+    if(q.inv){const id=q.id||M.der;if(!id||!r.libre||!cbCan(id)||BLOCKS[id].liq)return;const [x,y,z]=r.libre;if(get(x,y,z)||overlapsBox(x,y,z,pos.x,pos.y,pos.z,PW,PH)||mobs.some(m=>overlapsBox(x,y,z,m.x,m.y,m.z,m.T.w/2,m.T.h)))return;if(S.mode!=='libre'){if(!(S.inv[id]>0)){if(pr<9)warn('b9vide','La machine n’a plus de « '+BLOCKS[id].name+' » à poser. Mets-en dans ton sac.');return;}S.inv[id]--;}
+      M.min=b9T+.22;setBlock(x,y,z,id);if(NET.ok)netSend({t:'bloc',pl:mqPl(),x,y,z,id});b9Son(M,520,.07,'sine',.05,1.4);renderHotbar();return;}
+    if(!r.id){b9Souf(c,d,'#c8b8a0',2,4);return;}const b=BLOCKS[r.id];if(!cbCan(r.id)||r.id===ID.socleB||b.hard>e*1.1){for(let n=0;n<4;n++)puff(r.x+.5-d[0]*.55,r.y+.5-d[1]*.55,r.z+.5-d[2]*.55,'#ffd23a',(Math.random()-.5)*3,Math.random()*2,(Math.random()-.5)*3,.3,.7);b9Son(M,900,.05,'square',.03,.7);if(pr<7&&cbCan(r.id)&&r.id!==ID.socleB)warn('b9dur','Trop dur pour ce Creusix : il lui faut une boule de flux plus forte.');return;}
+    M.min=b9T+.22;M.der=r.id;setBlock(r.x,r.y,r.z,0);if(NET.ok)netSend({t:'bloc',pl:mqPl(),x:r.x,y:r.y,z:r.z,id:0});if(S.mode!=='libre')addInv(r.id,1);S.stats.b9min=(S.stats.b9min||0)+1;if(pr<30)burst(r.x,r.y,r.z,b.color);b9Son(M,170,.1,'square',.035,.5);renderHotbar();}
+  else if(k==='lance'){if(B9B.length>26)return;const m=new THREE.Mesh(B9BG,b9Cou(col));m.scale.setScalar(.7+Math.min(2.4,e*.35));m.position.set(c[0]+d[0]*.8,c[1]+d[1]*.8,c[2]+d[2]*.8);scene.add(m);B9B.push({m,vx:d[0]*17,vy:d[1]*17+(d[1]?0:.8),vz:d[2]*17,t:2.4,e,g:q.g,inv:q.inv,M});b9Son(M,q.g===2?900:420,.12,'square',.04,.4);}
+  else if(k==='bulle'){M.bulT=b9T+1.7;M.bulR=Math.min(9,1.6+e*.9);M.bulI=q.inv;if(!M.bul){M.bul=new THREE.Mesh(B9BS,b9BM);scene.add(M.bul);}b9Son(M,340,.3,'sine',.04,1.5);}
+  else if(k==='lumi'){M.lumT=b9T+Math.min(3,.5+e*.6);M.lumC=col;M.lumE=Math.min(4,1+e*.35);}
+  else if(k==='sono'){const s=[ 'triangle','sawtooth','sine','square','triangle','sine','square'][q.g];b9Son(M,B9NO[i]*(q.inv?.5:1),.4,s,Math.min(.09,.045+e*.02));if(pr<20)puff(c[0],c[1]+.7,c[2],['#ff5ad0','#ffd23a','#8af0ff'][i%3],0,1.4,0,.9,1.4);}
+  else if(k==='font')b9Souf(c,d,q.g?col:['#ff5ad0','#ffd23a','#8af0ff','#5ae06a'][Math.random()*4|0],Math.min(12,4+e*3|0),4+e*2);
+  else if(k==='soin'){if(pr<5.5&&!DRM&&!inShip){if(q.inv)S.elec=Math.min(elecMax(),(S.elec||0)+e*2);else if(q.g===4)S.sv.food=Math.min(100,S.sv.food+e*1.6);else if(q.g===2)S.sv.o2=Math.min(S.o2max,S.sv.o2+e*2);else S.sv.hp=Math.min(100,S.sv.hp+e*2);puff(pos.x,pos.y+1.1,pos.z,q.inv?'#ffd23a':'#5ae06a',0,1.2,0,.8,1.4);b9Son(M,700,.12,'sine',.025,1.4);}}
+  else if(k==='saut'){const n=Math.min(12,2+e*2),g=[d[0]*f,d[1]*f,d[2]*f];if(M.v){for(let s=n;s>=1;s--){const x=M.v.x+g[0]*s,y=M.v.y+g[1]*s,z=M.v.z+g[2]*s;if(b9Ok(x,y,z)){M.v.x=x;M.v.y=y;M.v.z=z;break;}}b9Souf(c,g,'#c86bff',8,4);return;}
+    if(!inShip&&!ride&&Math.hypot(pos.x-c[0],pos.z-c[2])<1.7&&Math.abs(pos.y+.5-c[1])<1.8&&b9T>(M.sau||0)){M.sau=b9T+1.2;for(let s=n;s>=1;s--){const x=pos.x+g[0]*s,y=pos.y+g[1]*s+.05,z=pos.z+g[2]*s;if(x<2||z<2||x>W-2||z>D-2||y>H-3||y<1||collidesBox(x,y,z,PW,PH))continue;for(let a=0;a<14;a++)puff(pos.x,pos.y+Math.random(),pos.z,'#c86bff',(Math.random()-.5)*3,Math.random()*2,(Math.random()-.5)*3,.6,1.2);pos.x=x;pos.y=y;pos.z=z;vel.y=0;mqProp=performance.now()+9000;tone(500,.25,'sine',.05,2.4);break;}}}
+  b9Trouve(M);}
+// les billes qui volent
+function b9Billes(dt){for(let n=B9B.length-1;n>=0;n--){const b=B9B[n],p=b.m.position;b.t-=dt;let fin=b.t<=0;b.vy-=2.2*dt;for(let s=0;s<2&&!fin;s++){p.x+=b.vx*dt/2;p.y+=b.vy*dt/2;p.z+=b.vz*dt/2;const id=get(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z));if(p.y<0||p.x<0||p.z<0||p.x>=W||p.z>=D)fin=true;else if(id&&SOLID[id])fin=true;
+      for(const m of mobs){if(m.dead||Math.abs(p.x-m.x)>m.T.w/2+.35||Math.abs(p.z-m.z)>m.T.w/2+.35||p.y<m.y-.3||p.y>m.y+m.T.h+.4)continue;const s=b.inv?-1:1;hitMob(m,Math.max(1,b.e*(b.g===1?4.5:3)),b.vx/17*s,b.vz/17*s);if(b.g===2)m.b9gel=b9T+3;if(b.g===4&&!m.dead)m.vy+=6;fin=true;break;}}
+    b.m.rotation.x+=dt*9;if(Math.random()<.5)puff(p.x,p.y,p.z,B9G[b.g][1],0,0,0,.3,.8);if(fin){for(let k=0;k<8;k++)puff(p.x,p.y,p.z,B9G[b.g][1],(Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4,.4,1);scene.remove(b.m);B9B.splice(n,1);}}
+  for(const m of mobs)if(m.b9gel>b9T){m.vx*=.2;m.vz*=.2;if(Math.random()<.2)puff(m.x,m.y+m.T.h*.6,m.z,'#bfefff',0,.4,0,.5,1);}}
+// ce qu'on voit de loin : un point de lumière, la lampe et la bulle
+const B9PG=new THREE.BoxGeometry(.07,.07,.07),b9LM={},b9Halo=c=>b9LM[c]||(b9LM[c]=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false}));
+function b9Voit(M){const c=b9Centre(M),actif=M.B.length>0;if(!M.pt){M.pt=new THREE.Mesh(B9PG,b9Cou('#8af0ff'));scene.add(M.pt);}M.pt.visible=M.c!==B9V;M.pt.position.set(c[0],c[1]+.54,c[2]);M.pt.scale.setScalar(actif?1+Math.sin(b9T*9)*.35:.7);M.pt.material=b9Cou(actif?B9G[M.B[0].g][1]:'#5a6a8a');
+  if(M.lumT>b9T){if(!M.lum){M.lum=new THREE.Group();for(const s of [1.12,1.7,2.6])M.lum.add(new THREE.Mesh(B9BS.clone(),b9Halo(M.lumC)));scene.add(M.lum);}const k=Math.min(1,(M.lumT-b9T)*3);M.lum.children.forEach((o,n)=>{o.material=b9Halo(M.lumC);o.scale.setScalar([.75,1.15,1.7][n]*M.lumE*k);});M.lum.position.set(...c);}else if(M.lum)M.lum=nJette(M.lum);
+  if(M.bul){const r=M.bulR*Math.min(1,Math.max(0,M.bulT-b9T)*4);if(r<=.02){scene.remove(M.bul);M.bul=null;}else{M.bul.position.set(...c);M.bul.scale.setScalar(r+Math.sin(b9T*6)*.06);M.bul.rotation.y=b9T;for(const m of mobs){if(m.dead)continue;const x=m.x-c[0],z=m.z-c[2],h=Math.hypot(x,z)||1;if(M.bulI){if(h<r*2.4&&h>1.2){m.vx-=x/h*.9;m.vz-=z/h*.9;}}else if(h<r+m.T.w/2&&Math.abs(m.y-c[1])<r+2){m.vx=x/h*7;m.vz=z/h*7;}}
+      if(!M.bulI)for(const b of bolts)if(b.m&&b.m.position&&b.m.position.distanceTo(M.bul.position)<r){b.life=0;}}}}
+const b9Titre=t=>{const M=b9De(t.x,t.y,t.z);return 'Socle balistech · '+(M&&M.nom?M.nom:!M||M.c===B9V?'vide':'en sommeil');};
+/* --- quelle machine as-tu inventée ? --- */
+function b9Nom(M){const a=k=>M.agi[k]!=null&&b9T-M.agi[k]<6,h=k=>[...b9Pie(M).values()].includes(k),inv=a('inv'),g=M.gout?B9G[M.gout][0]:'';let n='';
+  if(a('decro'))n=a('creux')?(inv?'Bâtisseur volant':'Foreuse volante'):a('lance')?'Vaisseau à billes':a('bulle')?'Bulle volante':a('prop')?'Machine volante':a('saut')?'Bloc qui saute':'Bloc flottant';
+  else if(a('lance'))n='Canon à billes';else if(a('creux'))n=inv?'Bâtisseur':'Creuseur';else if(a('saut'))n='Téléporteur';else if(a('prop'))n=M.haut!=null&&b9T-M.haut<6&&!inv?'Tremplin':inv?'Aspirateur':'Souffleur';else if(a('bulle'))n=inv?'Aimant à créatures':'Bouclier';else if(a('soin'))n=inv?'Générateur':'Soigneur';else if(a('sono'))n='Boîte à musique';else if(a('font'))n='Fontaine';else if(a('lumi'))n='Lampe';
+  if(!n)return'';if(h('nox'))n+=' de nuit';if(h('guet'))n+=' de garde';if(h('declic'))n+=' à bouton';if(h('pedale'))n+=' à pédale';if(h('micro'))n+=', rafale';if(h('macro'))n+=', super puissance';if(g&&h('goutix'))n+=', goût '+g;return n;}
+function b9Trouve(M){if(M.nt>b9T)return;M.nt=b9T+1.5;const n=b9Nom(M);if(!n)return;M.nom=n;if(b9Demo(M.x,M.y,M.z)&&!(b9S().dm||{})[M.cle]&&!M.v)return;const D=b9S().n;if(D[n]||!M.tt){if(!D[n]&&!M.tt)M.tt=b9T;return;}if(b9T-M.tt<2.5)return;D[n]=1;carnet('l','Nouvelle machine inventée',n+'.');checkContracts();
+  const t='Tu as inventé une machine : '+n+' !';if(B9Z&&B9Z.M===M)b9Dit(t,'Elle est notée dans ton carnet. Ressors pour la voir marcher en vrai.');else toast(t,5000,true);if(b9Pres1(M)<16)[523,659,784,1046].forEach((f,k)=>setTimeout(()=>tone(f,.18,'triangle',.045),k*80));}
+CONTRACTS.push({id:'inventeur',t:'Inventeur',d:'Invente 5 machines différentes avec la balistech',goal:5,val:()=>Object.keys((S.stats.bt||{}).n||{}).length},{id:'micromonde',t:'Mille fois plus petit',d:'Plonge dans un Socle avec les lunettes tétrascopiques',goal:1,val:()=>(S.stats.bt||{}).vu?1:0});
+/* ================= Le monde mille fois plus petit : les lunettes et l'outil gamma ================= */
+let B9Z=null;// la plongée en cours : {M,ph,t,sel,tient,...}
+// chaque pièce est une petite mécanique : son pied est en bas, elle agit vers le haut. En vrai, le pied se tourne vers la pièce qui la nourrit.
+const b9Roue=(T,c,x,y,z,n,R,h)=>{T.b(R*1.5,h,R*1.5,c,x,y,z);T.t(x,y,z,.785).b(R*1.5,h,R*1.5,c,0,0,0);for(let k=0;k<n;k++){const a=k/n*6.283;T.t(x+Math.cos(a)*R,y,z+Math.sin(a)*R,-a).b(.12,h,.1,c,0,0,0);}};
+const B9FO={
+ noyau(T){for(let a=0;a<3;a++)T.t(0,.5,0,a*.6,a*.5,a*.4).b(.5,.5,.5,['#ffd23a','#ffb52e','#ffe88a'][a],0,0,0,a===2?0:null);},
+ coeur(T){b9Roue(T,'#8a5a3a',0,.1,0,8,.3,.14);nBoule(T,-.15,.62,0,.2,'#ff4f7a',0);nBoule(T,.15,.62,0,.2,'#ff4f7a',0);T.t(0,.42,0,0,0,.785).b(.3,.3,.26,'#ff4f7a',0,0,0,0);},
+ guet(T){b9Roue(T,'#8a6a2a',0,.1,0,6,.26,.14);T.b(.12,.3,.12,'#c8a24a',0,.3,0);nBoule(T,0,.62,0,.25,'#ffffff');nBoule(T,0,.66,.17,.13,'#ff8a1f');nBoule(T,0,.67,.25,.07,'#1a1220');},
+ nox(T){b9Roue(T,'#3a3f7a',0,.1,0,8,.26,.14);T.b(.08,.3,.08,'#8a94c8',0,.3,0);for(let a=0;a<8;a++){const u=.7+a*.6;T.b(.17,.17,.15,'#dfe4ff',Math.cos(u)*.25,.64+Math.sin(u)*.25,0,0);}},
+ declic(T){T.b(.62,.2,.62,'#4a5060',0,.12,0);T.t(0,.12,0,.785).b(.62,.2,.62,'#5a6070',0,0,0);T.b(.18,.2,.18,'#c8d0d8',0,.32,0);nBoule(T,0,.52,0,.24,'#ff3a2a',0);},
+ pedale(T){T.b(.76,.1,.76,'#5a4a22',0,.08,0);for(let k=0;k<4;k++)T.t(0,.2+k*.07,0,k*.8).b(.36,.04,.36,'#c8d0d8',0,0,0);T.t(0,.56,0,0,.14).b(.8,.12,.8,'#ffc85a',0,0,0);},
+ manette(T){nBoule(T,0,.24,0,.26,'#1f6a60');T.t(0,.24,0,0,.2,.2).b(.1,.5,.1,'#c8d0d8',0,.26,0);nBoule(T,-.1,.76,.1,.18,'#5affd8',0);},
+ filix(T){nBoule(T,0,.5,0,.3,'#bff4ff','v');nBoule(T,0,.5,0,.17,'#8ad8e8','v');for(const s of [-1,1]){T.b(.5,.05,.5,'#d8b45a',0,.5+s*.3,0);T.b(.05,.5,.5,'#d8b45a',s*.3,.5,0);}},
+ micro(T){b9Roue(T,'#2a7a88',0,.12,0,8,.3,.14);for(let k=0;k<3;k++)T.t(0,.34,0,k*2.094,0,0).t(.2,.14,0,0,0,-.4).b(.06,.5,.28,'#63f3ff',0,0,0,0);for(let k=0;k<3;k++){const a=k*2.094+1;nBoule(T,Math.cos(a)*.28,.74,Math.sin(a)*.28,.09,'#ffffff',0);}},
+ macro(T){for(const s of [-1,1]){T.b(.14,.7,.5,'#8a94a8',s*.38,.46,0);T.b(.2,.14,.2,'#d8b45a',s*.26,.5,0);}T.b(.76,.14,.5,'#5a6478',0,.1,0);nBoule(T,0,.5,0,.27,'#ff8a3a',0);},
+ inverse(T){b9Roue(T,'#4a2a7a',0,.12,0,6,.28,.14);T.t(0,.54,0,.6,.6,0).b(.4,.4,.4,'#a05aff',0,0,0,0);T.t(0,.54,0,.3,0,.5).b(.9,.07,.12,'#e8d8ff',0,0,0);T.t(0,.54,0,-.5,0,-.5).b(.9,.07,.12,'#e8d8ff',0,0,0);},
+ goutix(T){T.b(.4,.2,.4,'#7a3050',0,.12,0);nBoule(T,0,.48,0,.3,'#ff7ab0');T.b(.34,.08,.12,'#7a1a3a',0,.4,.26);T.t(0,.36,.36,0,.5).b(.22,.07,.34,'#ff2a6a',0,0,0);for(const s of [-1,1]){nBoule(T,s*.14,.72,.1,.1,'#ffffff');T.b(.07,.09,.05,'#1a1220',s*.14,.73,.2);}},
+ retard(T){for(const y of [.1,.9])b9Roue(T,'#b08a4a',0,y,0,8,.28,.1);for(let a=0;a<3;a++)T.b(.06,.74,.06,'#e8d8a8',Math.cos(a*2.094)*.3,.5,Math.sin(a*2.094)*.3);T.b(.36,.2,.36,'#fff2c8',0,.72,0,0);T.b(.12,.2,.12,'#fff2c8',0,.5,0,0);T.b(.36,.16,.36,'#fff2c8',0,.26,0,0);},
+ duo(T){for(const s of [-1,1]){b9Roue(T,s<0?'#2a6aa8':'#3a8ad8',s*.22,.5+s*.04,0,8,.26,.18);nBoule(T,s*.22,.66+s*.04,0,.09,'#ffffff',0);}T.b(.7,.12,.3,'#2a3a5a',0,.24,0);},
+ froid(T){nBoule(T,0,.5,0,.16,'#ffffff',0);for(let a=0;a<6;a++){const t=T.t(0,.5,0,0,0,a*Math.PI/3);t.b(.09,.5,.12,'#bfefff',0,.26,0,0);t.t(0,.36,0,0,0,.8).b(.07,.2,.1,'#dff8ff',0,.08,0,0);t.t(0,.36,0,0,0,-.8).b(.07,.2,.1,'#dff8ff',0,.08,0,0);}},
+ prop(T){T.b(.3,.4,.3,'#8a94a8',0,.22,0);T.t(0,.22,0,.785).b(.3,.36,.3,'#a8b0c0',0,0,0);for(let a=0;a<4;a++)T.t(0,.58,0,a*Math.PI/2,0,.45).b(.2,.06,.48,'#ffd23a',0,0,.26);nBoule(T,0,.62,0,.12,'#ff5a3a');},
+ creux(T){b9Roue(T,'#8a94a8',0,.12,0,8,.3,.16);for(let a=0;a<6;a++)T.t(0,.26+a*.13,0,a*.55).b(.56-a*.095,.13,.56-a*.095,a%2?'#ffe0b0':'#e08a2a',0,0,0);},
+ lance(T){nBoule(T,0,.24,0,.27,'#6a7488');T.b(.32,.5,.32,'#8a94a8',0,.56,0);T.t(0,.56,0,.785).b(.32,.46,.32,'#a8b0c0',0,0,0);T.b(.44,.1,.44,'#ff5a3a',0,.84,0,0);T.b(.2,.06,.2,'#1a1220',0,.9,0);},
+ bulle(T){b9Roue(T,'#4a7aa8',0,.1,0,8,.24,.12);T.b(.1,.2,.1,'#c8d0d8',0,.24,0);nBoule(T,0,.6,0,.33,'#9ad8ff','v');nBoule(T,.1,.7,.1,.07,'#ffffff',0);nBoule(T,-.05,.55,0,.12,'#d8f4ff',0);},
+ lumi(T){T.b(.3,.24,.3,'#d8b45a',0,.14,0);T.t(0,.2,0,.785).b(.32,.08,.32,'#b08a3a',0,0,0);nBoule(T,0,.6,0,.29,'#fff2a0',0);},
+ sono(T){nBoule(T,0,.22,0,.18,'#8a2a6a');for(let k=0;k<4;k++)T.b(.2+k*.16,.12,.2+k*.16,k%2?'#ff8ae0':'#ff5ad0',0,.42+k*.12,0,k===3?0:null);T.b(.4,.03,.4,'#5a1a4a',0,.86,0);},
+ font(T){T.b(.56,.3,.56,'#3a6ab0',0,.2,0);T.t(0,.2,0,.785).b(.56,.26,.56,'#4a7ac8',0,0,0);T.b(.18,.3,.18,'#d8b45a',0,.48,0);for(let a=0;a<6;a++)nBoule(T,Math.cos(a*1.047)*.22,.74+a%2*.1,Math.sin(a*1.047)*.22,.07,['#ffd23a','#ff5ad0','#8af0ff'][a%3],0);},
+ soin(T){nBoule(T,0,.5,0,.34,'#f4fff4');T.b(.2,.52,.74,'#5ae06a',0,.5,0,0);T.b(.52,.2,.74,'#5ae06a',0,.5,0,0);},
+ saut(T){T.b(.3,.16,.3,'#5a2a8a',0,.1,0);for(let a=0;a<10;a++)T.b(.15,.15,.15,a%2?'#c86bff':'#8a3ad8',Math.cos(a*.628)*.34,.58+Math.sin(a*.628)*.34,0,0);nBoule(T,0,.58,0,.16,'#f0d8ff',0);},
+ decro(T){nBoule(T,0,.46,0,.22,'#ffffff',0);for(const s of [-1,1])for(let k=0;k<3;k++)T.t(s*.14,.46,0,0,0,s*(.5-k*.4)).b(.42-k*.07,.06,.24-k*.04,k%2?'#dfe8ff':'#ffffff',s*.26,0,0,0);}};
+/* --- l'écran --- */
+const B9H=document.createElement('div');B9H.id='b9h';B9H.hidden=true;
+B9H.innerHTML='<div class="t"><b id="b9t"></b><span id="b9d"></span><button type="button" id="b9f" hidden></button></div><div class="x">× 1000</div><button type="button" id="b9x">Ressortir</button><div id="b9q">'+B9L.map(()=>'<i></i>').join('')+'</div><div id="b9w"></div>';
+{const s=document.createElement('style');s.textContent='#b9h{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font:16px/1.35 system-ui,sans-serif;color:#fff}#b9h[hidden]{display:none}#b9h .t{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 58px);text-align:center;pointer-events:none;text-shadow:0 1px 4px #000,0 0 10px #000}#b9h .t b{display:block;font-size:19px;color:#8af0ff}#b9h .t span{display:block;max-width:560px;margin:2px auto 0}#b9h #b9f{pointer-events:auto;margin-top:8px;min-height:44px;padding:6px 16px;border:0;border-radius:12px;background:#5aff9a;color:#0c2a1c;font:700 15px system-ui,sans-serif}#b9h #b9f:disabled{background:#4a4a72;color:#e4e2ff}#b9h #b9f[hidden]{display:none}#b9h .x{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 16px);font:700 20px ui-monospace,Menlo,monospace;color:#5aff9a;pointer-events:none}#b9x{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:#1c1444;font:700 16px system-ui,sans-serif;cursor:pointer}#b9q i{position:absolute;width:34px;margin-left:-6px;text-align:right;font:700 13px/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}#b9q i.z{color:#8d8ab8}#b9x:focus-visible{outline:3px solid #5aff9a;outline-offset:2px}#b9w{position:absolute;inset:0;background:#dffcff;opacity:0;pointer-events:none;transition:opacity .28s}body.m94 #hud,body.m94 #touch,body.m94 #hud *{visibility:hidden!important}';document.head.appendChild(s);document.body.appendChild(B9H);}
+let b9Fk='';function b9Bf(k){const f=$('#b9f'),n=B9F[k][2];b9Fk=k;f.hidden=S.mode==='libre'||!has(ID.gamma);f.disabled=!b9Peut(k);f.textContent=(b9Peut(k)?'En fabriquer '+n+' : ':'Il faut : ')+b9Rec(k);}
+function b9Dit(t,d){$('#b9f').hidden=true;$('#b9t').textContent=t||'';$('#b9d').textContent=d||'';}
+/* --- la scène : la machine en 3D au milieu, et le nuage de pièces en bas --- */
+const B9VM=new THREE.MeshBasicMaterial({vertexColors:true}),b9Fin=B=>{const g=B.fin();for(const m of g.children)if(m.material!==NMAT.m&&m.material!==NMAT.v)m.material=B9VM;return g;};
+const B9X={sc:null,cam:new THREE.PerspectiveCamera(40,1,.05,200),cz:new THREE.PerspectiveCamera(60,1,.01,400),co:new THREE.OrthographicCamera(0,1,1,0,-400,400),P:{},bo:[],w:0,h:0,u:44};
+const b9Flu={},b9FluM=c=>b9Flu[c]||(b9Flu[c]=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.92,depthTest:false,depthWrite:false}));
+function b9Forme(k){const B=nBat();B9FO[k](B.t(0,-.5,0));return b9Fin(B);}
+// tourner une pièce pour que son pied touche la pièce qui la nourrit
+const b9Qy=new THREE.Vector3(0,1,0),b9Dres=(g,d)=>g.quaternion.setFromUnitVectors(b9Qy,_v1.set(d[0],d[1],d[2]).normalize());
+function b9Pied(p,x,y,z){const A=(v,f)=>{const X=x-v[0],Y=y-v[1],Z=z-v[2];if(!b9Dans(X,Y,Z))return false;const k=X===3&&Y===3&&Z===3?'noyau':p.get(b9I(X,Y,Z));return !!k&&f(k);},O=[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,-1,0]];for(const f of [k=>k!=='noyau'&&B9P[k].g==='s',k=>k!=='noyau'&&B9P[k].g==='t',k=>k==='noyau',()=>true])for(const v of O)if(A(v,f))return v;return[0,1,0];}
+// toute une machine : les pièces et les bras qui les tiennent
+function b9Corps(p){const G=new THREE.Group();G.userData.P=new Map();const pose=(n,k)=>{const [x,y,z]=b9Ou(n),g=b9Forme(k),i=new THREE.Group();i.add(g);i.position.set(x-3,y-3,z-3);if(k!=='filix'&&k!=='noyau'&&k!=='froid')b9Dres(i,b9Pied(p,x,y,z));i.userData={k,g};G.add(i);G.userData.P.set(n,i);};
+  const nn=b9I(3,3,3);pose(nn,'noyau');for(const [n,k] of p)if(n!==nn)pose(n,k);const B=nBat();for(const n of [nn,...p.keys()]){const [x,y,z]=b9Ou(n);for(const d of [[1,0,0],[0,1,0],[0,0,1]]){const m=b9I(x+d[0],y+d[1],z+d[2]);if(!b9Dans(x+d[0],y+d[1],z+d[2])||!(p.has(m)||m===nn))continue;const T=B.t(x-3+d[0]*.5,y-3+d[1]*.5,z-3+d[2]*.5),s=(a,c,l)=>T.b(d[0]?a[0]:a[1],d[1]?a[0]:a[1],d[2]?a[0]:a[1],c,0,0,0,l);s([.5,.13],'#d8b45a');s([.12,.24],'#a87a3a');if(p.get(n)==='filix'||p.get(m)==='filix')s([.7,.34],'#bff4ff','v');}}
+  G.add(b9Fin(B));return G;}
+function b9Scene(){if(B9X.sc)return;const lum=s=>{s.add(new THREE.AmbientLight(0xffffff,.7));const d=new THREE.DirectionalLight(0xfff4e0,.8);d.position.set(-4,9,7);s.add(d);};
+  const s=B9X.sc=new THREE.Scene();s.background=new THREE.Color('#120c30');lum(s);const n=B9X.nu=new THREE.Scene();lum(n);
+  // au fond : des atomes géants et de la poussière
+  const A=nBat(),R=mulberry32(94);for(let k=0;k<60;k++){const a=R()*6.28,b=(R()-.5)*2.6,r=20+R()*22;nBoule(A.t(Math.cos(a)*Math.cos(b)*r,Math.sin(b)*r,Math.sin(a)*Math.cos(b)*r,R()*3,R()*3),0,0,0,.7+R()*2.4,['#2c2270','#1c4478','#48206c','#185a64'][k%4]);}for(let k=0;k<170;k++){const a=R()*6.28,b=(R()-.5)*3,r=7+R()*16;A.b(.05,.05,.05,['#ffffff','#8af0ff','#ffd0f0'][k%3],Math.cos(a)*Math.cos(b)*r,Math.sin(b)*r,Math.sin(a)*Math.cos(b)*r,0);}B9X.at=b9Fin(A);s.add(B9X.at);
+  B9L.forEach(([k])=>{const g=b9Forme(k);n.add(g);B9X.P[k]=g;});
+  B9X.gb=new THREE.IcosahedronGeometry(.17,1);B9X.gc=new THREE.BoxGeometry(.25,.25,.25);
+  B9X.ra=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0x5aff9a,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false}));B9X.ra.visible=false;n.add(B9X.ra);
+  // les endroits où l'on peut accrocher une pièce
+  B9X.ac=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.075,0),new THREE.MeshBasicMaterial({color:0x5aff9a,transparent:true,opacity:.75}),240);B9X.ac.frustumCulled=false;B9X.ac.visible=false;s.add(B9X.ac);
+  B9X.fa=new THREE.Mesh(new THREE.BoxGeometry(.92,.92,.92),new THREE.MeshBasicMaterial({color:0x5aff9a,transparent:true,opacity:.28,depthWrite:false}));B9X.fa.visible=false;s.add(B9X.fa);
+  const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='bold 34px sans-serif';g.textAlign='center';g.fillStyle='#8af0ff';g.fillText('devant toi ▲',128,44);B9X.dv=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.8}));B9X.dv.scale.set(2.2,.55,1);s.add(B9X.dv);}
+function b9Plonge(M){if(B9Z||uiOpen()||DRM)return;b9Scene();clearInputs();clearMining();talkOpen=true;talkNpc=null;if(locked)document.exitPointerLock();initAudio();const q=Math.round(yaw/(Math.PI/2))*Math.PI/2;
+  B9Z={M,ph:'in',t:0,q,ya:q+.45,pi:.42,di:9,sel:'',tient:null,px:0,py:0,fan:null,corps:null,cc:null,c0:null};document.body.classList.add('m94');B9H.hidden=false;b9Dit('','');$('#b9w').style.opacity=0;b9S().vu=1;tone(180,.9,'sine',.05,6);tone(90,.9,'triangle',.05,8);}
+function b9Accueil(){const a=has(ID.gamma);b9Dit(a?'Au cœur du Socle':'Tu vois tout !',a?(B9Z.M.c===B9V?'Prends un Cœur dans le nuage de pièces, et accroche-le au noyau doré. Glisse le doigt dans le vide pour tourner autour.':'Glisse le doigt pour tourner autour. Touche une pièce pour savoir ce qu’elle fait.'):'Mais tes doigts sont mille fois trop gros. Il te faut un outil gamma pour attraper les pièces.');}
+function b9Ressort(){if(!B9Z)return;const Z=B9Z;B9Z=null;nJette(Z.corps);nJette(Z.fg);nJette(Z.mg);for(const m of B9X.bo)m.visible=false;B9X.ra.visible=B9X.ac.visible=B9X.fa.visible=false;$('#b9w').style.opacity=0;B9H.hidden=true;document.body.classList.remove('m94');if(Z.touche)b9Marque(Z.M);tone(1100,.4,'sine',.04,.2);talkOpen=true;closeTalk();checkContracts();save(true);
+  if(Z.touche&&Z.M.c&&!S.stats.b9ast){S.stats.b9ast=1;toast('Ta machine tourne ! Tu peux casser le Socle et le reposer ailleurs : il garde ses pièces.',5500,true);}}
+{const c=closeTalk;closeTalk=function(){if(B9Z){b9Ressort();return;}return c.apply(this,arguments);};
+ const h=hurt;hurt=function(){const r=h.apply(this,arguments);if(B9Z){b9Ressort();warn('b9aie','Aïe ! Tes lunettes ont glissé.');}return r;};}
+$('#b9x').addEventListener('click',()=>b9Ressort());
+$('#b9f').addEventListener('click',()=>{const k=b9Fk;if(B9Z&&b9Fab(k)){b9Nb();b9Dit(B9P[k].n,'Tu en as '+b9Qte(k)+'. '+B9P[k].d);}});
+// le nuage de pièces : trois rangées qui flottent en bas de l'écran
+function b9Taille(w,h){const X=B9X;X.w=w;X.h=h;X.u=Math.min(w/8.3,62,h*.1);X.nx=(w-X.u*8)/2;X.ny=h-X.u*3-(h>w?26:8);X.co.right=w;X.co.top=0;X.co.bottom=-h;X.co.updateProjectionMatrix();B9L.forEach(([k],n)=>{X.P[k].userData.o=[X.nx+(n%8+.5)*X.u,X.ny+((n/8|0)+.5)*X.u];});b9Nb();}
+// combien il en reste de chaque
+function b9Nb(){const r=canvas.getBoundingClientRect(),X=B9X;[...$('#b9q').children].forEach((e,n)=>{const k=B9K[n],o=X.P[k].userData.o,q=b9Qte(k);e.textContent=S.mode==='libre'?'':q;e.className=q?'':'z';e.style.left=r.left+o[0]*r.width/X.w-X.u*.08+'px';e.style.top=r.top+(o[1]+X.u*.24)*r.height/X.h+'px';});}
+const b9Nuage=(x,y)=>{const X=B9X,c=Math.floor((x-X.nx)/X.u),l=Math.floor((y-X.ny)/X.u);return c<0||c>7||l<0||l>2?'':B9K[l*8+c]||'';};
+function b9Camera(){const X=B9X,Z=B9Z,c=X.cam,w=X.w,h=X.h,haut=h>w?125:70,z=X.ny-haut,a=[0,0,0],b=[0,0,0];for(const n of b9Pie(Z.M).keys()){const o=b9Ou(n);for(let k=0;k<3;k++){a[k]=Math.min(a[k],o[k]-3);b[k]=Math.max(b[k],o[k]-3);}}
+  // on vise le milieu de la machine, et on recule juste assez pour tout voir
+  const f=Math.tan(20*Math.PI/180),R=Math.max(1.9,Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/2+1.15),D=R/Math.sin(Math.atan(f*Math.min(z,w)/h));Z.di+=(D-Z.di)*.08;const m=Z.mi||(Z.mi=[0,0,0]);for(let k=0;k<3;k++)m[k]+=((a[k]+b[k])/2-m[k])*.08;
+  c.aspect=w/h;c.setViewOffset(w,h,0,h/2-(haut+z/2),w,h);c.position.set(m[0]+Math.sin(Z.ya)*Math.cos(Z.pi)*Z.di,m[1]+Math.sin(Z.pi)*Z.di,m[2]+Math.cos(Z.ya)*Math.cos(Z.pi)*Z.di);c.lookAt(m[0],m[1],m[2]);c.updateMatrixWorld();}
+// les places libres autour de la machine
+function b9Places(){const Z=B9Z,p=b9Pie(Z.M);if(Z.plc===Z.M.c)return Z.pl;Z.plc=Z.M.c;const L=new Map(),nn=b9I(3,3,3);for(const n of [nn,...p.keys()]){const [x,y,z]=b9Ou(n);for(const d of B9S){const a=[x+d[0],y+d[1],z+d[2]],m=b9I(...a);if(b9Dans(...a)&&m!==nn&&!p.has(m))L.set(m,a);}}return Z.pl=[...L.values()];}
+const b9Px=(x,y,z)=>{const v=_v2.set(x-3,y-3,z-3).project(B9X.cam);return[(v.x+1)/2*B9X.w,(1-v.y)/2*B9X.h,v.z];};
+// quelle pièce est sous le doigt, et par quelle face ?
+function b9Sous(px,py){const c=B9X.cam,o=c.position,v=new THREE.Vector3(px/B9X.w*2-1,1-py/B9X.h*2,.5).unproject(c).sub(o).normalize(),d=[v.x,v.y,v.z],O=[o.x,o.y,o.z];let best=null;for(const n of [b9I(3,3,3),...b9Pie(B9Z.M).keys()]){const a=b9Ou(n),C=[a[0]-3,a[1]-3,a[2]-3];let t0=-1e9,t1=1e9,ax=0;for(let k=0;k<3;k++){const i=1/(d[k]||1e-9);let A=(C[k]-.47-O[k])*i,Bb=(C[k]+.47-O[k])*i;if(A>Bb)[A,Bb]=[Bb,A];if(A>t0){t0=A;ax=k;}t1=Math.min(t1,Bb);}if(t0<t1&&t0>0&&(!best||t0<best.t)){const f=[0,0,0];f[ax]=d[ax]>0?-1:1;best={t:t0,a,n,f:[a[0]+f[0],a[1]+f[1],a[2]+f[2]]};}}return best;}
+function b9Place(px,py,vieux){const h=b9Sous(px,py),L=b9Places();if(h&&L.some(a=>a.join()===h.f.join()))return h.f;let b=null,bd=vieux||64;for(const a of L){const [x,y,z]=b9Px(...a),d=Math.hypot(x-px,y-py)+(z-.9)*60;if(d<bd){bd=d;b=a;}}return b;}
+function b9Rend(){if(!B9Z)return false;{const n=performance.now(),d=Math.min(.1,(n-(B9Z.h||n))/1000);B9Z.h=n;b9Tick(d);}const Z=B9Z;if(!Z)return false;const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
+  if(Z.ph==='in'){const k=Math.min(1,Z.t/1.15),c=B9X.cz,u=k*k*(3-2*k),o=b9Centre(Z.M);c.aspect=w/h;c.near=.01;c.far=camera.far;c.position.copy(camera.position);c.quaternion.copy(camera.quaternion);const q0=c.quaternion.clone();c.lookAt(o[0],o[1]+.3*(1-u),o[2]);const q1=c.quaternion.clone();c.quaternion.copy(q0).slerp(q1,Math.min(1,u*2.2));c.position.lerp(_v1.set(o[0],o[1]+.62,o[2]),u*.86);c.fov=camera.fov*Math.pow(.05,u);c.updateProjectionMatrix();renderer.render(scene,c);if(k>.8)$('#b9w').style.opacity=1;if(k>=1){Z.ph='vu';Z.t=0;Z.c0=Z.M.c;if(B9X.w)b9Nb();b9Accueil();setTimeout(()=>{$('#b9w').style.opacity=0;},120);}return true;}
+  const M=Z.M,X=B9X,p=b9Pie(M);if(X.w!==w||X.h!==h)b9Taille(w,h);b9Camera();X.at.rotation.y=b9T*.02;X.dv.position.set(-Math.sin(Z.q)*4.4,-1.2,-Math.cos(Z.q)*4.4);
+  if(Z.cc!==M.c){nJette(Z.corps);Z.corps=b9Corps(p);X.sc.add(Z.corps);Z.cc=M.c;}
+  for(const [n,i] of Z.corps.userData.P){const k=i.userData.k,g=i.userData.g,s=M.st[n],f=s?s.f:0,ch=s&&s.h>8?Math.sin(b9T*40)*.03*(s.h-7):0;const born=Z.neuf===n?Math.min(1,(b9T-Z.nT)*5):1;i.scale.setScalar((.94+f*.14)*(.3+.7*born));g.position.x=ch;if(k==='noyau'){g.rotation.y=b9T*.4;}else if(['prop','creux','micro'].includes(k)){i.userData.v=(i.userData.v||0)*.96+f*.03;g.rotation.y+=.01+i.userData.v;}else if(k==='duo'||k==='filix'||k==='froid')g.rotation.y=Math.sin(b9T+n)*.12;else if(k==='decro')g.position.y=M.on>b9T?.08+Math.sin(b9T*6)*.05:0;else if(k==='inverse'||k==='saut')g.rotation.y=b9T*1.5;else if(k==='pedale'||k==='declic'||k==='macro')g.scale.y=1-f*.25;}
+  // le flux : des boules, ou des cubes s'il est inversé
+  let n=0;for(const b of M.B){if(b.t<0)continue;let m=X.bo[n];if(!m){m=new THREE.Mesh(X.gb,b9FluM('#ffffff'));m.renderOrder=5;X.sc.add(m);X.bo.push(m);}n++;m.visible=true;m.geometry=b.inv?X.gc:X.gb;m.material=b9FluM(B9G[b.g][1]);m.position.set(b.x+b.d[0]*b.t-3,b.y+b.d[1]*b.t-3,b.z+b.d[2]*b.t-3);m.scale.setScalar(Math.max(.4,Math.min(2,.6+b.e*.24)));m.rotation.set(b9T*3,b9T*5,0);}for(;n<X.bo.length;n++)X.bo[n].visible=false;
+  // ce que tient le rayon gamma, et où ça va s'accrocher
+  const k=Z.tient?Z.tient.k:Z.sel,mv=!!Z.tient&&Z.bouge;Z.fan=mv?b9Place(Z.px,Z.py-(Z.doigt?46:0),80):null;
+  X.ac.visible=!!k;if(k){const L=b9Places(),m4=new THREE.Matrix4();X.ac.count=Math.min(240,L.length);const s=1+Math.sin(b9T*5)*.25;for(let i=0;i<X.ac.count;i++){m4.makeScale(s,s,s);m4.setPosition(L[i][0]-3,L[i][1]-3,L[i][2]-3);X.ac.setMatrixAt(i,m4);}X.ac.instanceMatrix.needsUpdate=true;}
+  X.fa.visible=!!Z.fan;if(Z.fan)X.fa.position.set(Z.fan[0]-3,Z.fan[1]-3,Z.fan[2]-3);
+  renderer.render(X.sc,X.cam);
+  // le nuage par-dessus
+  for(const q in X.P){const g=X.P[q],o=g.userData.o,on=Z.sel===q,i=B9P[q].i,a=b9T*.9+i*1.7;g.position.set(o[0]+Math.sin(a)*2,-o[1]+Math.cos(a*1.2)*3+(on?6:0),0);g.scale.setScalar(X.u*(!b9Qte(q)?.4:on?.98:.78));g.rotation.set(.5,on?b9T*2.5:Math.sin(a*.5)*.5+.35,0);}
+  if(Z.mg&&Z.mg.userData.k!==k)Z.mg=nJette(Z.mg);if(mv&&!Z.mg){Z.mg=b9Forme(k);Z.mg.userData.k=k;X.nu.add(Z.mg);}const y0=Z.py-(Z.doigt?46:0);if(Z.mg){Z.mg.visible=mv;Z.mg.position.set(Z.px,-y0,80);Z.mg.scale.setScalar(X.u*1.05);Z.mg.rotation.set(.5,b9T*2,0);}
+  const cible=mv?[Z.px,y0]:Z.sel?[X.P[Z.sel].position.x,-X.P[Z.sel].position.y]:null;X.ra.visible=!!cible&&has(ID.gamma);if(X.ra.visible){const dx=w+20-cible[0],dy=h+10-cible[1],l=Math.hypot(dx,dy);X.ra.position.set(cible[0]+dx/2,-(cible[1]+dy/2),60);X.ra.rotation.set(0,0,-Math.atan2(dy,dx));X.ra.scale.set(l,3+Math.random()*3,3);}
+  const ac=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(X.nu,X.co);renderer.autoClear=ac;return true;}
+/* --- les doigts --- */
+function b9Met(a,k){const M=B9Z.M,v=b9At(M,...a);if(k&&!b9Qte(k)){b9Manque(k);return;}if(k)b9Gagne(k,-1);if(v)b9Gagne(v,1);b9Nb();if(k&&!b9Qte(k)&&B9Z.sel===k)B9Z.sel='';b9Chg(M,a[0],a[1],a[2],k);M.agi={};M.tt=0;M.nom='';M.gout=0;B9Z.touche=1;if(k){B9Z.neuf=b9I(...a);B9Z.nT=b9T;tone(640+B9P[k].i*18,.08,'triangle',.05,1.5);tone(1300,.04,'square',.02);}else tone(360,.09,'triangle',.04,.6);}
+const b9Manque=k=>{b9Dit(B9P[k].n,'Tu n’en as plus.');b9Bf(k);tone(240,.12,'sine',.04,.7);};
+const b9Decrit=(k,M,n)=>{if(k==='noyau'){b9Dit('Le noyau','C’est le centre du Socle. Accroche tes pièces autour.');return;}const p=B9P[k],s=M&&M.st[n];b9Dit(p.n,p.d+(s&&s.h>8?' Attention, elle chauffe !':''));};
+const b9Pt=e=>{const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)*B9X.w/r.width,(e.clientY-r.top)*B9X.h/r.height];};
+B9H.addEventListener('pointerdown',e=>{const Z=B9Z;if(!Z||Z.ph!=='vu'||e.target.id==='b9x'||e.target.id==='b9f'||Z.id!=null)return;e.preventDefault();try{B9H.setPointerCapture(e.pointerId);}catch(_){}[Z.px,Z.py]=b9Pt(e);Z.dx=Z.px;Z.dy=Z.py;Z.id=e.pointerId;Z.bouge=false;Z.doigt=e.pointerType!=='mouse';Z.tient=null;Z.tour=false;Z.vise=null;const k=b9Nuage(Z.px,Z.py),g=has(ID.gamma);Z.nua=!!k;
+  if(k){if(!b9Qte(k)){Z.sel='';b9Dit(B9P[k].n,B9P[k].d+' Tu n’en as pas.');b9Bf(k);tone(300,.06,'sine',.03);return;}b9Decrit(k);if(g)Z.tient={k,de:null};else tone(300,.06,'sine',.03);return;}
+  const h=b9Sous(Z.px,Z.py),q=h&&b9At(Z.M,...h.a);Z.vise=h;if(q&&g&&!Z.sel)Z.tient={k:q,de:h.a};else Z.tour=true;});
+B9H.addEventListener('pointermove',e=>{const Z=B9Z;if(!Z||Z.ph!=='vu'||e.pointerId!==Z.id)return;const [x,y]=b9Pt(e),ax=x-Z.px,ay=y-Z.py;Z.px=x;Z.py=y;if(!Z.bouge&&Math.hypot(x-Z.dx,y-Z.dy)>9){Z.bouge=true;if(Z.tient){Z.sel='';if(Z.tient.de){b9Decrit(Z.tient.k);b9Met(Z.tient.de,'');}tone(500,.1,'sine',.04,1.6);}}
+  if(Z.tour&&Z.bouge){Z.ya-=ax*.011;Z.pi=Math.max(-1.35,Math.min(1.35,Z.pi+ay*.011));}});
+const b9Leve=e=>{const Z=B9Z;if(!Z||e.pointerId!==Z.id)return;Z.id=null;const t=Z.tient,b=Z.bouge;Z.tient=null;Z.bouge=false;if(Z.ph!=='vu'||Z.nua&&!t)return;
+  if(!b){if(t&&!t.de){Z.sel=Z.sel===t.k?'':t.k;tone(Z.sel?760:420,.07,'triangle',.045);if(Z.sel)$('#b9d').textContent+=' Touche maintenant l’endroit où l’accrocher.';return;}
+    if(Z.sel){const a=b9Place(Z.px,Z.py);if(a){const k=Z.sel;b9Met(a,k);b9Decrit(k);}return;}if(Z.vise)b9Decrit(b9At(Z.M,...Z.vise.a)||'noyau',Z.M,Z.vise.n);else b9Accueil();return;}
+  if(!t)return;const y=Z.py-(Z.doigt?46:0),a=Z.py<B9X.ny-6?b9Place(Z.px,y,80):null;if(a){b9Met(a,t.k);b9Decrit(t.k);}else{if(t.de)b9Dit(B9P[t.k].n,'Retour dans le nuage de pièces.');tone(300,.1,'sine',.04,.6);}};
+B9H.addEventListener('pointerup',b9Leve);B9H.addEventListener('pointercancel',b9Leve);
+B9H.addEventListener('wheel',e=>{const Z=B9Z;if(Z&&Z.ph==='vu'){e.preventDefault();Z.ya+=e.deltaX*.004;Z.pi=Math.max(-1.35,Math.min(1.35,Z.pi+e.deltaY*.004));}},{passive:false});
+/* ================= Les machines qui flottent : monter, piloter, descendre ================= */
+let B9R=null;const b9Ok=(x,y,z)=>!(x<1.5||z<1.5||x>W-1.5||z>D-1.5||y<1||y>H-4)&&!collidesBox(x,y,z,.46,1)&&!collidesBox(x,y+1,z,PW,PH);
+function b9Monte(M){if(ride||B9R||inShip)return;if(collidesBox(M.x+.5,M.y+1.02,M.z+.5,PW,PH)){warn('b9haut','Il n’y a pas de place au-dessus de la machine.');return;}
+  const q=((Math.round(yaw/(Math.PI/2))%4)+4)%4,g=new THREE.Group(),b=bkCube(ID.socleB);b.position.y=.5;g.add(b);scene.add(g);if(M.cle){delete b9S().m[M.cle];if(b9Demo(M.x,M.y,M.z)){const d=b9S();d.dm=d.dm||{};d.dm[M.cle]=1;}B9M.delete(M.cle);}b9S().vol=M.c;setBlock(M.x,M.y,M.z,0);M.cle='';
+  M.n=b9Pie(M).size;const v=B9R={M,g,q,x:M.x+.5,y:M.y+.02,z:M.z+.5,yaw:q*Math.PI/2,vx:0,vy:1.2,vz:0,rider:true};M.v=v;ride=v;clearMining();vel.x=vel.y=vel.z=0;S.stats.b9vol=(S.stats.b9vol||0)+1;tone(320,.3,'sine',.05,2.4);save(true);
+  if(S.stats.b9vol<4)toast([...b9Pie(M).values()].includes('manette')?'Tu flottes ! Avance avec '+(isTouch?'le joystick, monte et descends avec ▲ et ▼.':'les flèches, monte avec Espace, descends avec Maj.')+' '+b9A()+' pour descendre.':'Tu flottes ! Pour la piloter, il faut une Manettix avec des Propulsix autour. '+b9A()+' pour descendre.',6500,true);}
+function b9Descend(){const v=B9R;if(!v)return;B9R=null;if(ride===v)ride=null;nJette0(v.g);const M=v.M;M.v=null;b9S().vol='';b9Eteint(M);let bx=Math.floor(v.x),by=Math.max(1,Math.round(v.y)),bz=Math.floor(v.z),ok=false;for(const dy of [0,1,-1,2,3]){for(const [a,b] of [[0,0],...B9Q])if(!get(bx+a,by+dy,bz+b)&&bx+a>0&&bz+b>0&&bx+a<W-1&&bz+b<D-1){bx+=a;bz+=b;by+=dy;ok=true;break;}if(ok)break;}
+  const n=Math.round((v.yaw-v.q*Math.PI/2)/(Math.PI/2)),c=b9Tourne(M.c,n);if(ok){setBlock(bx,by,bz,ID.socleB);const k=b9Cle(bx,by,bz);M.c=c;M.cle=k;M.x=bx;M.y=by;M.z=bz;M.B=[];M.st={};B9M.set(k,M);b9Garde(M);pos.x=bx+.5;pos.y=by+1.02;pos.z=bz+.5;let g=0;while(collidesBox(pos.x,pos.y,pos.z,PW,PH)&&g++<8)pos.y+=1;}else{addInv(ID.socleB,1);b9S().sac.push(c);}
+  vel.x=vel.y=vel.z=0;mqProp=performance.now()+6000;setSafe();tone(420,.2,'sine',.04,.6);renderHotbar();save(true);}
+const nJette0=g=>{if(g&&g.parent)g.parent.remove(g);if(g)g.traverse(o=>{if(o.geometry)o.geometry.dispose();});};
+function b9Pilote(dt,inp){const v=B9R,M=v.M;if(ride!==v){B9R=null;nJette0(v.g);b9Eteint(M);M.v=null;addInv(ID.socleB,1);b9S().sac.push(M.c);b9S().vol='';renderHotbar();return;}
+  const tr=((yaw-v.yaw+Math.PI*3)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;v.yaw+=tr*Math.min(1,dt*3.2);const flotte=b9T<M.on;v.vx*=Math.exp(-dt*.9);v.vz*=Math.exp(-dt*.9);if(flotte)v.vy*=Math.exp(-dt*1.6);else v.vy=Math.max(-9,v.vy-7*dt);const m=Math.hypot(v.vx,v.vy,v.vz);if(m>15){v.vx*=15/m;v.vy*=15/m;v.vz*=15/m;}
+  const pris=!b9Ok(v.x,v.y,v.z);for(const a of ['x','z','y']){const o=v[a];v[a]+=v['v'+a]*dt;if(!b9Ok(v.x,v.y,v.z)&&!(pris&&a==='y'&&v.vy>=0)){v[a]=o;v['v'+a]*=-.15;}}if(pris&&!uiOpen())v.y+=dt*2;
+  v.g.position.set(v.x,v.y+(flotte?Math.sin(b9T*2.2)*.05:0),v.z);v.g.rotation.y=v.yaw-v.q*Math.PI/2;pos.x=v.x;pos.y=v.y+1.02;pos.z=v.z;vel.x=vel.y=vel.z=0;mqProp=performance.now()+3000;}
+/* ================= Agir, poser, casser ================= */
+const b9Table=()=>!b9S().don&&b9Compt(),b9Main=()=>S&&!inShip&&!sleeping&&!ride&&!P.abysse&&!DRM&&S.hotbar[S.sel]===ID.gamma&&has(ID.gamma);
+const b9Compt=()=>PI_CUR===0&&!P.prof&&!P.abysse&&!DRM&&Math.hypot(pos.x-54,pos.z-89)<2.8&&Math.abs(pos.y-VILLE.y-1)<1.5;
+function b9Prends(){b9S().don=1;for(const [k,n] of [['coeur',2],['filix',4],['goutix',1],['lumi',2],['sono',2],['micro',1],['font',1]])b9Gagne(k,n);addInv(ID.gamma,1);addInv(ID.socleB,3);if(!(S.inv[ID.tetra]>0))S.inv[ID.tetra]=1;const pl=id=>{if(S.hotbar.includes(id))return;let i=S.hotbar.findIndex(q=>!q||!has(q));if(i<0){i=S.hotbar.length-1;while(i>0&&[ID.tetra,ID.gamma,ID.socleB].includes(S.hotbar[i]))i--;}S.hotbar[i]=id;};pl(ID.tetra);pl(ID.gamma);pl(ID.socleB);S.sel=S.hotbar.indexOf(ID.tetra);renderHotbar();b9Obj();confetti(pos.x,pos.y+.6,pos.z,20);[523,784,1046].forEach((f,k)=>setTimeout(()=>tone(f,.2,'triangle',.05),k*110));toast('Tu as des lunettes tétrascopiques, un outil gamma, 3 Socles et quelques pièces ! Regarde un Socle et touche '+b9A()+' pour plonger dedans. Pour avoir d’autres pièces, fabrique-les avec l’outil gamma, ou achète-les à cette table.',9500,true);save(true);}
+function b9Act(){if(!S||inShip||sleeping||DRM)return null;if(B9R)return['descendre de ta machine',b9Descend];if(ride)return null;if(b9Table())return['prendre les lunettes et l’outil gamma',b9Prends];if(b9Compt()&&!(target&&target.id===ID.socleB))return['acheter ou fabriquer des pièces',()=>b9Etabli(true)];if(!target||target.id!==ID.socleB||P.abysse)return null;const M=b9De(target.x,target.y,target.z,true),h=S.hotbar[S.sel],l=h===ID.tetra||h===ID.gamma;
+  if(!l&&M.on>b9T)return['monter sur la machine',()=>b9Monte(M)];if(!l&&[...b9Pie(M).values()].includes('declic'))return['appuyer sur le Déclic',()=>{M.tape=1;tone(700,.06,'square',.05,.6);}];
+  if(has(ID.tetra))return['mettre les lunettes et plonger dedans',()=>b9Plonge(M)];return['(c’est mille fois trop petit : il faut des lunettes tétrascopiques)',()=>{tone(200,.1,'square',.03);warn('b9lun','Ce qu’il y a dedans est minuscule ! Prends des lunettes tétrascopiques au labo de balistech, à Balisland, ou fabrique-les à l’atelier.');}];}
+const friendPrompt0=friendPrompt;
+{const p=friendPrompt;friendPrompt=function(){const q=b9Act();if(q)return b9A()+' : '+q[0];return p.apply(this,arguments)||(b9Main()?b9A()+' : fabriquer des pièces':'');};const u=useAction;useAction=function(){const q=b9Act();if(q){q[1]();return;}if(b9Main()&&!friendPrompt0()){b9Etabli(false);return;}return u.apply(this,arguments);};
+  const t=toggleRide;toggleRide=function(){if(B9R){b9Descend();return;}return t.apply(this,arguments);};const g=goHome;goHome=function(){if(B9R){b9Descend();return;}return g.apply(this,arguments);};
+  const o=tryPlace;tryPlace=function(){const id=S.hotbar[S.sel];if(B9R)return false;if(id===ID.tetra||id===ID.gamma){if(target&&target.id===ID.socleB)warn('b9pl','Touche '+b9A()+' pour plonger dans le Socle.');else warn('b9pl2',id===ID.tetra?'Regarde un Socle balistech, puis touche '+b9A()+' : les lunettes grossissent mille fois.':'Touche '+b9A()+' pour fabriquer des pièces, ou regarde un Socle pour plonger dedans.');return false;}
+    if(id!==ID.socleB)return o.apply(this,arguments);if(P.abysse||DRM){warn('b9ab','La balistech ne marche pas ici.');return false;}const q=target,r=o.apply(this,arguments);if(r&&q&&get(q.px,q.py,q.pz)===ID.socleB){const k=b9Cle(q.px,q.py,q.pz),c=b9S().sac.pop();B9M.delete(k);if(c)b9S().m[k]=c;else delete b9S().m[k];if(b9Demo(q.px,q.py,q.pz)){const d=b9S();d.dm=d.dm||{};d.dm[k]=1;}b9De(q.px,q.py,q.pz,true);if(!S.stats.b9pose){S.stats.b9pose=1;toast(has(ID.tetra)?'Regarde le Socle et touche '+b9A()+' : tes lunettes te feront plonger dedans.':'Le Socle n’a encore qu’un noyau. Il te faut des lunettes tétrascopiques pour voir dedans.',5500,true);}save(true);}return r;};
+  const b=breakBlock;breakBlock=function(t){if(B9R)return;if(!t||t.id!==ID.socleB)return b.apply(this,arguments);const M=b9De(t.x,t.y,t.z,true),c=M.c;b9Eteint(M);B9M.delete(M.cle);delete b9S().m[M.cle];if(b9Demo(t.x,t.y,t.z)){const d=b9S();d.dm=d.dm||{};d.dm[M.cle]=1;}const r=b.apply(this,arguments);if(c!==B9V){b9S().sac.push(c);warn('b9sac','Le Socle garde ses pièces : repose-le où tu veux.');}save(true);return r;};
+  const p2=p2Place;p2Place=function(){const id=S.hotbar[p2.sel];if([ID.tetra,ID.gamma,ID.socleB].includes(id))return;return p2.apply(this,arguments);};
+  const k=kartTick;kartTick=function(dt){k.apply(this,arguments);try{b9Tick(dt);}catch(e){if(!b9Tick.e){b9Tick.e=1;console.error('balistech',e);}}};}
+/* --- les lunettes sur le nez de Ballis, et les objets sur la table du labo --- */
+const b9Ic=(id,f)=>{const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d');f((k,x,y,w,h)=>{g.fillStyle=k;g.fillRect(x*3,y*3,w*3,h*3);});ICONS[id]=c.toDataURL();};b9Ic(ID.tetra,r=>{for(const x of [0,8]){r('#2a3350',x,5,8,8);r('#5aff9a',x+1,6,6,6);r('#c8ffe0',x+2,7,2,2);}r('#ffd23a',13,2,2,3);});b9Ic(ID.gamma,r=>{for(let i=0;i<7;i++)r(i<2?'#5aff9a':i===3?'#ffd23a':'#3a4668',11-i,3+i,3,3);r('#5a6478',4,10,3,5);r('#bfffd8',13,1,2,2);r('#bfffd8',15,0,1,1);});
+let b9Nez=null,b9Tab=null,b9Pann=[],b9Reb=0;
+const b9Lun=T=>{for(const s of [-1,1]){T.b(.34,.34,.1,'#2a3350',s*.2,0,0);T.b(.24,.24,.12,'#5aff9a',s*.2,0,-.02,0);T.b(.1,.1,.14,'#ffffff',s*.2+.05,.06,-.03,0);T.b(.05,.07,.6,'#2a3350',s*.43,0,.3);}T.b(.1,.08,.08,'#2a3350',0,0,0);T.b(.12,.2,.12,'#ffd23a',.42,.16,.02);},b9Gam=T=>{T.b(.16,.16,.7,'#2a3350',0,0,0);T.b(.22,.22,.16,'#ffd23a',0,0,.2);T.b(.1,.1,.24,'#5aff9a',0,0,-.42,0);T.b(.12,.3,.14,'#5a6478',0,-.2,.18);};
+function b9Obj(){const ici=S&&PI_CUR===0&&!P.prof&&!P.abysse&&!DRM&&Math.hypot(pos.x-60,pos.z-85)<60;if(!ici){for(const m of b9Pann)b9Ote(m);b9Pann=[];b9Tab=nJette(b9Tab);return;}
+  if(!b9Pann.length)for(const [x,z,h,t] of B9D)b9Pann.push(b9Pan(t,x+.5,VILLE.y+h+1.75,z+.5,Math.min(3.4,1.1+t.length*.085)));
+  if(b9S().don){b9Tab=nJette(b9Tab);return;}if(!b9Tab){const B=nBat();b9Lun(B.t(53.4,VILLE.y+2.28,90.4,Math.PI,0,0,1.1));b9Gam(B.t(54.9,VILLE.y+2.24,90.4,Math.PI/2+.3,0,0,1.1));b9Tab=b9Fin(B);scene.add(b9Tab);b9Pann.push(b9Pan('Prends-les !',54,VILLE.y+3.4,90.3,2));}else if(b9Pann.length>B9D.length+1)b9Ote(b9Pann.pop());}
+const b9Ote=m=>{scene.remove(m);if(m.material.map)m.material.map.dispose();m.material.dispose();};
+function b9Pan(t,x,y,z,w){const c=document.createElement('canvas');c.width=512;c.height=88;const k=c.getContext('2d');k.fillStyle='#1c1444';k.fillRect(0,0,512,88);k.strokeStyle='#8af0ff';k.lineWidth=6;k.strokeRect(4,4,504,80);k.fillStyle='#fff';k.textAlign='center';k.textBaseline='middle';let s=46;do k.font='bold '+s+'px sans-serif';while(k.measureText(t).width>476&&(s-=2)>18);k.fillText(t,256,47);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));m.scale.set(w,w*88/512,1);m.position.set(x,y,z);scene.add(m);return m;}
+function b9Tick(dt){dt=Math.min(dt,.1);b9T+=dt;if(!S||!S.stats||!playing)return;
+  if((b9Scan-=dt)<0){b9Scan=.5;if(!B9R&&b9S().vol){b9S().sac.push(b9S().vol);b9S().vol='';addInv(ID.socleB,1);renderHotbar();}b9Liste();b9Obj();const l=!!B9Z||!inShip&&(handItem()===ID.tetra||handItem()===ID.gamma);if(l!==!!b9Nez){b9Nez=nJette(b9Nez);if(l){const B=nBat();b9Lun(B.t(0,.7,-.47));b9Nez=b9Fin(B);ballisM.userData.inner.add(b9Nez);}}}
+  if(B9Z)B9Z.t+=dt;const inp=B9R?(uiOpen()||sleeping?{f:0,s:0}:readInput()):null;
+  const L=[...B9M.values()];if(B9R)L.push(B9R.M);for(const M of L){if(M.c!==B9V||M.B.length){b9Bat(M,dt,M.v?inp:null);b9Bouge(M,dt);}b9Voit(M);}
+  if(B9R)b9Pilote(dt,inp);b9Billes(dt);}
+/* ================= Le livre, avec les plans des premières machines ================= */
+const B9PL=[[[2,4,3,'coeur'],[3,4,3,'filix'],[4,4,3,'lumi']],[[2,4,3,'coeur'],[3,4,3,'micro'],[4,4,3,'lance']],[[2,4,3,'coeur'],[3,4,3,'macro'],[4,4,3,'creux'],[3,5,3,'froid']],[[2,4,3,'coeur'],[3,4,3,'inverse'],[4,4,3,'creux']],B9D[4][4],[[2,4,3,'coeur'],[3,4,3,'goutix'],[4,4,3,'lance']],B9D[6][4]];
+// prendre une petite machine en photo, pour le livre
+function b9Photo(o,D,h,w=BKW,H0=BKH){const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,w/H0,.05,50);sc.add(new THREE.AmbientLight(0xffffff,.72));const dl=new THREE.DirectionalLight(0xfff4e0,.75);dl.position.set(-3,6,5);sc.add(dl);sc.add(o);cam.position.set(D*.45,h+D*.42,D);cam.lookAt(0,h,0);
+  const rt=new THREE.WebGLRenderTarget(w,H0),A=new Uint8Array(w*H0*4),ot=renderer.getRenderTarget(),cc=new THREE.Color();renderer.getClearColor(cc);const ca=renderer.getClearAlpha();try{renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(sc,cam);renderer.readRenderTargetPixels(rt,0,0,w,H0,A);}finally{renderer.setRenderTarget(ot);renderer.setClearColor(cc,ca);}
+  const c=document.createElement('canvas');c.width=w;c.height=H0;const q=c.getContext('2d'),I=q.createImageData(w,H0);for(let y=0;y<H0;y++)I.data.set(A.subarray((H0-1-y)*w*4,(H0-y)*w*4),y*w*4);q.putImageData(I,0,0);rt.dispose();nJette(o);return c;}
+B9PL.forEach((L,n)=>{BKD['b9p'+n]=g=>{bkFond(g,'#1a1244','#0e0a24',40,'pl'+n);g.drawImage(b9Photo(b9Corps(b9Lire(b9Circ(L))),n===6?8.4:6.6,n===6?-.3:.7),0,0);};});
+for(const [k] of B9L)BKD['b9k_'+k]=g=>{bkFond(g,'#1a1244','#0e0a24',30,k);g.drawImage(b9Photo(b9Forme(k),2.3,0),0,0);};
+ENC82.push({k:'en_balistech',s:'e',c:'#2a1a6a',t:'La balistech expliquée',p:()=>[
+ {h:'Mille fois plus petit',x:'Un Socle balistech a l’air d’un bloc tout simple. Mais en son centre flotte un noyau doré, avec de la place autour. Chaque pièce y mesure un millième de bloc !',i:'bloc:socleB'},
+ {h:'Voir et toucher',x:'Pour voir les pièces, il faut des lunettes tétrascopiques. Pour les attraper, il faut un outil gamma : son rayon vert les tient sans les abîmer.',i:'bloc:tetra'},
+ {h:'Avoir des pièces',x:'Prends l’outil gamma en main et touche « Agir » : tu fabriques des pièces avec tes matériaux. Au labo, tu peux aussi les acheter. Une pièce retirée d’une machine n’est jamais perdue.',i:'bloc:gamma'},
+ {h:'Loi 1 : le flux avance',x:'Un Cœur envoie des boules d’énergie : c’est le flux. Elles passent d’une pièce à celles qui la touchent. Voici la plus simple des machines : une lampe.',i:'d:b9p0'},
+ {h:'Loi 2 : le flux se partage',x:'Si une boule trouve deux chemins, elle se coupe en deux. Chaque moitié est moins forte. Avec un seul chemin, tu gardes toute la force.',i:'d:b9p6'},
+ {h:'Loi 3 : la direction compte',x:'Une pièce agit du côté où va la boule quand elle arrive. Ce canon tire donc tout droit. Avec un Microballisseceur, il tire en rafale !',i:'d:b9p1'},
+ {h:'Loi 4 : gros ou rapide ?',x:'Beaucoup de petites boules, ça va vite. Une seule grosse boule, c’est puissant. Pour creuser une roche dure, prends un Macroballisseur.',i:'d:b9p2'},
+ {h:'Loi 5 : ça chauffe',x:'Trop de flux dans une pièce, et pouf ! Elle saute. Un Refroidix collé à elle la garde au frais. Deux, c’est encore mieux.',i:'d:b9k_froid'},
+ {h:'Loi 6 : à l’envers',x:'L’Inverseur retourne le flux : la boule devient un cube. Alors le Creusix construit, le Propulsix aspire et le Bullix attire.',i:'d:b9p3'},
+ {h:'Loi 7 : dans tous les sens',x:'Une machine a un haut, un bas et des côtés. Accroche un Propulsix sur le dessus d’une Pédalix : il pousse vers le haut. C’est un tremplin !',i:'d:b9p4'},
+ {h:'Loi 8 : le goût du flux',x:'Le Goûtix goûte le vrai bloc collé au Socle. Du givrix, et tes billes gèlent les créatures. Du pyrix, et elles brûlent. Du thorix, et tout est deux fois plus fort !',i:'d:b9p5'},
+ {h:'Loi 9 : ne plus tenir à rien',x:'Le Décrochix détache la machine du monde. Elle flotte ! Une Manettix entourée de Propulsix, et tu la pilotes. Ajoute un Cœur et un Creusix devant : c’est une foreuse volante.',i:'d:b9p6'},
+ ...B9L.map(([k,n,c,g,d])=>({h:n,x:d+' Il faut : '+b9Rec(k)+'.',i:'d:b9k_'+k})),
+ {h:'Et maintenant ?',x:'Ces machines ne sont que le début. Personne n’a encore essayé toutes les combinaisons : il y en a plus que d’étoiles dans l’univers. À toi d’inventer !',i:'bloc:gamma'}]});
+/* --- le lien …/#balistech amène devant la table du labo, dans la partie en cours --- */
+const b9La=()=>[54,VILLE.y+1.02,86.8,Math.PI];
+{const o=startPlay;let fait=false;startPlay=function(){const r=o.apply(this,arguments);if(!fait&&location.hash==='#balistech'){fait=true;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(()=>{if(DRM||P.prof||P.abysse||P.hid){_toast80('Reviens d’abord à la surface, puis rouvre le lien pour aller au labo.',7000);return;}if(ride){ride.rider=false;ride=null;}inShip=false;if(PI_CUR===0){[pos.x,pos.y,pos.z,yaw]=b9La();pitch=-.1;vel.x=vel.y=vel.z=0;setSafe();markAll(pos.x,pos.y,pos.z);}else nBusGo(0,b9La);},700);}return r;};}
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
