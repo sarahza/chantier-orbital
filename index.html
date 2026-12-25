@@ -16535,7 +16535,7 @@ SITE_R.fete9feu=b=>{pcHead(b,'','Les feux d’artifice','Regarde en l’air !',N
 let f9LC=7;SITE_R.fete9lant=b=>{pcHead(b,'','Les lanternes à vœux','Fais un vœu dans ta tête. Chut, ne le dis pas !',NO);f9Rang(b,'Sa couleur',f9CN,f9LC,i=>{f9LC=i;});pcRow(b,pcBtn('La laisser s’envoler',()=>{closeTalk();yaw=Math.PI;pitch=.35;F9.voir=7;f9Lant(f9LC,78.5,108);for(let i=0;i<6;i++)setTimeout(()=>{if(f9Ici())f9Lant(Math.random()*8|0,72+Math.random()*14,109+Math.random()*7);},900+i*800);f9N([523,659,784,988,1175],.045,260);f9Ok('lanterne');_toast80('Ta lanterne s’envole… et les Ballis lâchent les leurs avec toi.',5000,true);},true));};
 
 /* ================= Version 91 : le jeu prévient quand une nouvelle version est en ligne ================= */
-const VERSION=104,VRS={dit:0,t:0};
+const VERSION=105,VRS={dit:0,t:0};
 const VRB=(()=>{const b=document.createElement('button');b.type='button';b.id='vrsBtn';b.hidden=true;b.textContent='Nouvelle version : recharger le jeu';
   b.style.cssText='position:fixed;top:calc(176px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;border:2px solid #ffd23a;background:rgba(30,60,40,.95);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation';
   for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
@@ -18071,7 +18071,7 @@ function tiColle(cle,L){if(TIGE[cle])return TIGE[cle];const A=TIF.map(()=>({p:[]
 const TIC=[[.86,.826,.69,0,.499,0,'face']];
 for(const q of [-1,1])TIC.push([.258,.12,.172,q*.275,.972,-.16],[.138,.086,.172,q*.275,1.075,-.16],[.12,.086,.018,q*.275,.972,-.25,'oreille'],[.224,.12,.344,q*.206,.06,-.034]);
 function tiModele(L){const M=tiMats(L.ch,L.col),g=new THREE.Group(),b=grp(g,0,0,0),me=(cle,l,par)=>{const [G,m]=tiColle(cle,l),e=new THREE.Mesh(G,m.map(k=>M[k]));par.add(e);return e;};me('corps',TIC,b);
-  const h=grp(b,.43,.4,-.04),q=grp(b,-.42,.56,-.04);me('haut',[[.172,.86,.224,.09,.4,-.12]],h);me('bas',[[.155,.206,.224,-.08,.008,0]],q);
+  const h=grp(b,.43,.4,-.04),q=grp(b,-.42,.56,-.04);me('haut',[[.155,.5,.224,.078,.22,-.1]],h);me('bas',[[.155,.206,.224,-.08,.008,0]],q);
   if(L.chef){bx(b,.4,.1,.38,npcMat('#ffffff'),0,.95,.12);bx(b,.46,.22,.42,npcMat('#ffffff'),0,1.1,.12);}if(L.casque){bx(b,.44,.15,.4,npcMat(L.casque),0,.98,.14);bx(b,.36,.04,.14,npcMat(L.casque),0,.93,-.12);}if(L.bandeau){bx(b,.885,.055,.715,npcMat(L.bandeau),0,.845,0);bx(b,.08,.08,.04,npcMat('#fff3e6'),0,.845,-.365);}if(L.collier){bx(b,.32,.07,.3,npcMat('#ffd23a'),0,.94,.12);bx(b,.2,.09,.18,npcMat('#ffd23a'),0,1.02,.12);bx(b,.08,.08,.08,npcMat('#ffffff'),0,1.1,.12);}
   if(L.bol){const B=nBat();tiBol(B.t(0,.12,-.58,0,0,0,.36));b.add(B.fin());}
   b.scale.setScalar(L.s||.92);g.userData={patte:h,autre:q,corps:b};return g;}
