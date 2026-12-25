@@ -16535,7 +16535,7 @@ SITE_R.fete9feu=b=>{pcHead(b,'','Les feux d’artifice','Regarde en l’air !',N
 let f9LC=7;SITE_R.fete9lant=b=>{pcHead(b,'','Les lanternes à vœux','Fais un vœu dans ta tête. Chut, ne le dis pas !',NO);f9Rang(b,'Sa couleur',f9CN,f9LC,i=>{f9LC=i;});pcRow(b,pcBtn('La laisser s’envoler',()=>{closeTalk();yaw=Math.PI;pitch=.35;F9.voir=7;f9Lant(f9LC,78.5,108);for(let i=0;i<6;i++)setTimeout(()=>{if(f9Ici())f9Lant(Math.random()*8|0,72+Math.random()*14,109+Math.random()*7);},900+i*800);f9N([523,659,784,988,1175],.045,260);f9Ok('lanterne');_toast80('Ta lanterne s’envole… et les Ballis lâchent les leurs avec toi.',5000,true);},true));};
 
 /* ================= Version 91 : le jeu prévient quand une nouvelle version est en ligne ================= */
-const VERSION=101,VRS={dit:0,t:0};
+const VERSION=102,VRS={dit:0,t:0};
 const VRB=(()=>{const b=document.createElement('button');b.type='button';b.id='vrsBtn';b.hidden=true;b.textContent='Nouvelle version : recharger le jeu';
   b.style.cssText='position:fixed;top:calc(176px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;border:2px solid #ffd23a;background:rgba(30,60,40,.95);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation';
   for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
@@ -18055,7 +18055,7 @@ function tiMats(ch,col){const cle=ch+(col||'');if(TIM[cle])return TIM[cle];const
   // le visage, mesuré sur un vrai Baltiro : de grands yeux ouverts et bien écartés, un tout petit nez, et beaucoup de place autour
   const N='#4a2630',B=clair?'#e08a90':'#fff2ea',pt=new Map(),p=(k,x,y)=>pt.set(x+','+y,k),J=new THREE.Color(F).lerp(new THREE.Color('#ffa8ba'),.86),jo=rgbK(J,1);
   for(const q of [-1,1]){const m=v=>Math.round(31.5+q*v);for(let y=-2;y<=2;y++)for(let x=-3;x<=3;x++)if(x*x/11+y*y/5<=1)p(jo,m(16)+x,25+y);
-    for(let y=0;y<9;y++)for(let x=0;x<7;x++){if((x===0||x===6)&&(y===0||y===8))continue;p('#33202a',m(12)-3+x,13+y);}for(const [x,y] of [[1,1],[2,1],[3,1],[1,2],[2,2],[3,2],[1,3],[2,3],[4,6],[5,6]])p('#ffffff',m(12)-3+x,13+y);
+    for(let y=0;y<7;y++)for(let x=0;x<6;x++){if(y===6&&(x===0||x===5))continue;p(y<2&&x>0&&x<3?'#ffffff':'#2b1a1f',m(12)-3+x,14+y);}
     for(let t=0;t<5;t++){p(N,m(21.5)+q*t,21-(t>2?1:0));p(N,m(21.5)+q*t,24);p(N,m(21.5)+q*t,27+(t>2?1:0));}
     for(let t=-2;t<=2;t++)p(B,m(2.5)+t,25-(Math.abs(t)>1?1:0));}
   for(const x of [30,31,32,33])p(N,x,20);p(N,31,21);p(N,32,21);for(const y of [22,23,24]){p(B,31,y);p(B,32,y);}
@@ -18110,7 +18110,7 @@ function stampTiro(){const s=(x,y,z,k)=>{if(x>=0&&y>0&&z>=0&&x<W&&y<H&&z<D)world
   for(const x of [73,87]){for(let y=0;y<9;y++)s(x,Y+y,66,'jouetRouge');s(x,Y,66,'ardoise');}for(let x=70;x<=90;x++){s(x,Y+9,66,'jouetRouge');s(x,Y+10,66,'ardoise');if(x>71&&x<89)s(x,Y+7,66,'jouetRouge');}for(const k of [-1,1]){for(let a=-1;a<2;a++)s(80+k*8+a,Y+11,66,'ardoise');s(80+k*8,Y+12,66,'ardoise');}
   // le Grand Tiro : un temple en forme de Baltiro géant
   const vis=(u,v)=>{const a=Math.abs(u);if((a===3&&v<=6)||(v===6&&a<=3))return 'jouetJaune';
-    if(v>=14&&v<=18&&a>=5&&a<=8&&!((v===14||v===18)&&(a===5||a===8)))return (v===17||v===16)&&(u===-7||u===-6||u===6||u===7)&&!(v===16&&(u===-6||u===7))?'neige':'obsidienne';if((v===13||v===12)&&a>=8&&a<=10)return 'petale';if(v===14&&a<=1)return 'ardoise';if((v===13&&a===0)||(v===12&&(a===1||a===2))||(v===13&&a===3))return 'marbre';
+    if(v>=14&&v<=17&&a>=5&&a<=8&&!(v===14&&(a===5||a===8)))return v===17&&(u===-8||u===-7||u===5||u===6)?'neige':'ardoise';if((v===13||v===12)&&a>=8&&a<=10)return 'petale';if(v===14&&a<=1)return 'ardoise';if((v===13&&a===0)||(v===12&&(a===1||a===2))||(v===13&&a===3))return 'marbre';
     if(u>=5&&u<=10&&Math.hypot((u-7.5)/2.9,(v-6)/4.8)<1)return u===7&&v%3!==2||u===8&&v%2?'obsidienne':'marbre';
     if(u>=-10&&u<=-5&&v>=2&&v<=10){if(u===-10||u===-5||v===2||v===10)return 'marbre';return (u===-8&&v!==6)||(u===-7&&(v===4||v===8))?'marbre':'rocheRouge';}return null;};
   for(let z=Z-14;z<=Z+14;z++)for(let x=X-22;x<=X+22;x++){for(let y=Y;y<Y+32;y++)s(x,y,z,0);if(z<=Z+13&&!(x>=77&&x<=83&&z>Z+12))s(x,Y-1,z,(x+z)%2?'granite':'ardoise');}
