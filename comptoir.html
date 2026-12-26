@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le comptoir de la tour bleue · Chantier Orbital</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0c1220;color:#fff;font:600 18px/1.5 sans-serif;text-align:center}p{padding:24px;max-width:420px}a{color:#ffb52e}</style></head>
+<body><p id="t">Le jeu arrive…</p>
+<script>
+// Ouvre le jeu normal, sans le changer, et pose Ballis devant le comptoir de la tour bleue.
+(function(){
+var plus=function(){var o=startPlay,fait=false;startPlay=function(){var r=o.apply(this,arguments);if(fait)return r;fait=true;
+ setTimeout(function(){if(DRM||P.prof||P.abysse||P.hid){_toast80('Reviens d’abord à la surface, puis rouvre le lien.',7000);return;}
+  if(ride){ride.rider=false;ride=null;}inShip=false;if(PI_CUR!==TIROP)tiVa(TIROP);var n=0;
+  (function va(){if(++n>120)return;if(PI_CUR!==TIROP||profBusy||sleeping){setTimeout(va,250);return;}
+   pos.x=116.5;pos.y=TIY+.02;pos.z=79.2;vel.x=vel.y=vel.z=0;yaw=0;pitch=-.12;setSafe();markAll(pos.x,pos.y,pos.z);save(true);})();},700);return r;};};
+fetch('./index.html?v=108').then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(h){
+ var f='requestAnimationFrame(frame);',i=h.lastIndexOf(f);if(i<0)throw 0;
+ try{history.replaceState(null,'','./?v=108');}catch(e){}
+ document.open();document.write(h.slice(0,i)+'('+plus+')();\n'+h.slice(i));document.close();
+}).catch(function(){document.getElementById('t').innerHTML='Le jeu ne s’est pas ouvert. <a href="./?v=108#balttiro">Touche ici pour aller à Balttiro</a>.';});
+})();
+</script></body></html>
