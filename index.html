@@ -481,7 +481,7 @@ body.freelook canvas#game{cursor:none}
     <div class="ov-inner">
       <div class="eyebrow" id="ovEyebrow">Planète Balis · départ de la base</div>
       <h1 id="ovTitle">Chantier Orbital</h1>
-      <p class="lede" id="ovLede">Tu es Ballis, une peluche cubique toute douce. Ton aventure commence sur Balis, la planète rouge : fore le sol, fais le plein de ta fusée et décolle. Depuis l’espace, ouvre la carte : deux galaxies, des dizaines de soleils, le vrai Système solaire avec la Terre et Jupiter, des lunes, des planètes errantes et des mondes imaginaires. En mode Récolte, surveille ta santé, ton oxygène et ton repas. Attention : la planète Halloween grouille de créatures, la planète oubliée cache une jungle pleine de tigres sous son dôme, et des extraterrestres venus des planètes extra-bio colonisent la galaxie. Fabrique un pistolet laser et un vaisseau-mère à l’atelier pour les chasser !</p>
+      <p class="lede" id="ovLede">Tu es Ballis, une petite créature cubique toute douce. Ton aventure commence sur Balis, la planète rouge : fore le sol, fais le plein de ta fusée et décolle. Depuis l’espace, ouvre la carte : deux galaxies, des dizaines de soleils, le vrai Système solaire avec la Terre et Jupiter, des lunes, des planètes errantes et des mondes imaginaires. En mode Récolte, surveille ta santé, ton oxygène et ton repas. Attention : la planète Halloween grouille de créatures, la planète oubliée cache une jungle pleine de tigres sous son dôme, et des extraterrestres venus des planètes extra-bio colonisent la galaxie. Fabrique un pistolet laser et un vaisseau-mère à l’atelier pour les chasser !</p>
       <div class="mode-block">
         <div class="seg" role="group" aria-label="Mode de jeu">
           <button type="button" class="modeBtn" data-mode="survie">Récolte</button>
@@ -4001,7 +4001,7 @@ const NPCS=[
     lines:['Des Ballis de notre ville sont partis vivre dans des colonies spatiales, au-dessus de Mars, de la Lune et de Titan !','Balisland a été construite il y a très longtemps, bien avant ta fusée.','Chaque maison de Balisland a sa couleur. La mienne a un toit orange !','Balisland a trois quartiers : les Jardins à l’ouest, le Centre-ville et le Quartier moderne à l’est, avec ses grandes tours.','Tu as vu ta maison, Ballis ? Elle t’attend dans le quartier des Jardins, avec un lit en guimauve !']},
   {id:'docteur',name:'Docteur Balis',where:'ville',at:[13,-6],look:{fur:'#f4d8c0',coat:'#ffffff',helmet:'#e84050'},heal:1,
     hi:'Bonjour, je suis le Docteur Balis. Tu as un bobo ? Je peux te soigner tout de suite.',
-    lines:['Mange bien et respire bien : c’est le secret d’une peluche en pleine forme !','Une armure en alliage protège des griffes des tigres.']},
+    lines:['Mange bien et respire bien : c’est le secret d’un Ballis en pleine forme !','Une armure en alliage protège des griffes des tigres.']},
   {id:'boulangere',name:'Balis Boulangère',where:'ville',at:[6,-6],look:{fur:'#f8c8a0',chef:'#ffffff'},food:[['pomme',3],['gateau',1]],
     hi:'Bonjour ! Ici, c’est la boulangerie de Balisland. Ça sent bon, hein ?',
     lines:['Le secret de mes gâteaux ? De la mousse hydroponique… non, je plaisante !','Les pommes de la planète oubliée sont énormes. J’en fais des tartes géantes !']},
@@ -5808,7 +5808,7 @@ function frame(now){
   updateClouds(dt);updateFallers(dt);
   updateSky(dt);if(playing&&!uiOpen())updateEvents(dt);
   updateParticles(dt);
-  if(!i5Rend()&&!b9Rend()&&!p2Render())renderer.render(scene,camera);
+  if(!mPause()&&!i5Rend()&&!b9Rend()&&!p2Render())renderer.render(scene,camera);
 }
 
 /* ================= Enceintes : la musique qu'on choisit ================= */
@@ -16569,7 +16569,7 @@ SITE_R.fete9feu=b=>{pcHead(b,'','Les feux d’artifice','Regarde en l’air !',N
 let f9LC=7;SITE_R.fete9lant=b=>{pcHead(b,'','Les lanternes à vœux','Fais un vœu dans ta tête. Chut, ne le dis pas !',NO);f9Rang(b,'Sa couleur',f9CN,f9LC,i=>{f9LC=i;});pcRow(b,pcBtn('La laisser s’envoler',()=>{closeTalk();yaw=Math.PI;pitch=.35;F9.voir=7;f9Lant(f9LC,78.5,108);for(let i=0;i<6;i++)setTimeout(()=>{if(f9Ici())f9Lant(Math.random()*8|0,72+Math.random()*14,109+Math.random()*7);},900+i*800);f9N([523,659,784,988,1175],.045,260);f9Ok('lanterne');_toast80('Ta lanterne s’envole… et les Ballis lâchent les leurs avec toi.',5000,true);},true));};
 
 /* ================= Version 91 : le jeu prévient quand une nouvelle version est en ligne ================= */
-const VERSION=115,VRS={dit:0,t:0};
+const VERSION=116,VRS={dit:0,t:0};
 const VRB=(()=>{const b=document.createElement('button');b.type='button';b.id='vrsBtn';b.hidden=true;b.textContent='Nouvelle version : recharger le jeu';
   b.style.cssText='position:fixed;top:calc(176px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;border:2px solid #ffd23a;background:rgba(30,60,40,.95);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation';
   for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
@@ -20201,6 +20201,200 @@ ENC82.push({k:'en_msinge',s:'e',c:'#7a4e2a',t:'Les M.singes, génies de la banan
  {h:'Les caresser et les nourrir',x:'Tous les animaux de la jungle aiment les caresses. Si tu leur donnes une banane, ils te suivent pendant une minute. Sauf le Ronflon : il dort. On peut rebondir sur son ventre.',i:'pnj:jan1'}]});
 /* --- le lien #msinges --- */
 {const o=startPlay;let fait=false;startPlay=function(){const r=o.apply(this,arguments);if(!fait&&/^#(m\.?singes?|bananoria)$/i.test(location.hash)){fait=true;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(()=>{if(DRM||P.prof||P.abysse||P.hid){_toast80('Reviens d’abord à la surface, puis rouvre le lien pour aller sur Bananoria.',7000);return;}if(ride){ride.rider=false;ride=null;}inShip=false;if(PI_CUR!==JGP)jgVa(JGP);},700);}return r;};}
+
+/* ================= Version 116 : le jeu dans la poche (téléphone) ================= */
+if(!['petit','normal','grand'].includes(REG.btn))REG.btn='normal';if(!['auto','belle','fluide'].includes(REG.img))REG.img='auto';
+if(REG.gauche==null)REG.gauche=false;if(REG.vib==null)REG.vib=true;
+/* --- des petits dessins en pixels pour les boutons --- */
+const M6I={mine:f=>{for(let i=0;i<9;i++)f('#a8703c',3+i,12-i,2,2);f('#dfe6f2',5,2,7,2);f('#dfe6f2',12,4,2,7);f('#9aa6ba',3,3,2,1);f('#9aa6ba',13,11,1,2);},
+ pose:f=>{f('#ffb547',2,6,8,8);f('#ffd98a',4,3,9,3);f('#d8862a',10,6,3,7);f('#ffe9b8',3,7,2,2);},
+ haut:f=>{for(let i=0;i<5;i++)f('#f4f0ff',7-i,4+i,2+i*2,1);f('#f4f0ff',6,9,4,4);},
+ bas:f=>{for(let i=0;i<5;i++)f('#f4f0ff',7-i,12-i,2+i*2,1);f('#f4f0ff',6,4,4,4);},
+ agir:f=>{f('#f2a06a',4,7,8,7);f('#f2a06a',3,3,2,5);f('#f2a06a',6,2,2,6);f('#f2a06a',9,2,2,6);f('#f2a06a',12,4,2,6);f('#ffd9c0',6,9,4,3);},
+ mange:f=>{f('#ff5a5a',3,5,10,8);f('#ff5a5a',4,4,3,10);f('#ff5a5a',9,4,3,10);f('#ffb0a8',5,6,2,3);f('#8a5a2c',7,2,2,3);f('#6ad06a',9,1,4,2);},
+ fusee:f=>{f('#f4f0ff',6,3,4,8);f('#ff5a5a',7,1,2,2);f('#63c8ff',7,5,2,2);f('#ff8a3a',4,8,2,4);f('#ff8a3a',10,8,2,4);f('#ffd23a',6,12,4,2);},
+ moteur:f=>{f('#ff6a2a',4,6,8,7);f('#ff6a2a',7,2,3,5);f('#ffb547',6,8,5,5);f('#fff0a0',7,10,3,3);},
+ carte:f=>{f('#ffb547',4,4,8,8);f('#ffd98a',5,5,3,3);f('#63f3ff',1,9,14,2);f('#ffb547',5,6,6,3);f('#f4f0ff',2,2,1,1);f('#f4f0ff',13,3,1,1);},
+ sac:f=>{f('#c8813c',3,5,10,9);f('#8a5a2c',5,2,6,1);f('#8a5a2c',5,2,1,3);f('#8a5a2c',10,2,1,3);f('#e8a860',4,6,8,2);f('#ffd98a',6,9,4,3);},
+ plus:f=>{for(let y=0;y<3;y++)for(let x=0;x<3;x++)f('#f4f0ff',3+x*4,3+y*4,2,2);},
+ code:f=>{f('#56618a',1,2,14,10);f('#12241c',2,3,12,8);f('#6cf09a',3,5,2,1);f('#6cf09a',5,6,2,1);f('#6cf09a',3,7,2,1);f('#6cf09a',8,8,4,1);f('#56618a',5,13,6,1);},
+ plein:f=>{for(const [x,y,a,b] of [[2,2,2,2],[9,2,13,2],[2,13,2,9],[9,13,13,9]]){f('#f4f0ff',x,y,5,1);f('#f4f0ff',a,b,1,5);}},
+ liste:f=>{f('#f8f0d8',3,1,10,14);for(let i=0;i<4;i++){f('#5ac878',4,3+i*3,2,2);f('#8a7a5c',7,3+i*3,5,1);}},
+ labo:f=>{f('#dfe6f2',6,1,4,6);f('#dfe6f2',3,8,10,6);f('#8a6cff',4,9,8,4);f('#c8b4ff',6,10,2,1);},
+ vue:f=>{f('#f4f0ff',2,6,12,4);f('#f4f0ff',4,5,8,6);f('#3a7ad8',6,5,4,6);f('#0c1020',7,7,2,2);},
+ regl:f=>{for(let i=0;i<3;i++){f('#c8d4f0',2,3+i*4,12,1);f('#ffb547',[4,9,6][i],2+i*4,3,3);}},
+ maison:f=>{for(let i=0;i<6;i++)f('#ff7a5a',7-i,2+i,2+i*2,1);f('#ffe0b0',3,8,10,6);f('#8a5a2c',7,10,3,4);f('#63c8ff',4,9,2,2);},
+ save:f=>{f('#4a8ae8',2,2,12,12);f('#dfe6f2',5,2,6,4);f('#f4f0ff',4,8,8,6);f('#4a8ae8',8,3,2,2);},
+ son:f=>{f('#f4f0ff',2,6,3,4);f('#f4f0ff',5,4,2,8);f('#63f3ff',9,6,1,4);f('#63f3ff',11,4,1,8);}};
+const M6U={};for(const k in M6I){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');M6I[k]((a,x,y,w,h)=>{g.fillStyle=a;g.fillRect(x,y,w,h);});M6U[k]=c.toDataURL();}
+{const st=document.createElement('style');st.id='m6css';const B='env(safe-area-inset-bottom,0px)';
+ const ic={tMine:'mine',tPlace:'pose',tUp:'haut',tDown:'bas',tUse:'agir',tEat:'mange',tShip:'fusee',tEngine:'moteur',tMap:'carte'};
+ st.textContent=`
+html,body{overscroll-behavior:none}
+body.etroit{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;--tb:min(58px,16.5vw);--pied:calc(80px + ${B});--bas:calc(var(--pied) + var(--tb)*2 + 20px)}
+body.etroit.m6petit{--tb:min(50px,15vw)}body.etroit.m6grand{--tb:min(68px,18.5vw)}
+body.etroit.m6haut{--bas:calc(var(--pied) + var(--tb)*3 + 28px)}
+body.etroit button{touch-action:manipulation}
+/* les boutons du pouce : neuf cases au plus, rien d'autre */
+body.etroit .tbtns{right:calc(8px + env(safe-area-inset-right,0px));left:auto;bottom:var(--pied);grid-template-columns:repeat(3,var(--tb));grid-template-areas:". mot fus" "agi hau min" "man bas pos";gap:7px;pointer-events:none}
+body.etroit .tsmall{display:contents}
+body.etroit .tbtns .tb{width:var(--tb);height:var(--tb);border-radius:16px;font:700 9.5px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;pointer-events:auto;touch-action:none;background-color:rgba(11,15,24,.58);background-repeat:no-repeat;background-size:46% auto;background-position:center 17%;image-rendering:pixelated;display:flex;align-items:flex-end;justify-content:center;padding:0 0 7px;text-shadow:0 1px 2px #000}
+body.etroit .tbtns .tb.act{background-color:rgba(255,181,71,.55);transform:scale(.94)}
+body.etroit #tUp,body.etroit #tDown{font-size:0}body.etroit #tUp,body.etroit #tDown{background-position:center}
+${Object.entries(ic).map(([i,k])=>`body.etroit #${i}{background-image:url(${M6U[k]})}`).join('\n')}
+body.etroit #tMine,body.etroit #tMap{grid-area:min}body.etroit #tPlace{grid-area:pos}body.etroit #tUp{grid-area:hau}body.etroit #tDown{grid-area:bas}body.etroit #tUse{grid-area:agi}body.etroit #tEat{grid-area:man}body.etroit #tShip{grid-area:fus}body.etroit #tEngine{grid-area:mot}
+body.etroit #tView,body.etroit #tLab,body.etroit:not(.m6bord) #tMap,body.etroit:not(.m6bord) #tEngine,body.etroit:not(.m6haut) #tShip,body.etroit.m6bord #tMine,body.etroit.m6bord #tPlace{display:none}
+body.etroit.m6agir #tUse{border:2px solid #ffd23a;background-color:rgba(150,96,10,.78);box-shadow:0 0 14px rgba(255,210,58,.6)}
+body.etroit.m6faim #tEat{border:2px solid #ff6b6b;background-color:rgba(130,30,30,.75)}
+body.etroit.ivon #tMine,body.etroit.ivon #tPlace{background-image:none;align-items:center;padding:0;font-size:11.5px}
+/* le joystick : il vient sous le pouce */
+body.etroit #joy{width:112px;height:112px;left:calc(10px + env(safe-area-inset-left,0px));right:auto;bottom:calc(var(--pied) + 2px);opacity:.6}
+body.etroit #joy.pris{opacity:1}body.etroit #joy.court{border:2px solid #ffd23a;box-shadow:0 0 16px rgba(255,210,58,.6)}
+body.etroit #knob{width:50px;height:50px;margin:-25px 0 0 -25px}
+body.etroit.m6gauche #joy{left:auto;right:calc(10px + env(safe-area-inset-right,0px))}
+body.etroit.m6gauche .tbtns{right:auto;left:calc(8px + env(safe-area-inset-left,0px));grid-template-areas:"fus mot ." "min hau agi" "pos bas man"}
+/* la barre des blocs : aussi large que l'écran */
+body.etroit #hotbar{gap:3px;padding:3px;overflow:visible}
+body.etroit .slot{width:min(40px,calc((100vw - 48px)/9));height:min(40px,calc((100vw - 48px)/9))}
+body.etroit .slot img{width:74%;height:74%}
+body.etroit .slot .q{font-size:10px;font-weight:700}
+body.etroit #prompt{bottom:var(--bas);pointer-events:auto;cursor:pointer;font:600 14px/1.25 system-ui,sans-serif;padding:10px 14px;border:2px solid #ffd23a;border-radius:12px;width:max-content;max-width:calc(100vw - 24px);text-align:center;touch-action:manipulation}
+body.etroit #toasts{bottom:calc(var(--bas) + 54px)}
+body.etroit .toast:nth-last-child(n+3){display:none}
+/* en haut : la jauge à gauche, trois boutons à droite */
+body.etroit #topright{max-width:none;width:auto}
+body.etroit #btnMap,body.etroit #btnInv,body.etroit #btnCode,body.etroit #btnPlein{display:none!important}
+body.etroit .hud-row{flex-wrap:nowrap;gap:6px}
+body.etroit .hud-btn{min-height:44px;padding:4px 11px;font:700 13px system-ui,sans-serif;border-radius:12px}
+.m6b{display:none}body.etroit .m6b{display:inline-flex;width:44px;padding:0!important;justify-content:center;background-repeat:no-repeat;background-position:center;background-size:26px;image-rendering:pixelated}
+body.etroit:not(.m6ctr) #contracts{display:none}
+body.etroit.m6ctr #contracts{width:min(250px,60vw);max-width:none}
+body.etroit.m6ctr #cList{display:grid;max-height:34vh}
+#m6t{position:fixed;z-index:4;top:calc(58px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));display:grid;grid-template-columns:repeat(3,78px);gap:7px;padding:9px;background:rgba(14,18,30,.95);border:2px solid #56618a;border-radius:16px;max-height:calc(100vh - 70px);overflow:auto}
+#m6t[hidden]{display:none}body:not(.etroit) #m6t{display:none}
+#m6t button{height:70px;border:1px solid #3a4568;border-radius:12px;background:#1c2438 center 10px/30px no-repeat;image-rendering:pixelated;color:#f4f0ff;font:600 11.5px/1.05 system-ui,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding:0 2px 8px;text-align:center}
+#m6t button:active{background-color:#4a3a1a;border-color:#ffd23a}
+#m6v{position:fixed;inset:0;z-index:3}#m6v[hidden]{display:none}
+/* les grandes fenêtres : tout l'écran, un petit titre, et « Fermer » toujours en haut à droite */
+body.etroit #panel,body.etroit #map,body.etroit #lab{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) ${B} env(safe-area-inset-left,0px)}
+body.etroit .panel-box{width:100%;height:100%;max-height:none;border:0;border-radius:0}
+body.etroit .panel-head{padding:8px 10px;gap:8px}
+body.etroit .panel-head h2{font-size:22px;margin:0}
+body.etroit .panel-head .eyebrow,body.etroit .panel-head kbd,body.etroit .ov-card kbd{display:none}
+body.etroit .panel-head .grow{min-width:0;flex:1 1 0}
+body.etroit .panel-head .btn{order:1;min-height:42px}
+body.etroit .panel-head .seg{order:2;flex:0 1 auto;max-width:100%;overflow-x:auto;scrollbar-width:none}
+body.etroit .panel-head .seg{flex-wrap:nowrap!important}
+body.etroit #map .panel-head .seg{flex:1 0 100%}body.etroit #map .panel-head h2{font-size:19px;white-space:nowrap}body.etroit #map .panel-head .seg[aria-label^=Fil]{order:3}body.etroit #mapRandom{order:4!important;flex:1 0 100%;justify-content:center}
+body.etroit .panel-head .seg::-webkit-scrollbar{display:none}
+body.etroit .panel-head .seg button{flex:none;padding:10px 12px;white-space:nowrap}
+body.etroit .item{padding:8px 3px 6px}body.etroit .item .nm{font-size:11px}
+body.etroit .recipe .acts .btn,body.etroit .fuelbox .btn{min-height:42px;min-width:42px}
+#m6o{display:none}body.etroit #m6o{display:flex;gap:6px;order:3;flex:1 0 100%}
+#m6o button{flex:1;min-height:40px;border:1px solid var(--rule);border-radius:9px;background:var(--hull-2);color:var(--ink);font:600 13px system-ui,sans-serif;padding:0 4px}
+/* quand une fenêtre est ouverte, les boutons du jeu se cachent */
+body.etroit.m6ui #touch,body.etroit.m6ui #bottom,body.etroit.m6ui #prompt{visibility:hidden}
+body.etroit #shipHelp{display:none}
+body.etroit #talk{width:calc(100vw - 16px);max-width:560px;bottom:calc(10px + ${B})}body.etroit .talk-in{max-height:min(66vh,calc(100vh - 90px));overflow:auto;-webkit-overflow-scrolling:touch}
+body.etroit .talk-acts .btn,body.etroit .talk-acts button,body.etroit .pc-bar .btn{min-height:44px}
+/* l'accueil : jouer d'abord, lire ensuite */
+body.etroit #overlay{padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + ${B}) calc(8px + env(safe-area-inset-left,0px))}
+body.etroit .ov-inner{padding:14px;gap:12px}body.etroit .ov-inner>*{order:5}
+body.etroit .ov-inner>.eyebrow{order:0}body.etroit #ovTitle{order:1;font-size:clamp(34px,10.5vw,46px)}
+body.etroit .ov-inner>.ov-actions{order:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}body.etroit .ov-actions .btn{min-height:46px;justify-content:center;text-align:center}
+body.etroit .ov-actions .btn.primary{grid-column:1/-1;min-height:56px;font-size:18px}
+body.etroit .ov-inner>#loading{order:3}body.etroit .ov-inner>.mode-block{order:4}
+@media (max-width:759px){body.etroit .panel-body{display:block;overflow:auto;-webkit-overflow-scrolling:touch}body.etroit .panel-body section{overflow:visible;padding:12px}}
+@media (orientation:landscape){
+ body.etroit{--pied:calc(56px + ${B});--bas:calc(82px + ${B})}
+ body.etroit.m6haut{--bas:calc(82px + ${B})}
+ body.etroit .slot{width:clamp(27px,calc((100vw - 460px)/9),38px);height:clamp(27px,calc((100vw - 460px)/9),38px)}
+ body.etroit #prompt{max-width:calc(100vw - 400px)}
+ body.etroit #toasts{bottom:calc(var(--bas) + 48px);width:min(460px,calc(100vw - 400px))}
+ #m6t{grid-template-columns:repeat(5,78px)}
+ body.etroit .panel-head{flex-wrap:nowrap}body.etroit .panel-head .grow{flex:0 1 auto}body.etroit .panel-head h2{font-size:18px;white-space:nowrap}
+ body.etroit .panel-head .seg,body.etroit #map .panel-head .seg,body.etroit #map .panel-head .seg[aria-label^=Fil]{order:0;flex:1 1 0;min-width:0}body.etroit #map .panel-head .seg:first-of-type{flex:none}
+ body.etroit #map .map-body{grid-template-columns:1fr min(320px,44vw);grid-template-rows:1fr;overflow:hidden}body.etroit #mapInfo{overflow:auto;border-top:0;border-left:1px solid var(--rule);padding:10px 12px}body.etroit #mapRandom{order:1!important;flex:none}body.etroit #m6o{display:none}
+}
+@media (orientation:landscape) and (min-width:740px){body.etroit{--pied:calc(12px + ${B})}}
+@media (orientation:landscape) and (min-width:760px){body.etroit .panel-body section{padding:10px 12px}}
+`;document.head.appendChild(st);}
+/* --- le tiroir : tout ce qui sert moins souvent --- */
+const m6V=el_('div'),m6T=el_('div');m6V.id='m6v';m6T.id='m6t';m6V.hidden=m6T.hidden=true;m6T.setAttribute('role','menu');document.body.append(m6V,m6T);
+function m6Vib(n){if(REG.vib&&navigator.vibrate)try{navigator.vibrate(n||9);}catch(e){}}
+function m6Ferme(){m6V.hidden=m6T.hidden=true;}
+function m6Ouvre(){if(!m6T.hidden){m6Ferme();return;}if(!playing||uiOpen())return;m6T.textContent='';
+ const L=[['carte','Carte',()=>openMap()],['vue',camMode==='first'?'Voir Ballis':'Par ses yeux',()=>toggleView()],['liste',document.body.classList.contains('m6ctr')?'Cacher les contrats':'Contrats',()=>{document.body.classList.toggle('m6ctr');const c=$('#contracts');if(c)c.classList.remove('collapsed');}],
+  ['labo','Labo',()=>openLab('bureau',false)],['code','Code',()=>cbOpen()],['maison','Rentrer à la base',()=>goHome()],['save','Sauver',()=>$('#btnSave').click()],['son',soundOn?'Couper le son':'Mettre le son',()=>$('#btnSound').click()],['regl','Réglages',()=>regShow()]];
+ if(etrFsOk())L.push(['plein',etrFs()?'Petit écran':'Plein écran',()=>{if(etrFs())etrFsStop();else etrFsGo();}]);
+ for(const [k,n,f] of L){const b=el_('button','',n);b.type='button';b.setAttribute('role','menuitem');b.style.backgroundImage='url('+M6U[k]+')';b.addEventListener('click',e=>{e.stopPropagation();m6Vib();m6Ferme();f();});m6T.appendChild(b);}
+ m6V.hidden=m6T.hidden=false;}
+m6V.addEventListener('pointerdown',e=>{e.preventDefault();m6Ferme();});
+{const row=$('#topright .hud-row');for(const [k,n,f] of [['sac','Soute et atelier',()=>{if(playing&&!uiOpen())openPanel();}],['plus','Autres boutons',()=>m6Ouvre()]]){const b=el_('button','hud-btn m6b');b.type='button';b.id='m6'+k;b.setAttribute('aria-label',n);b.style.backgroundImage='url('+M6U[k]+')';b.addEventListener('click',e=>{e.stopPropagation();m6Vib();if(k==='sac')m6Ferme();f();});row.appendChild(b);}}
+/* --- la carte montre tout de suite la galaxie choisie --- */
+{const o=openMap;openMap=function(){const r=o.apply(this,arguments);if(ETR.on&&mapOpen)setTimeout(()=>{for(const g of document.querySelectorAll('#map .panel-head .seg')){const b=g.querySelector('[aria-pressed=true]');if(b)g.scrollLeft=b.offsetLeft-g.offsetLeft-60;}},60);return r;};}
+/* --- dans la soute : aller tout de suite au bon endroit --- */
+{const h=$('#panel .panel-head'),o=el_('div');o.id='m6o';for(const t of ['Soute','Fusée','Atelier','Améliorations']){const b=el_('button','',t);b.type='button';b.addEventListener('click',()=>{const x=[...document.querySelectorAll('#panel .panel-body h3')].find(q=>q.textContent===t);const B=$('#panel .panel-body');if(x)B.scrollTop+=x.getBoundingClientRect().top-B.getBoundingClientRect().top-8;});o.appendChild(b);}h.appendChild(o);}
+/* --- la bulle « Agir » se touche directement --- */
+$('#prompt').addEventListener('click',e=>{e.stopPropagation();if(!isTouch||!playing||uiOpen())return;const t=$('#prompt').textContent;m6Vib();
+ if(/^Touche « Fusée »/.test(t))enterShip();else if(/^« Moteur »/.test(t))toggleEngine();else if(/« Carte »/.test(t))openMap();else useAction();});
+/* --- le joystick vient sous le pouce --- */
+let m6C=false;const m6Zone=t=>{const x=REG.gauche?innerWidth-t.clientX:t.clientX;return x<innerWidth*.42&&t.clientY>innerHeight*.38;};
+canvas.addEventListener('touchstart',e=>{if(!ETR.on||!playing||uiOpen()||joyId!==null)return;const t=[...e.changedTouches].find(m6Zone);if(!t||e.changedTouches.length>1)return;
+ e.preventDefault();e.stopImmediatePropagation();const r=joy.offsetWidth/2,x=Math.max(r,Math.min(innerWidth-r,t.clientX)),y=Math.max(r,Math.min(innerHeight-r,t.clientY));
+ joy.style.left=x-r+'px';joy.style.top=y-r+'px';joy.style.right=joy.style.bottom='auto';joy.classList.add('pris');joyId=t.identifier;joyC={x,y};joyMove(t);},{passive:false,capture:true});
+/* pousser le joystick à fond : Ballis court */
+{const o=joyMove;joyMove=function(t){o(t);const c=Math.hypot(t.clientX-joyC.x,t.clientY-joyC.y)>78;if(c!==m6C){m6C=c;keys.KeyX=c;joy.classList.toggle('court',c);if(c)m6Vib();}};}
+function m6Lache(){if(joyId===null&&m6C){m6C=false;keys.KeyX=false;joy.classList.remove('court');}if(joyId===null&&joy.classList.contains('pris')){joy.classList.remove('pris');joy.style.left=joy.style.top=joy.style.right=joy.style.bottom='';}}
+joy.addEventListener('touchstart',()=>joy.classList.add('pris'));
+addEventListener('touchend',()=>m6Lache());addEventListener('touchcancel',()=>m6Lache());
+/* --- on peut regarder autour de soi en gardant le doigt sur un bouton --- */
+const m6G=new Map();
+for(const b of document.querySelectorAll('.tbtns .tb')){b.addEventListener('touchstart',e=>{for(const t of e.changedTouches)m6G.set(t.identifier,{x:t.clientX,y:t.clientY});},{passive:true});b.addEventListener('pointerdown',()=>m6Vib());}
+addEventListener('touchmove',e=>{for(const t of e.changedTouches){const p=m6G.get(t.identifier);if(p&&Math.hypot(t.clientX-p.x,t.clientY-p.y)>12){m6G.delete(t.identifier);looks.set(t.identifier,{x:t.clientX,y:t.clientY});}}},{passive:true,capture:true});
+for(const k of ['touchend','touchcancel'])addEventListener(k,e=>{for(const t of e.changedTouches)m6G.delete(t.identifier);});
+/* pas de zoom de la page par accident */
+for(const k of ['gesturestart','gesturechange'])document.addEventListener(k,e=>{if(ETR.on)e.preventDefault();},{passive:false});
+document.addEventListener('dblclick',e=>{if(ETR.on&&playing)e.preventDefault();});
+/* --- l'écran ne s'éteint plus pendant qu'on joue --- */
+let m6W=null;async function m6Veille(){try{const v=isTouch&&playing&&!document.hidden;if(v&&!m6W&&navigator.wakeLock){m6W=await navigator.wakeLock.request('screen');m6W.addEventListener('release',()=>{m6W=null;});}else if(!v&&m6W){const w=m6W;m6W=null;await w.release();}}catch(e){m6W=null;}}
+setInterval(m6Veille,5000);
+/* --- l'image s'adapte à la vitesse du téléphone --- */
+const M6P={i:0,n:0,t:0,bon:0,bloc:0,ips:0};
+const m6Niv=()=>[...new Set([Math.min(devicePixelRatio||1,1.75),1.5,1.25,1,.8,.65].filter(v=>v<=Math.min(devicePixelRatio||1,1.75)))];
+function m6Net(i){const L=m6Niv();M6P.i=Math.max(0,Math.min(L.length-1,i));renderer.setPixelRatio(L[M6P.i]);}
+function m6Img(){const L=m6Niv();M6P.bon=0;M6P.bloc=0;if(REG.img==='belle')m6Net(0);else if(REG.img==='fluide')m6Net(L.findIndex(v=>v<=.8)<0?L.length-1:L.findIndex(v=>v<=.8));else m6Net(Math.max(0,L.indexOf(1.5)));}
+function m6Mesure(ms){const p=M6P;if(!isTouch||REG.img!=='auto'||!playing||uiOpen()||document.hidden||dirty.size||warp||ms>400){p.n=p.t=0;return;}
+ p.n++;p.t+=ms;if(p.t<2000)return;p.ips=1000*p.n/p.t;p.n=p.t=0;
+ if(p.ips<33){p.bon=0;if(p.i<m6Niv().length-1){if(p.monte){p.bloc=60;p.monte=false;}m6Net(p.i+1);}}
+ else if(p.ips>54&&p.i>0){if(p.bloc>0)p.bloc--;else if(++p.bon>4){p.bon=0;p.monte=true;m6Net(p.i-1);}}else{p.bon=0;if(p.ips>54)p.monte=false;}}
+{let a=0;const f=t=>{requestAnimationFrame(f);if(a)m6Mesure(t-a);a=t;};requestAnimationFrame(f);}
+/* derrière une grande fenêtre, le monde se repose : le téléphone chauffe moins */
+let m6R=0;function mPause(){if(!ETR.on||!isTouch||!playing||!(panelOpen||mapOpen||labOpen))return false;m6R=(m6R+1)%12;return m6R!==0;}
+/* --- sur téléphone, le jeu parle des boutons de l'écran, pas du clavier --- */
+const M6K={T:'Moteur',M:'Carte',V:'Fusée',E:'Soute',U:'Agir',H:'Rentrer',P:'Vue',G:'Manger',B:'Labo',C:'Code'};
+function m6Txt(t){if(!isTouch||typeof t!=='string')return t;return t.replace(/Appuie sur X pour courir/g,'Pousse le joystick à fond pour courir').replace(/avec la touche X\b/g,'en poussant le joystick à fond')
+ .replace(/Espace pour monter, Maj pour (descendre|freiner)(, ZQSD pour (avancer|diriger))?/g,(m,a,b,c)=>'▲ pour monter, ▼ pour '+a+(c?', le joystick pour '+c:''))
+ .replace(/Appuie sur ([TMVEUHPGBC])(?![\wÀ-ÿ’'])/g,(m,k)=>'Touche « '+M6K[k]+' »').replace(/(la |La |de la )?touche ([TMVEUHPGBC])(?![\wÀ-ÿ’'])/g,(m,a,k)=>(a?({'la ':'le ','La ':'Le '})[a]||'du ':'')+'bouton « '+M6K[k]+' »')
+ .replace(/(avec|puis|ou) ([TMVUHPGBC])(?![\wÀ-ÿ’'])/g,(m,a,k)=>a+' « '+M6K[k]+' »').replace(/(^|[·!,] |\()([TMVUHPG])( :| ouvre)/g,(m,a,k,z)=>a+'« '+M6K[k]+' »'+z).replace(/\(([EUTBH])\)/g,(m,k)=>'(« '+M6K[k]+' »)')
+ .replace(/([Mm])aintiens le clic gauche/g,'$1aintiens « Forer »').replace(/([Cc])lic gauche/g,'« Forer »').replace(/([Cc])lic droit/g,'« Poser »').replace(/avec les touches 1 à 9/g,'dans la barre du bas').replace(/ : appuie sur (\d) pour le prendre, puis/g,' : touche-le pour le prendre, puis').replace(/La vue suit ta souris[^.]*\./,'Glisse ton doigt à droite pour regarder.');}
+{const o=toast;toast=function(m,...a){return o.call(this,m6Txt(String(m)),...a);};const t=talkSay;talkSay=function(x,...a){return t.call(this,m6Txt(x),...a);};
+ if(isTouch)for(const c of CONTRACTS)c.d=m6Txt(c.d);}
+if(isTouch){const net=()=>{for(const e of document.querySelectorAll('#panel p,#panel .rd,#map p,#lab p,#labEyebrow')){if(e.children.length)continue;const a=e.textContent,b=m6Txt(a.replace(/ ?(Maj \+ clic|Les touches 1 à 9)[^.]*\./g,'').replace(/^Clique un bloc/,'Touche un bloc'));if(a!==b)e.textContent=b;}};
+ let t=0;const o=new MutationObserver(()=>{if(!t)t=setTimeout(()=>{t=0;net();},30);});for(const q of ['#panel','#map','#lab'])o.observe($(q),{childList:true,subtree:true,characterData:true});}
+/* --- quels boutons servent maintenant ? --- */
+function m6Classes(){const c=document.body.classList,q=(k,v)=>{if(c.contains(k)!==!!v)c.toggle(k,!!v);};q('m6petit',REG.btn==='petit');q('m6grand',REG.btn==='grand');q('m6gauche',REG.gauche);
+ if(!ETR.on)return;q('m6ui',playing&&uiOpen());if(!playing)return;q('m6bord',inShip);q('m6haut',inShip||!ride&&nearShip());q('m6agir',!inShip&&!$('#prompt').hidden&&/« Agir »/.test($('#prompt').textContent));q('m6faim',S.mode!=='libre'&&S.sv&&S.sv.food<35);
+ if(uiOpen()&&!m6T.hidden)m6Ferme();const s=$('#tShip'),n=inShip?'Sortir':'Fusée';if(s.textContent!==n)s.textContent=n;}
+setInterval(m6Classes,180);
+/* --- dans les Réglages --- */
+{const o=regRender;regRender=function(){o.apply(this,arguments);if(!isTouch)return;const B=RW.querySelector('#rwBody');if(!B)return;const fin=B.lastElementChild;
+ regRow(B,'Taille des boutons','Pour les petits et les grands pouces.',[['petit','Petits'],['normal','Normaux'],['grand','Grands']],REG.btn,v=>{REG.btn=v;regSave();m6Classes();});
+ regRow(B,'Côté du joystick','',[[false,'À gauche'],[true,'À droite']],REG.gauche,v=>{REG.gauche=v;regSave();m6Classes();});
+ regRow(B,'Image','En automatique, l’image devient un peu moins fine quand le téléphone a du mal.',[['auto','Automatique'],['belle','La plus belle'],['fluide','La plus rapide']],REG.img,v=>{REG.img=v;regSave();m6Img();});
+ if(navigator.vibrate)regRow(B,'Vibrations','Une toute petite vibration quand on touche un bouton.',[[true,'Oui'],[false,'Non']],REG.vib,v=>{REG.vib=v;regSave();m6Vib(20);});
+ if(fin)B.appendChild(fin);};}
+if(isTouch)m6Img();m6Classes();
 
 function djPay(M){const v=new Set(M.mix.ev.map(e=>e[1]+e[2])).size;let pay=8+Math.min(20,v*2);if(festival())pay*=2;
   S.djDay=S.cal.d;S.stats.djGig=(S.stats.djGig||0)+1;earn(pay);bigText('Bravo DJ Ballis !',2);
