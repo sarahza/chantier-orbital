@@ -16595,7 +16595,7 @@ SITE_R.fete9feu=b=>{pcHead(b,'','Les feux d’artifice','Regarde en l’air !',N
 let f9LC=7;SITE_R.fete9lant=b=>{pcHead(b,'','Les lanternes à vœux','Fais un vœu dans ta tête. Chut, ne le dis pas !',NO);f9Rang(b,'Sa couleur',f9CN,f9LC,i=>{f9LC=i;});pcRow(b,pcBtn('La laisser s’envoler',()=>{closeTalk();yaw=Math.PI;pitch=.35;F9.voir=7;f9Lant(f9LC,78.5,108);for(let i=0;i<6;i++)setTimeout(()=>{if(f9Ici())f9Lant(Math.random()*8|0,72+Math.random()*14,109+Math.random()*7);},900+i*800);f9N([523,659,784,988,1175],.045,260);f9Ok('lanterne');_toast80('Ta lanterne s’envole… et les Ballis lâchent les leurs avec toi.',5000,true);},true));};
 
 /* ================= Version 91 : le jeu prévient quand une nouvelle version est en ligne ================= */
-const VERSION=121,VRS={dit:0,t:0};
+const VERSION=122,VRS={dit:0,t:0};
 const VRB=(()=>{const b=document.createElement('button');b.type='button';b.id='vrsBtn';b.hidden=true;b.textContent='Nouvelle version : recharger le jeu';
   b.style.cssText='position:fixed;top:calc(176px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;border:2px solid #ffd23a;background:rgba(30,60,40,.95);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation';
   for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
@@ -20916,6 +20916,14 @@ const dodoAide=()=>isTouch?'touche les neuf petits points, puis « Dormir ici »
 setInterval(()=>{if(!S||!playing||DRM||sleeping||DO.et||uiOpen()||S.stats.dodoD||!dodoNuit())return;S.stats.dodoD=1;toast('Il fait nuit. Tu peux dormir n’importe où : '+dodoAide()+' !',7000,true);},6000);
 CONTRACTS.push({id:'dodo5',t:'Le dormeur des étoiles',d:'Dors sur 5 planètes différentes',goal:5,val:()=>Object.keys(S.stats.dodoP||{}).length});
 SITE_R.reves=(old=>b=>{old(b);pcP(b,'Tu peux dormir n’importe où, même sur une autre planète : '+dodoAide()+'. Le jour, c’est une sieste. Le soir, tu dors jusqu’au matin.');})(SITE_R.reves);
+
+/* ================= Version 122 : les planètes du ciel ne clignotent plus =================
+   Tout le ciel est transparent et centré sur la caméra : la carte graphique triait le fond et les planètes
+   selon une distance presque nulle, qui changeait de signe dès qu'on avançait. L'ordre est maintenant fixe,
+   du plus loin au plus près, et toujours avant les nuages et les vitres. */
+{const o=(m,k)=>{if(m)m.renderOrder=k;};
+ for(const m of sky.children){if(m.material===SKYO.nebM)o(m,-60);else if(m.isPoints)o(m,-59);}
+ o(SKYO.bigRing,-58);SKYO.aur.forEach(m=>o(m,-57));o(SKYO.comet,-56);o(skyCube,-55);o(SKYO.cubeRing,-54);o(SKYO.sun2,-53);o(SKYO.sun,-52);o(SKYO.ecl,-51);skyMoons.forEach((m,k)=>o(m,-50+k));}
 
 /* ================= Version 116 : le jeu dans la poche (téléphone) ================= */
 if(!['petit','normal','grand'].includes(REG.btn))REG.btn='normal';if(!['auto','belle','fluide'].includes(REG.img))REG.img='auto';
