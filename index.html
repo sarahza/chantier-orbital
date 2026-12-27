@@ -2555,7 +2555,7 @@ function loadGame(d){
     th:d.th||{},met:d.met||{},made:d.made||{gal:[],sys:[],pl:[]},pets:d.pets||[],sunShield:!!d.sunShield,relat:!!d.relat,grav:!!d.grav,sunSys:typeof d.sunSys==='number'?d.sunSys:-1,vortex:!!d.vortex,power:d.power||0,distor:!!d.distor,machFrom:d.machFrom||0,pgen:d.pgen||{},found:d.found||{},money:d.money||0,sono:d.sono||null,mix:d.mix||null,mixL:d.mixL||null,mixes:d.mixes||[],mixN:d.mixN||0,djDay:typeof d.djDay==='number'?d.djDay:-1,bhFrom:typeof d.bhFrom==='number'?d.bhFrom:0,bhSys:typeof d.bhSys==='number'?d.bhSys:-1,npcT:d.npcT||{},cal:d.cal||{d:0,ph:.3},job:d.job||null,req:d.req||null,helped:d.helped||{},tvf:d.tvf||{},tvch:d.tvch||{},biz:d.biz||null,ami:d.ami||{},bowl:d.bowl||0,starB:d.starB||0,famT:d.famT||{},pote:d.pote||null,bday:typeof d.bday==='number'?d.bday:null,games:d.games||{},gplayed:d.gplayed||{},studio:d.studio||null,tvNews:d.tvNews||[],quizD:d.quizD||null,moi:d.moi||{},cuis:d.cuis||{},dream:d.dream||null,reves:d.reves||[],revesT:d.revesT||{},revesLast:d.revesLast||null,revesH:d.revesH||[],cg:d.cg||null,mal:d.mal||null,chocoT:d.chocoT||{},bonbonT:d.bonbonT||{},isp:d.isp||0,isp2:d.isp2||0,plOwn:d.plOwn||{},plPrix:d.plPrix||{},plSold:d.plSold||[],isq:d.isq||null,elec:d.elec==null?200:d.elec,panne:!!d.panne,panneT:d.panneT||600});
   rebuildMade();let pl=PLANETS[d.planet|0]?d.planet|0:0;if(pl===SUNP){if(SYSTEMS[S.sunSys])setSunTarget(S.sunSys);else pl=0;}
   if(pl===VIDEP){if(SYSTEMS[S.bhSys])setVideTarget(S.bhSys);else pl=0;}
-  if(PLANETS[pl]&&PLANETS[pl].dream){const Q=S.dream||{};delete S.pedits[pl];pl=0;d.pos=Q.pos||null;d.ship=Q.sh||null;d.inShip=false;if(Q.mode)S.mode=Q.mode;if(Q.inv)S.inv=Q.inv;S.dream=null;}
+  if(PLANETS[pl]&&PLANETS[pl].dream){const Q=S.dream||{};delete S.pedits[pl];pl=PLANETS[Q.pi|0]&&!PLANETS[Q.pi|0].dream&&!PLANETS[Q.pi|0].hid?Q.pi|0:0;d.pos=Q.pos||null;d.ship=Q.sh||null;d.inShip=false;if(Q.mode)S.mode=Q.mode;if(Q.inv)S.inv=Q.inv;S.dream=null;}
   if(PLANETS[pl]&&PLANETS[pl].hid&&!PLANETS[pl].vide){pl=PLANETS[S.machFrom]&&!PLANETS[S.machFrom].hid?S.machFrom:0;d.pos=null;d.ship=null;d.inShip=false;}
   if(!d.pedits&&d.edits)S.pedits[0]=d.edits;
   // version 3 : les paysages dépendent maintenant de leur soleil, seules les constructions de Balis sont gardées
@@ -9790,7 +9790,7 @@ function dGoDream(nap){sleeping=true;clearInputs();const f=$('#sleepFade');f.sty
   toast(nap?'Ballis fait une grosse sieste… Zzz':'Bonne nuit, Ballis… Zzz',2500);const sleepers=npcs.filter(n=>n.sim&&!n.pote).map(n=>({d:n.d,s:!!(n.sleep||(n.plan&&n.plan.act==='dort'))}));
   setTimeout(()=>{try{dreamEnter(window.__dreamForce||dPickType(),sleepers,nap);}catch(e){console.error('rêve',e);sleeping=false;f.style.opacity=0;}},1300);}
 function dreamEnter(type,sleepers,nap){const T=DTYPES[type],conn=dConnected();
-  S.dream={type,mode:S.mode,inv:Object.assign({},S.inv),pos:[pos.x,pos.y,pos.z],yaw,sh:[sh.x,sh.y,sh.z,sh.yaw||0],conn,nap:!!nap,cal:[S.cal.d,S.cal.ph]};
+  S.dream={type,pi:PI_CUR,lp:LIT.phase,mode:S.mode,inv:Object.assign({},S.inv),pos:[pos.x,pos.y,pos.z],yaw,sh:[sh.x,sh.y,sh.z,sh.yaw||0],conn,nap:!!nap,cal:[S.cal.d,S.cal.ph]};
   S.pedits[PI_CUR]=planetEditsArray();for(const fo of fallers)scene.remove(fo.o);fallers.length=0;endEvent();clearMeteors();
   const Pl=PLANETS[DREAMP];Object.assign(Pl,{dtype:type,dseed:(Math.random()*2147483647)|0,sky:pickR(Math.random,T.sky),night:!!T.night,g:T.g,bright:T.bright,light:T.light,name:T.nom});
   if(type==='reve')Object.assign(Pl,{night:true,bright:.7});
@@ -9832,17 +9832,17 @@ function dQuestDone(lines){const R0=DRM;if(!R0||R0.done)return;R0.done=true;R0.d
 function dreamWake(why){if(!DRM||DRM.waking)return;DRM.waking=true;const R0=DRM,Q=S.dream||{};sleeping=true;dSt.hidden=true;DSQ=[];DSCB=null;const f=$('#sleepFade');f.style.opacity=1;
   setTimeout(()=>{for(const g of R0.ghosts)scene.remove(g.g);for(const e of (R0.eyes||[]))scene.remove(e.g);S.pedits[DREAMP]=[];clearChunks();
     if(Q.mode)S.mode=Q.mode;if(Q.inv)S.inv=Q.inv;renderHotbar();DRM=null;
-    enterPlanet(0);shipM.visible=true;tower.visible=true;
+    enterPlanet(Q.pi||0);shipM.visible=true;tower.visible=true;
     if(Q.sh){sh.x=Q.sh[0];sh.y=Q.sh[1];sh.z=Q.sh[2];sh.yaw=Q.sh[3];}else parkShip();sh.vx=sh.vy=sh.vz=0;sh.engine='off';
     if(Q.pos){pos.x=Q.pos[0];pos.y=Q.pos[1];pos.z=Q.pos[2];yaw=Q.yaw||0;}else spawnHome();vel.x=vel.y=vel.z=0;setSafe();markAll(pos.x,pos.y,pos.z);
-    const nap=R0.nap;if(Q.cal){S.cal.d=Q.cal[0];S.cal.ph=Q.cal[1];}if(nap){LIT.phase=Math.min(S.cal.ph+3/24,12.6/24);S.cal.ph=LIT.phase;S.restD=S.cal.d;}else{S.cal.ph=Math.max(S.cal.ph,.6);S.restD=S.cal.d+1;LIT.phase=1/24;}
+    const nap=R0.nap;if(Q.cal){S.cal.d=Q.cal[0];S.cal.ph=Q.cal[1];}dodoTemps(nap,S.dream);
     S.sv.hp=100;S.sv.o2=S.o2max;S.sv.food=Math.max(S.sv.food,80);S.stats.slept=(S.stats.slept||0)+1;S.stats.reves=(S.stats.reves||0)+1;
     S.revesT=S.revesT||{};S.revesT[R0.type]=1;S.revesLast=R0.type;S.reves=S.reves||[];
     const txt=dSummary(R0,why);S.reves.push({d:S.cal.d,t:R0.type,txt});if(S.reves.length>40)S.reves.shift();
     if(R0.prize&&S.mode!=='libre'){S.money=(S.money||0)+R0.prize;updateMoney();}
-    S.dream=null;FAT.t=0;FAT.warn=0;cityLog('Ballis a dormi dans son lit en guimauve, et il a fait '+(R0.type==='cauchemar'?'un cauchemar.':R0.type==='infernal'?'un rêve infernal !':'un beau rêve.'),null);checkContracts();save(true);
+    S.dream=null;FAT.t=0;FAT.warn=0;cityLog('Ballis a dormi '+dodoOu()+', et il a fait '+(R0.type==='cauchemar'?'un cauchemar.':R0.type==='infernal'?'un rêve infernal !':'un beau rêve.'),null);checkContracts();save(true);
     setTimeout(()=>{f.style.opacity=0;sleeping=false;bigText(nap?'Quelle sieste !':'Bonjour !',2);tone(523,.15,'triangle',.05);setTimeout(()=>tone(784,.25,'triangle',.05),150);
-      toast((why==='alarm'?'Driiing ! Le réveil sonne. ':'')+'Ballis se réveille dans son lit en guimauve… '+txt+(R0.prize&&S.mode!=='libre'?' Et le trésor de ton rêve est devenu vrai : +'+R0.prize+' $B !':'')+(nap?' Te voilà reposé !':' Il est 7 h.'),8000,true);},600);},1000);}
+      toast((why==='alarm'?'Driiing ! Le réveil sonne. ':'')+'Ballis se réveille '+dodoOu()+'… '+txt+(R0.prize&&S.mode!=='libre'?' Et le trésor de ton rêve est devenu vrai : +'+R0.prize+' $B !':'')+(nap?' Te voilà reposé !':' Il est 7 h.'),8000,true);},600);},1000);}
 function dSummary(R0,why){const who=R0.people.length?' avec '+R0.people.slice(0,3).join(', '):'',ok=R0.done;
   return {reve:R0.M.qv==='etoiles'?(ok?'Tu as rendu ses 6 étoiles à Madame Lune, et le ciel brille à nouveau !':'Tu as cherché les étoiles tombées de Madame Lune…'):R0.M.qv==='nuage'?(ok?'Tu as ramené Petit Nuage chez sa maman, malgré le vent !':'Tu as cherché Petit Nuage, perdu dans le vent…'):(ok?'Avec les 3 clés de couleur, tu as ouvert la porte du plus beau des rêves !':'Tu as cherché les 3 clés de la porte des rêves…'),
     paradis:'Tu as rêvé du paradis'+who+' : des bonbons, de l’or et tout ce que tu voulais !',
@@ -9901,8 +9901,8 @@ const FAT={t:0,warn:0,busy:false,last:performance.now()};
   const h=cityHour();if(!tiredNow()||h<7||h>=19){FAT.t=0;FAT.warn=0;return;}
   if(uiOpen()||inShip||ride||warp)return;FAT.t+=dt;
   if(FAT.t>FAT.warn){FAT.warn=FAT.t+32;dFlash('#05060c',.55,1500);tone(220,.6,'sine',.03,.7);
-    toast(PI_CUR!==0?'Ballis bâille… Il n’a pas dormi cette nuit ! Rentre vite à Balisland te coucher dans ton lit en guimauve.':
-      FAT.t<60?'Aaaah… Ballis bâille. Il n’a pas dormi cette nuit, il est très fatigué ! Va vite faire une sieste dans ton lit en guimauve (U).':FAT.t<110?'Les yeux de Ballis se ferment tout seuls… Va dormir, sinon tu vas t’endormir n’importe où !':'Ballis titube de fatigue… Il va s’endormir !',5000);}
+    toast(PI_CUR!==0?'Ballis bâille… Il n’a pas dormi cette nuit ! Couche-toi où tu veux : '+dodoAide()+'.':
+      FAT.t<60?'Aaaah… Ballis bâille. Il n’a pas dormi cette nuit, il est très fatigué ! Va vite faire une sieste, où tu veux : '+dodoAide()+'.':FAT.t<110?'Les yeux de Ballis se ferment tout seuls… Va dormir, sinon tu vas t’endormir n’importe où !':'Ballis titube de fatigue… Il va s’endormir !',5000);}
   if(PI_CUR===0&&FAT.t>150&&!inHome())dFallAsleep();})();
 function dFallAsleep(){if(FAT.busy)return;FAT.busy=true;clearInputs();try{if(locked)document.exitPointerLock();}catch(e){}
   bigText('Zzz…',2.5);toast('Ballis n’en peut plus… Il s’endort par terre, en plein jour ! Zzz…',4000);tone(330,.8,'sine',.04,.6);const f=$('#sleepFade');f.style.transition='opacity 1.5s';f.style.opacity=.55;
@@ -10130,7 +10130,7 @@ function cineDraw(dt){const C=DCINE,g=C.g,w=C.c.width,h=C.c.height,t=C.t,cx=w/2,
   if(C.mode==='out'){const u=t/C.dur,gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,u<.4?'#1a1040':'#6aa8ff');gr.addColorStop(1,'#ffb070');g.fillStyle=gr;g.fillRect(0,0,w,h);
     const sy=h*1.05-u*h*.55;g.fillStyle='#ffe14a';g.beginPath();g.arc(cx,sy,Math.max(30,w/12),0,6.29);g.fill();g.fillStyle='rgba(255,225,74,.25)';g.beginPath();g.arc(cx,sy,Math.max(50,w/7),0,6.29);g.fill();
     for(let i=0;i<14;i++){const a=i/14*6.28+t*.3;g.strokeStyle='rgba(255,240,180,.5)';g.lineWidth=3;g.beginPath();g.moveTo(cx+Math.cos(a)*w/9,sy+Math.sin(a)*w/9);g.lineTo(cx+Math.cos(a)*w/5,sy+Math.sin(a)*w/5);g.stroke();}
-    txt('Fin du rêve',h*.3,Math.max(32,w/12),'#ffffff',Math.min(1,u*3));txt('Ballis se réveille dans son lit en guimauve…',h*.42,Math.max(16,w/34),'#ffffff',Math.min(1,(u-.2)*3));}
+    txt('Fin du rêve',h*.3,Math.max(32,w/12),'#ffffff',Math.min(1,u*3));txt('Ballis se réveille '+(S.dream&&S.dream.pi?'sur '+PLANETS[S.dream.pi].name:DO.et?'dans son lit de voyage':dodoOu())+'…',h*.42,Math.max(16,w/34),'#ffffff',Math.min(1,(u-.2)*3));}
   const fade=C.t>C.dur-.5?(C.dur-C.t)/.5:1;C.c.style.opacity=Math.max(0,fade);}
 // on branche le film sur le sommeil, le réveil et les histoires
 const _dGoDream=dGoDream;dGoDream=function(nap){initAudio();cineStart('in',5);_dGoDream(nap);};
@@ -16363,7 +16363,7 @@ setInterval(()=>{const v=!!(DRM&&S&&!DRM.waking&&!sleeping&&playing);if(RVB.hidd
 {const o=dreamTryWake;dreamTryWake=function(){if(!DRM)return;if(DRM.done||(DRM.type==='paradis'&&DRM.t>60))return o.apply(this,arguments);rvPasse();};}
 // dans les Réglages : des nuits sans rêve
 {const o=dGoDream;dGoDream=function(nap){if(REG.reves!==false)return o.apply(this,arguments);if(sleeping||DRM)return;sleeping=true;clearInputs();const f=$('#sleepFade');f.style.opacity=1;tone(392,.4,'sine',.04);setTimeout(()=>tone(330,.6,'sine',.04),350);
-    setTimeout(()=>{if(nap){LIT.phase=Math.min(S.cal.ph+3/24,12.6/24);S.cal.ph=LIT.phase;S.restD=S.cal.d;}else{S.cal.ph=Math.max(S.cal.ph,.6);S.restD=S.cal.d+1;LIT.phase=1/24;}
+    setTimeout(()=>{dodoTemps(nap,S.dream);
       S.sv.hp=100;S.sv.o2=S.o2max;S.sv.food=Math.max(S.sv.food,80);S.stats.slept=(S.stats.slept||0)+1;FAT.t=0;FAT.warn=0;checkContracts();save(true);
       setTimeout(()=>{f.style.opacity=0;sleeping=false;bigText(nap?'Quelle sieste !':'Bonjour !',2);tone(523,.15,'triangle',.05);setTimeout(()=>tone(784,.25,'triangle',.05),150);toast(nap?'Te voilà reposé !':'Ballis a bien dormi, sans rêver. Il est 7 h.',5000,true);},600);},1300);};
   const r=regRender;regRender=function(){const v=r.apply(this,arguments),B=RW.querySelector('#rwBody');if(!B)return v;const fin=B.lastChild;
@@ -16595,7 +16595,7 @@ SITE_R.fete9feu=b=>{pcHead(b,'','Les feux d’artifice','Regarde en l’air !',N
 let f9LC=7;SITE_R.fete9lant=b=>{pcHead(b,'','Les lanternes à vœux','Fais un vœu dans ta tête. Chut, ne le dis pas !',NO);f9Rang(b,'Sa couleur',f9CN,f9LC,i=>{f9LC=i;});pcRow(b,pcBtn('La laisser s’envoler',()=>{closeTalk();yaw=Math.PI;pitch=.35;F9.voir=7;f9Lant(f9LC,78.5,108);for(let i=0;i<6;i++)setTimeout(()=>{if(f9Ici())f9Lant(Math.random()*8|0,72+Math.random()*14,109+Math.random()*7);},900+i*800);f9N([523,659,784,988,1175],.045,260);f9Ok('lanterne');_toast80('Ta lanterne s’envole… et les Ballis lâchent les leurs avec toi.',5000,true);},true));};
 
 /* ================= Version 91 : le jeu prévient quand une nouvelle version est en ligne ================= */
-const VERSION=119,VRS={dit:0,t:0};
+const VERSION=120,VRS={dit:0,t:0};
 const VRB=(()=>{const b=document.createElement('button');b.type='button';b.id='vrsBtn';b.hidden=true;b.textContent='Nouvelle version : recharger le jeu';
   b.style.cssText='position:fixed;top:calc(176px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;border:2px solid #ffd23a;background:rgba(30,60,40,.95);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation';
   for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
@@ -20840,6 +20840,83 @@ function modeVue(){if(!S)return;const l=modeOuvert();MOB.classList.toggle('neuf'
  const r=mondesRender;mondesRender=function(){for(const m of mondesGet())mondeInfo(m.id);return r.apply(this,arguments);};
  const p=document.createElement('p');p.style.cssText='flex-basis:100%;opacity:.8;font-size:13px;margin:0';p.textContent='Récolte ou Libre ? Choisis bien : quand la partie commence, on ne peut plus changer.';MW.querySelector('#mwNew').parentNode.appendChild(p);}
 
+/* ================= Version 120 : dormir n'importe où ================= */
+/* --- le temps passe : jusqu'au matin, ou juste une sieste --- */
+const dodoH=()=>PI_CUR===0?cityHour():z8H(),dodoNuit=()=>{const h=dodoH();return h>=19||h<6;};
+function dodoTemps(nap,Q){const c=S.cal;
+  if(PI_CUR===0){if(nap){LIT.phase=Math.max(c.ph,Math.min(c.ph+3/24,12.6/24));c.ph=LIT.phase;S.restD=c.d;}else{c.ph=Math.max(c.ph,.6);S.restD=c.d+1;LIT.phase=1/24;}return;}
+  const l=Q&&Q.lp!=null?Q.lp:LIT.phase;
+  if(nap){LIT.phase=Math.max(l,Math.min(l+3/24,12.6/24));c.ph+=3/24;if(c.ph>=1){c.ph=.999999;calTick(.01);}}else{c.ph=.999999;calTick(.01);c.ph=1/24;LIT.phase=1/24;}S.restD=c.d;}
+const dodoChez=()=>PI_CUR===0&&inHome(),dodoOu=()=>dodoChez()?'dans son lit en guimauve':'sur '+P.name;
+// dans quels endroits on peut partir en rêve et revenir juste au même endroit
+const dodoReve=()=>!P.hid&&!P.prof&&!P.abysse&&!P.quant&&!P.dim&&!P.vide&&!P.dream&&PI_CUR!==SUNP&&PI_CUR!==VIDEP&&!inMS()&&!inShip&&!merSous&&!(typeof NET!=='undefined'&&NET.visit);
+/* --- le lit de voyage --- */
+const DO={et:0,t:0,g:null,ou:'lit',x:0,y:0,z:0,a:0,nap:false,s0:0,c0:null};
+function dodoLit(ou){const g=new THREE.Group(),lm=c=>new THREE.MeshLambertMaterial({color:c}),B=(p,w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);p.add(q);return q;};
+  const R=mulberry32(9),mat=pixCanvas((x,y)=>(x>>2)%2?(R()<.5?'#ffd3e4':'#ffcade'):(R()<.5?'#fff6fa':'#ffeef5')),et=new Set(['3,3','2,4','3,4','4,4','3,5','11,9','10,10','11,10','12,10','11,11','12,2','5,12']),cou=pixCanvas((x,y)=>et.has(x+','+y)?'#ffd23a':(R()<.5?'#3a4aa8':'#35449c'));
+  const mm=new THREE.MeshLambertMaterial({map:mat}),mc=new THREE.MeshLambertMaterial({map:cou}),bl=lm(0xffffff);
+  if(ou==='nuage'){const n=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x8a92a8});for(const [w,h,d,x,y,z] of [[1.7,.34,2.2,0,.13,.2],[.7,.5,.8,-.75,.2,-.4],[.8,.44,.9,.75,.16,.6],[.6,.5,.7,.65,.22,-.65],[.7,.4,.7,-.7,.16,1],[1,.3,1.2,0,-.1,.2]])B(g,w,h,d,n,x,y,z);}
+  else{B(g,1.36,.28,2.1,mm,0,.16,.22);}
+  B(g,1.06,.2,.5,bl,0,.38,1.02);
+  const b=makeBallis(),I=b.userData.inner;for(const k of [4,8,9])if(I.children[k])I.children[k].visible=false;b.userData.flame.visible=false;
+  const pe=lm(0xf09b6c),no=lm(0x2a1f2d),pau=new THREE.Group();I.add(pau);for(const s of [-1,1]){B(pau,.13,.18,.02,pe,s*.161,.72,-.402);B(pau,.13,.035,.03,no,s*.161,.665,-.404);}
+  const bo=new THREE.Group();I.add(bo);B(bo,.94,.14,.86,bl,0,1.04,0);B(bo,.8,.22,.72,mc,0,1.2,0);B(bo,.54,.18,.5,mc,.06,1.38,.02);B(bo,.3,.16,.3,mc,.26,1.5,.04);B(bo,.2,.2,.2,bl,.44,1.42,.05);
+  g.add(b);
+  const c=new THREE.Group();g.add(c);B(c,1.16,.74,1.3,mc,0,.62,-.2);B(c,1.2,.78,.14,bl,0,.63,.46);
+  if(ou==='bulle'){const s=new THREE.Mesh(new THREE.SphereGeometry(1.75,14,10),new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:.2,depthWrite:false}));s.position.set(0,.8,.2);g.add(s);B(g,.22,.22,.05,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7}),-.8,1.8,-.7);}
+  const zc=document.createElement('canvas');zc.width=zc.height=9;{const q=zc.getContext('2d'),L=[[1,1,7,1],[6,2,1,1],[5,3,1,1],[4,4,1,1],[3,5,1,1],[2,6,1,1],[1,7,7,1]];q.fillStyle='#3a2a78';for(const [x,y,w,h] of L)q.fillRect(x-1,y-1,w+2,h+2);q.fillStyle='#fff';for(const [x,y,w,h] of L)q.fillRect(x,y,w,h);}
+  const zt=new THREE.CanvasTexture(zc);zt.magFilter=zt.minFilter=THREE.NearestFilter;const Z=[0,1,2].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:zt,transparent:true,depthWrite:false}));g.add(s);return s;});
+  g.userData={b,c,pau,bo,Z};scene.add(g);return g;}
+function dodoPose(){const D=DO,g=D.g;if(!g)return;const u=g.userData,t=D.t,re=D.et===3,k=D.et===1?Math.min(1,t/.3):re?Math.max(.001,Math.min(1,(2.7-t)/.18)):1,fl=D.ou==='lit'?0:Math.sin(performance.now()/700)*.06+.12;
+  g.visible=!DRM;g.position.set(D.x,D.y+fl,D.z);g.rotation.y=D.a;g.scale.setScalar(k*(D.et===1&&t<.45?1+Math.sin(Math.min(1,t/.45)*Math.PI)*.15:1));
+  if(re){const s=Math.min(1,t/.25);u.b.rotation.set(0,Math.PI+2.1,0);u.b.position.set(0,.3+Math.abs(Math.sin(t*6))*.28*s,.2);u.b.scale.set(1,1+Math.sin(t*12)*.05,1);u.c.position.set(0,-.3,-.25);u.c.scale.set(1,.45,1);u.pau.visible=t<.9;u.bo.visible=true;}
+  else{const s=Math.sin(performance.now()/620);u.b.rotation.set(Math.PI/2,0,0);u.b.position.set(0,.74,.04);u.c.position.y=0;u.c.scale.set(1,1+s*.035,1);u.pau.visible=D.et===2||t>.75;}
+  u.Z.forEach((z,i)=>{const q=(performance.now()/1700+i/3)%1;z.visible=!re&&(D.et===2||t>.9);z.position.set(.35+Math.sin(q*5+i)*.18,1.2+q*1.5,1);z.scale.setScalar(.16+q*.26);z.material.opacity=Math.min(1,(1-q)*2);});}
+// la caméra s'éloigne tout doucement et regarde Ballis dormir
+{const o=i5Rend;i5Rend=function(){const D=DO;if(!D.et||!D.g||DRM||!playing)return o.apply(this,arguments);dodoPose();
+  const T=D.et===1?D.t:D.et===2?3:3-D.t*.2,a=D.a+2.45-T*.16,r=3.5+T*.16,cx=D.x+Math.sin(D.a)*.3,cz=D.z+Math.cos(D.a)*.3,p={x:cx+Math.sin(a)*r,y:D.y+2.1+T*.12,z:cz+Math.cos(a)*r};
+  // pas dans un mur : on se rapproche
+  let q=1;for(let i=3;i<=12;i++){const f=i/12;if(SOLID[get(Math.floor(cx+(p.x-cx)*f),Math.floor(D.y+.9+(p.y-D.y-.9)*f),Math.floor(cz+(p.z-cz)*f))]){q=Math.max(.3,(i-1)/12);break;}}
+  let X=cx+(p.x-cx)*q,Y=D.y+.9+(p.y-D.y-.9)*q,Z=cz+(p.z-cz)*q;const e=D.et===1?Math.min(1,D.t/.6):D.et===3?Math.min(1,Math.max(0,(2.8-D.t)/.35)):1,s=e*e*(3-2*e),K=D.et===3?camPos:D.c0||camPos;X=K.x+(X-K.x)*s;Y=K.y+(Y-K.y)*s;Z=K.z+(Z-K.z)*s;
+  const kids=camera.children.map(c=>c.visible);camera.children.forEach(c=>{c.visible=false;});const bv=ballisM.visible;ballisM.visible=false;
+  camera.position.set(X,Y,Z);if(s>.02)camera.lookAt(cx,D.y+(innerHeight>innerWidth?.25:.6),cz);camera.updateMatrixWorld();renderer.render(scene,camera);
+  camera.children.forEach((c,i)=>{c.visible=kids[i];});ballisM.visible=bv;camera.rotation.set(pitch,yaw,0);return true;};}
+{const c=document.createElement('style');c.textContent='body.dodo #touch,body.dodo #cross,body.dodo #hotbar,body.dodo #selName,body.dodo #prompt,body.dodo #ring,body.dodo #target{visibility:hidden!important}body.dodo #toasts{top:auto!important;bottom:22px!important}';document.head.appendChild(c);}
+setInterval(()=>{const v=!!(DO.et&&!DRM&&playing);if(document.body.classList.contains('dodo')!==v)document.body.classList.toggle('dodo',v);},80);
+function dodoFin(){const g=DO.g;if(g){for(let i=0;i<10;i++)puff(DO.x+(Math.random()-.5),DO.y+.5,DO.z+(Math.random()-.5),pick(['#ffffff','#ffd3e4','#ffd23a']),(Math.random()-.5)*3,2,(Math.random()-.5)*3,.6,.4,.95,.1);scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose();});}DO.g=null;DO.et=0;}
+const dodoPart=()=>{const v=REG.reves,sans=!DO.reve;DO.s0=S.stats.slept||0;sleeping=false;if(sans)REG.reves=false;try{dGoDream(DO.nap);}finally{REG.reves=v;}};
+/* --- se coucher, là où on est --- */
+function dodoIci(){if(!S||!playing||sleeping||DRM||DO.et||warp||uiOpen()||FAT.busy||profBusy)return;
+  if(ride||IVR){warn('dodoR','Descends d’abord, et après tu pourras te coucher.');return;}
+  if(!WFU.hidden){warn('dodoJ','Finis d’abord ce que tu fais, et après au dodo !');return;}
+  const nap=!dodoNuit();Object.assign(DO,{nap,t:0,pi:PI_CUR});const pl=S.stats.dodoP=S.stats.dodoP||{};pl[PI_CUR]=1;clearInputs();
+  if(inShip||nef){DO.et=2;DO.reve=false;DO.sh=[sh.x,sh.y,sh.z];toast(nef&&!inShip?'Ballis s’endort dans son bateau, bercé par les vagues…':'Ballis met le pilote automatique, et il s’endort dans sa fusée…',3500);dodoPart();return;}
+  DO.reve=dodoReve();
+  const lib=(x,y,z)=>!SOLID[get(Math.floor(x),Math.floor(y),Math.floor(z))];let ou='lit',y=pos.y;
+  if(merSous||get(Math.floor(pos.x),Math.floor(pos.y+.5),Math.floor(pos.z))===ID.eau)ou='bulle';
+  else if(!onGround){let k=pos.y;while(k>1&&lib(pos.x,k-1,pos.z))k--;if(pos.y-k>1.2)ou='nuage';else y=Math.floor(k+.001);if(k<=1)y=pos.y;}
+  let an=yaw+Math.PI,mx=-1;for(let i=0;i<8;i++){const a=yaw+Math.PI+i*Math.PI/4;let n=0;for(const d of [-.9,.6,1.2])for(const h of [.3,1.2])if(lib(pos.x+Math.sin(a)*d,y+h,pos.z+Math.cos(a)*d))n++;if(n>mx){mx=n;an=a;}}
+  Object.assign(DO,{et:1,ou,x:pos.x,y,z:pos.z,a:an,c0:{x:camPos.x,y:camPos.y,z:camPos.z},hp:S.sv.hp});DO.g=dodoLit(ou);sleeping=true;try{if(locked)document.exitPointerLock();}catch(e){}
+  [392,330,294,262].forEach((f,i)=>setTimeout(()=>tone(f,.5,'sine',.035),i*420));toast(nap?'Une petite sieste… '+({lit:'Ballis sort son lit de voyage !',bulle:'Ballis se glisse dans une bulle !',nuage:'Un petit nuage attrape Ballis !'})[ou]:({lit:'Ballis sort son lit de voyage. Bonne nuit !',bulle:'Ballis se glisse dans une bulle. Bonne nuit !',nuage:'Un petit nuage attrape Ballis. Bonne nuit !'})[ou],3000,true);}
+{let der=performance.now(),net=0;(function boucle(){requestAnimationFrame(boucle);const n=performance.now(),D=DO;if(!playing||!S){der=n;return;}const dt=Math.min(.1,(n-der)/1000);der=n;
+  // l'histoire d'un rêve qu'on a passé ne reste pas affichée après le réveil
+  if(DRM)net=n+5000;else if(n<net&&!dSt.hidden&&!FAT.busy){dSt.hidden=true;DSQ=[];DSCB=null;}
+  if(!D.et)return;D.t+=dt;
+  if(!DRM&&(D.et!==2||sleeping)){clearInputs();vel.x=vel.y=vel.z=0;if(D.g){pos.x=D.x;pos.z=D.z;pos.y=D.y+.02;}else if(inShip&&D.sh){[sh.x,sh.y,sh.z]=D.sh;sh.vx=sh.vy=sh.vz=0;}}
+  if(D.et===1){if(D.hp!=null)S.sv.hp=Math.max(S.sv.hp,D.hp);if(D.t>=3){D.et=2;D.t=0;
+      // du nuage, on descend tout doucement jusqu'au sol pendant la nuit
+      if(D.ou==='nuage'){let k=Math.floor(D.y);while(k>1&&!SOLID[get(Math.floor(D.x),k-1,Math.floor(D.z))])k--;if(k>1){D.y=k;pos.y=k+.02;}}setSafe();dodoPart();}}
+  else if(D.et===2){if(!DRM&&!sleeping&&(S.stats.slept||0)>D.s0){if(D.g&&PI_CUR===D.pi){D.et=3;D.t=0;}else dodoFin();}else if(!DRM&&!sleeping&&D.t>5)dodoFin();}
+  else{if(DCINE.on)D.t=0;if(D.t>=2.8)dodoFin();}})();}
+// ton lit de la maison marche aussi en plein jour
+sleepBed=function(){if(sleeping||DRM||DO.et||FAT.busy)return;dGoDream(!dodoNuit());};
+window.addEventListener('keydown',e=>{if(e.code!=='KeyN'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!S||!playing||uiOpen()||!$('#pc').hidden||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;e.preventDefault();dodoIci();});
+{const a=document.createElement('dt'),b=document.createElement('dd');a.innerHTML='<kbd>N</kbd>';b.textContent='Dormir, n’importe où';$('#ctrlDesk').append(a,b);const c=document.createElement('dt'),d=document.createElement('dd');c.textContent='Les neuf petits points';d.textContent='« Dormir ici », la carte, le labo et tous les autres boutons';$('#ctrlTouch').append(c,d);}
+const dodoAide=()=>isTouch?'touche les neuf petits points, puis « Dormir ici »':'appuie sur N';
+setInterval(()=>{if(!S||!playing||DRM||sleeping||DO.et||uiOpen()||S.stats.dodoD||!dodoNuit())return;S.stats.dodoD=1;toast('Il fait nuit. Tu peux dormir n’importe où : '+dodoAide()+' !',7000,true);},6000);
+CONTRACTS.push({id:'dodo5',t:'Le dormeur des étoiles',d:'Dors sur 5 planètes différentes',goal:5,val:()=>Object.keys(S.stats.dodoP||{}).length});
+SITE_R.reves=(old=>b=>{old(b);pcP(b,'Tu peux dormir n’importe où, même sur une autre planète : '+dodoAide()+'. Le jour, c’est une sieste. Le soir, tu dors jusqu’au matin.');})(SITE_R.reves);
+
 /* ================= Version 116 : le jeu dans la poche (téléphone) ================= */
 if(!['petit','normal','grand'].includes(REG.btn))REG.btn='normal';if(!['auto','belle','fluide'].includes(REG.img))REG.img='auto';
 if(REG.gauche==null)REG.gauche=false;if(REG.vib==null)REG.vib=true;
@@ -20862,6 +20939,7 @@ const M6I={mine:f=>{for(let i=0;i<9;i++)f('#a8703c',3+i,12-i,2,2);f('#dfe6f2',5,
  vue:f=>{f('#f4f0ff',2,6,12,4);f('#f4f0ff',4,5,8,6);f('#3a7ad8',6,5,4,6);f('#0c1020',7,7,2,2);},
  regl:f=>{for(let i=0;i<3;i++){f('#c8d4f0',2,3+i*4,12,1);f('#ffb547',[4,9,6][i],2+i*4,3,3);}},
  maison:f=>{for(let i=0;i<6;i++)f('#ff7a5a',7-i,2+i,2+i*2,1);f('#ffe0b0',3,8,10,6);f('#8a5a2c',7,10,3,4);f('#63c8ff',4,9,2,2);},
+ dodo:f=>{f('#ffe9a8',5,2,6,12);f('#ffe9a8',3,4,8,8);f('#ffe9a8',4,3,6,10);f('#1a2038',8,2,5,7);f('#1a2038',9,8,3,2);f('#ffe9a8',11,10,2,2);f('#f4f0ff',10,3,4,1);f('#f4f0ff',12,4,1,1);f('#f4f0ff',11,5,1,1);f('#f4f0ff',10,6,4,1);},
  save:f=>{f('#4a8ae8',2,2,12,12);f('#dfe6f2',5,2,6,4);f('#f4f0ff',4,8,8,6);f('#4a8ae8',8,3,2,2);},
  son:f=>{f('#f4f0ff',2,6,3,4);f('#f4f0ff',5,4,2,8);f('#63f3ff',9,6,1,4);f('#63f3ff',11,4,1,8);}};
 const M6U={};for(const k in M6I){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');M6I[k]((a,x,y,w,h)=>{g.fillStyle=a;g.fillRect(x,y,w,h);});M6U[k]=c.toDataURL();}
@@ -20963,7 +21041,7 @@ function m6Vib(n){if(REG.vib&&navigator.vibrate)try{navigator.vibrate(n||9);}cat
 function m6Ferme(){m6V.hidden=m6T.hidden=true;}
 function m6Ouvre(){if(!m6T.hidden){m6Ferme();return;}if(!playing||uiOpen())return;m6T.textContent='';
  const L=[['carte','Carte',()=>openMap()],['vue',camMode==='first'?'Voir Ballis':'Par ses yeux',()=>toggleView()],['liste',document.body.classList.contains('m6ctr')?'Cacher les contrats':'Contrats',()=>{document.body.classList.toggle('m6ctr');const c=$('#contracts');if(c)c.classList.remove('collapsed');}],
-  ['labo','Labo',()=>openLab('bureau',false)],['code','Code',()=>cbOpen()],['maison','Rentrer à la base',()=>goHome()],['save','Sauver',()=>$('#btnSave').click()],['son',soundOn?'Couper le son':'Mettre le son',()=>$('#btnSound').click()],['regl','Réglages',()=>regShow()]];
+  ['labo','Labo',()=>openLab('bureau',false)],['code','Code',()=>cbOpen()],['maison','Rentrer à la base',()=>goHome()],['dodo','Dormir ici',()=>dodoIci()],['save','Sauver',()=>$('#btnSave').click()],['son',soundOn?'Couper le son':'Mettre le son',()=>$('#btnSound').click()],['regl','Réglages',()=>regShow()]];
  if(etrFsOk())L.push(['plein',etrFs()?'Petit écran':'Plein écran',()=>{if(etrFs())etrFsStop();else etrFsGo();}]);
  for(const [k,n,f] of L){const b=el_('button','',n);b.type='button';b.setAttribute('role','menuitem');b.style.backgroundImage='url('+M6U[k]+')';b.addEventListener('click',e=>{e.stopPropagation();m6Vib();m6Ferme();f();});m6T.appendChild(b);}
  m6V.hidden=m6T.hidden=false;}
