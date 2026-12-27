@@ -5530,7 +5530,7 @@ function pause(){if(!playing)return;playing=false;clearInputs();setRumble(0);sav
 ovP.addEventListener('click',()=>startPlay());
 ovS.addEventListener('click',()=>{
   if(!confirmNew){confirmNew=true;ovS.textContent='Confirmer : effacer la partie actuelle';return;}
-  const mode=S?S.mode:'survie';clearSave();hasSave=false;newGame(mode);updateChips();started=false;startPlay();
+  const mode=S?S.mode:'survie';clearSave();hasSave=false;started=false;newGame(mode);updateChips();showOverlay('start');
 });
 
 function requestLock(){
@@ -16595,7 +16595,7 @@ SITE_R.fete9feu=b=>{pcHead(b,'','Les feux d’artifice','Regarde en l’air !',N
 let f9LC=7;SITE_R.fete9lant=b=>{pcHead(b,'','Les lanternes à vœux','Fais un vœu dans ta tête. Chut, ne le dis pas !',NO);f9Rang(b,'Sa couleur',f9CN,f9LC,i=>{f9LC=i;});pcRow(b,pcBtn('La laisser s’envoler',()=>{closeTalk();yaw=Math.PI;pitch=.35;F9.voir=7;f9Lant(f9LC,78.5,108);for(let i=0;i<6;i++)setTimeout(()=>{if(f9Ici())f9Lant(Math.random()*8|0,72+Math.random()*14,109+Math.random()*7);},900+i*800);f9N([523,659,784,988,1175],.045,260);f9Ok('lanterne');_toast80('Ta lanterne s’envole… et les Ballis lâchent les leurs avec toi.',5000,true);},true));};
 
 /* ================= Version 91 : le jeu prévient quand une nouvelle version est en ligne ================= */
-const VERSION=118,VRS={dit:0,t:0};
+const VERSION=119,VRS={dit:0,t:0};
 const VRB=(()=>{const b=document.createElement('button');b.type='button';b.id='vrsBtn';b.hidden=true;b.textContent='Nouvelle version : recharger le jeu';
   b.style.cssText='position:fixed;top:calc(176px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;border:2px solid #ffd23a;background:rgba(30,60,40,.95);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation';
   for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
@@ -20823,6 +20823,22 @@ ENC82.push({k:'en_girafondue',s:'e',c:'#e8a020',t:'Les Girafondues, ou l’art d
  {h:'Le soir et la nuit',x:'Le soir, elles dansent la danse du long cou devant la scène. La nuit, elles dorment debout, en rond, la tête sur l’épaule de la voisine.',i:'pnj:gdvir'}]});
 /* --- le lien #girafondues --- */
 {const o=startPlay;let fait=false;startPlay=function(){const r=o.apply(this,arguments);if(!fait&&/^#(girafondues?|emmentalis)$/i.test(location.hash)){fait=true;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(()=>{if(DRM||P.prof||P.abysse||P.hid){_toast80('Reviens d’abord à la surface, puis rouvre le lien pour aller sur Emmentalis.',7000);return;}if(ride){ride.rider=false;ride=null;}inShip=false;if(PI_CUR!==GDP)gdVa(GDP);},700);}return r;};}
+
+/* ================= Version 119 : le mode se choisit au début du monde, et après on ne peut plus changer ================= */
+const modeOuvert=()=>!started&&!hasSave&&!(typeof NET!=='undefined'&&NET.visit);
+{const o=setMode;setMode=function(m){if(!S||!modeOuvert())return;const v=m==='libre'?'libre':'survie';o(v);try{const L=mondesGet(),c=L.find(q=>q.id===mondeCur());if(c){c.mode=v;mondesSet(L);}}catch(e){}modeVue();};}
+// la soute n'a plus les boutons : le mode est écrit sur l'accueil
+document.querySelectorAll('#panel .seg').forEach(e=>{if(e.querySelector('.modeBtn'))e.remove();});
+const MOB=document.querySelector('#overlay .mode-block'),MOT=document.createElement('b');MOT.id='modeTitre';MOB.insertBefore(MOT,MOB.firstChild);
+{const c=document.createElement('style');c.textContent='.mode-block .seg[hidden]{display:none}.mode-block.neuf{padding:12px;border:2px solid var(--amber);border-radius:10px}.mode-block.neuf .seg{display:flex}.mode-block.neuf .seg button{flex:1;min-height:52px;font-size:16px;font-weight:700}body.etroit .ov-inner>.mode-block.neuf{order:1}body.etroit .ov-inner>.mode-block.neuf~.ov-actions{order:2}body.etroit .ov-inner>.mode-block.neuf~#loading{order:3}';document.head.appendChild(c);}
+function modeVue(){if(!S)return;const l=modeOuvert();MOB.classList.toggle('neuf',l);const m=S.dream&&S.dream.mode||S.mode;MOB.querySelector('.seg').hidden=!l;MOT.textContent=l?'Choisis le mode de ce monde':'Mode '+(m==='libre'?'Libre':'Récolte');
+  $('#modeDesc').textContent=l?(m==='libre'?'Libre : blocs et carburant illimités, la foreuse perce tout. Idéal pour bâtir sans compter.':'Récolte : chaque bloc se fore, se raffine à l’atelier puis se pose. La fusée consomme du carburant fait avec de la glace.')+' Choisis bien : quand la partie commence, on ne peut plus changer !':'Ce monde est en mode '+(m==='libre'?'Libre':'Récolte')+' pour toujours. Pour jouer dans l’autre mode, crée un nouveau monde avec « Mes mondes ».';}
+{const u=updateChips;updateChips=function(){const r=u.apply(this,arguments);modeVue();return r;};
+ const s=showOverlay;showOverlay=function(){const r=s.apply(this,arguments);modeVue();return r;};}
+// la liste des mondes dit le vrai mode, même pour un monde créé avant cette version
+{const g=mondeInfo;mondeInfo=function(id){try{const d=JSON.parse(localStorage.getItem(mondeKey(id))||'null'),v=d&&(d.dream&&d.dream.mode||d.mode);if(v){const L=mondesGet(),m=L.find(q=>q.id===id),w=v==='libre'?'libre':'survie';if(m&&m.mode!==w){m.mode=w;mondesSet(L);}}}catch(e){}return g.apply(this,arguments);};
+ const r=mondesRender;mondesRender=function(){for(const m of mondesGet())mondeInfo(m.id);return r.apply(this,arguments);};
+ const p=document.createElement('p');p.style.cssText='flex-basis:100%;opacity:.8;font-size:13px;margin:0';p.textContent='Récolte ou Libre ? Choisis bien : quand la partie commence, on ne peut plus changer.';MW.querySelector('#mwNew').parentNode.appendChild(p);}
 
 /* ================= Version 116 : le jeu dans la poche (téléphone) ================= */
 if(!['petit','normal','grand'].includes(REG.btn))REG.btn='normal';if(!['auto','belle','fluide'].includes(REG.img))REG.img='auto';
