@@ -93,6 +93,13 @@ blip "Et voilà !"
 - 🎬 **Le trailer de la Big Saucissefarm** : [regarde la vidéo](https://sarahza.github.io/chantier-orbital/trailer-saucissefarm.html), filmée dans le jeu, avec une gigue composée exprès.
 - 🌿 **Le Jardin croquant** (version 131), à la Big Saucissefarm : au bout du Grand Champ, **M.Pétale** fait pousser des plantes inventées à partir de vraies photos. Traverse la mare en rebondissant sur les **Étoiliers**, nourris les **Croque-miettes** (attention aux dents), allume les huit **Torches-moutarde**, et ne chatouille surtout pas le **Hérissier**, l'arbre-hérisson : son éternuement t'envoie dans le ciel. Fais aussi **la course la plus lente de l'espace** sur le dos d'une **Pâtencroûte**, un animal bleu à la carapace en croûte dorée. Si tu vas trop vite, elle rentre chez elle !
 - 🎬 **Le trailer du Jardin croquant** : [regarde la vidéo](https://sarahza.github.io/chantier-orbital/trailer-jardin.html), avec une polka composée exprès.
+- 🏛️ **Le Pays vivant** (version 133) : ton pays se **gouverne pour de vrai** ! Tout se passe dans le **grand livre du pays**, à la Pierre de fondation, ou en parlant à un habitant.
+  - **Des métiers** : fermier, meunier, carrier, marchand, professeur, soigneur, artiste, gardien des caisses. Chaque famille a son métier préféré, et chacun part vraiment travailler le matin, avec son chapeau et son outil.
+  - **Huit bâtiments** à construire et à agrandir : la ferme, le moulin à vent, la carrière, le marché, l'école, la maison des soins, le théâtre et la réserve. Tu peux aussi **bâtir le tien, bloc par bloc**, et dire à quoi il sert.
+  - **Des réserves à surveiller** : nourriture, matériaux, énergie, savoir, et la caisse du pays. Tu choisis les impôts, et à quoi sert l'argent.
+  - **Des gens à écouter** : un toit troué, un doudou perdu, un gâteau cassé… Ils viennent te voir, et tu les aides.
+  - **Dix inventions**, des **promesses** à tenir, et des **échanges** avec quatorze planètes amies.
+  - **Des élections gentilles** : on ne se vante pas, on répond aux questions, et chacun explique pourquoi il vote. À la fin, on se serre la patte.
 - 👑 **L'Empire Update** (version 132) : fonde **ton propre pays** ! À Balisland, va voir **Maître Tampon**, le notaire. Il te donne une Pierre de fondation et t'emmène sur **Neuvéa**, une planète toute neuve où il n'y a personne. Pose la pierre, choisis un nom, peins ton drapeau, et décide : **un royaume ou une république** ?
   - **Un royaume** : tu es le roi. Assieds-toi sur ton trône et proclame tes lois.
   - **Une république** : tu es le président. Propose une loi à la tribune, et tout le monde vote, pour ou contre.
