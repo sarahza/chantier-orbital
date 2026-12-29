@@ -100,6 +100,7 @@ blip "Et voilà !"
   - **Des gens à écouter** : un toit troué, un doudou perdu, un gâteau cassé… Ils viennent te voir, et tu les aides.
   - **Dix inventions**, des **promesses** à tenir, et des **échanges** avec quatorze planètes amies.
   - **Des élections gentilles** : on ne se vante pas, on répond aux questions, et chacun explique pourquoi il vote. À la fin, on se serre la patte.
+- 📕 **Le grand livre dans la poche** (version 134) : chez toi, le grand livre s'ouvre **de partout**, avec le bouton « Mon pays » (touche Y, ou le petit livre violet sur téléphone). Et avant de construire, tu vois le bâtiment en transparence : promène-toi, choisis l'endroit, puis « Construire ici » !
 - 🎬 **Le trailer du Pays vivant** : [regarde la vidéo](https://sarahza.github.io/chantier-orbital/trailer-pays.html), avec une chanson de travail toute neuve, des marteaux et une cloche.
 - 👑 **L'Empire Update** (version 132) : fonde **ton propre pays** ! À Balisland, va voir **Maître Tampon**, le notaire. Il te donne une Pierre de fondation et t'emmène sur **Neuvéa**, une planète toute neuve où il n'y a personne. Pose la pierre, choisis un nom, peins ton drapeau, et décide : **un royaume ou une république** ?
   - **Un royaume** : tu es le roi. Assieds-toi sur ton trône et proclame tes lois.
