@@ -16692,7 +16692,7 @@ SITE_R.fete9feu=b=>{pcHead(b,'','Les feux d’artifice','Regarde en l’air !',N
 let f9LC=7;SITE_R.fete9lant=b=>{pcHead(b,'','Les lanternes à vœux','Fais un vœu dans ta tête. Chut, ne le dis pas !',NO);f9Rang(b,'Sa couleur',f9CN,f9LC,i=>{f9LC=i;});pcRow(b,pcBtn('La laisser s’envoler',()=>{closeTalk();yaw=Math.PI;pitch=.35;F9.voir=7;f9Lant(f9LC,78.5,108);for(let i=0;i<6;i++)setTimeout(()=>{if(f9Ici())f9Lant(Math.random()*8|0,72+Math.random()*14,109+Math.random()*7);},900+i*800);f9N([523,659,784,988,1175],.045,260);f9Ok('lanterne');_toast80('Ta lanterne s’envole… et les Ballis lâchent les leurs avec toi.',5000,true);},true));};
 
 /* ================= Version 91 : le jeu prévient quand une nouvelle version est en ligne ================= */
-const VERSION=136,VRS={dit:0,t:0};
+const VERSION=137,VRS={dit:0,t:0};
 const VRB=(()=>{const b=document.createElement('button');b.type='button';b.id='vrsBtn';b.hidden=true;b.textContent='Nouvelle version : recharger le jeu';
   b.style.cssText='position:fixed;top:calc(176px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;border:2px solid #ffd23a;background:rgba(30,60,40,.95);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation';
   for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
@@ -24132,35 +24132,38 @@ async function rpPart(t,o,n){try{if(o){const B=mjBlob(await mjBase('get',o));if(
    const u=URL.createObjectURL(B),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);await navigator.clipboard.writeText(t);toast('La voix est dans les téléchargements et le lien est copié. Un grand peut envoyer les deux !',6500,true);return;}
   if(navigator.share){await navigator.share({text:t});return;}await navigator.clipboard.writeText(t);toast('C’est copié ! Un grand peut le coller dans un message.',4600,true);}catch(e){if(e&&e.name==='AbortError')return;toast('Je n’arrive pas à l’envoyer d’ici.',3200);}}
 const rpTxtI=o=>'Mon idée pour Chantier Orbital'+(o.t?' : '+o.t:'')+'\nPour me répondre, ouvre ce lien : '+rpUrl('idee',o.t?{i:rpId(o),t:o.t}:{i:rpId(o),m:1}),
- rpTxtR=o=>{const r=o.r;return'Ma réponse à ton idée pour Chantier Orbital'+(rpMot(r)?' : '+rpMot(r):'')+'\nPour la voir dans le jeu, ouvre ce lien : '+rpUrl('reponse',Object.assign({i:rpId(o),q:(o.t||'').slice(0,200)},r.k?{k:r.k}:r.t?{t:r.t}:{m:1}));};
+ rpTxtR=o=>{const r=o.r;return'Ma réponse à ton idée pour Chantier Orbital'+(rpMot(r)?' : '+rpMot(r):'')+'\nPour la voir dans le jeu, ouvre ce lien : '+rpUrl('reponse',Object.assign({i:rpId(o),q:(o.t||'').slice(0,200)},r.k?{k:r.k}:r.t?{t:r.t}:{m:1},r.c&&r.s?{s:r.s}:{}));};
 mjEnvoie=async function(o){const t=rpTxtI(o);save(true);return rpPart(t,o.v,'mon-idee');};
 
 /* --- recevoir une idée ou une réponse --- */
 function rpVoir(gros,mot){mjI=null;setTimeout(()=>{if(!S)return;mjOuvre('mes');initAudio();f9N([523,659,784,1046,1318],.07,90);bigText(gros,2);if(mot)_toast80(mot,5200,true);},60);}
-function rpRecoit(k,d){if(!d)return false;const L=mjIdees(),R=rpRe();
- if(k==='idee'){const t=rpNet(d.t);if(!t&&!d.m)return false;if(L.some(o=>o.i===d.i)){rpVoir('C’est ton idée !');return true;}if(!R.some(o=>o.i===d.i)){R.push(t?{i:d.i,t}:{i:d.i,m:1});if(R.length>60)rpJette(R.shift());}save(true);rpVoir('Une idée pour toi !','Lis-la, puis appuie sur « Répondre ».');return true;}
- const r={};if(typeof d.k==='string'&&Object.prototype.hasOwnProperty.call(RPK,d.k))r.k=d.k;else if(rpNet(d.t))r.t=rpNet(d.t);else if(d.m)r.m=1;else return false;
- if(R.some(o=>o.i===d.i)&&!L.some(o=>o.i===d.i)){rpVoir('C’est ta réponse !');return true;}
- let o=L.find(o=>o.i===d.i);if(!o){const q=rpNet(d.q);o=q?{i:d.i,t:q}:{i:d.i,m:1};L.push(o);if(L.length>60)rpJette(L.shift());}rpJette({r:o.r});o.r=r;mjAmp();mjFl=4;save(true);rpVoir('Une réponse !','Quelqu’un a répondu à ton idée !');return true;}
+function rpRecoit(k,d){if(!d)return false;if(k==='createur'){rcInstalle(d);return true;}const L=mjIdees(),R=rpRe();
+ if(k==='idee'){const t=rpNet(d.t);if(!t&&!d.m)return false;if(L.some(o=>o.i===d.i)){rpVoir('C’est ton idée !');return true;}if(!R.some(o=>o.i===d.i)){R.push(t?{i:d.i,t}:{i:d.i,m:1});if(R.length>60)rpJette(R.shift());}save(true);rpVoir('Une idée pour toi !',rcOn?'Lis-la, puis appuie sur « Répondre ».':'Seul le créateur du jeu peut répondre.');return true;}
+ rpEntre(d,L,R);return true;}
+async function rpEntre(d,L,R){const r={};if(typeof d.k==='string'&&Object.prototype.hasOwnProperty.call(RPK,d.k))r.k=d.k;else if(rpNet(d.t))r.t=rpNet(d.t);else if(d.m)r.m=1;if(!r.k&&!r.t&&!r.m){toast('Ce lien est abîmé. Demande qu’on te le renvoie !',4200);return;}
+ if(!rcPeut()){toast('Les réponses ne s’ouvrent que sur le vrai site du jeu.',4600);return;}if(!await rcVerif(d.i,rpNet(d.q),r,d.s)){toast('Cette réponse ne vient pas du créateur du jeu. Je ne l’ai pas gardée.',5200);return;}
+ if(R.some(o=>o.i===d.i)&&!L.some(o=>o.i===d.i)){rpVoir('C’est ta réponse !');return;}
+ let o=L.find(o=>o.i===d.i);if(!o){const q=rpNet(d.q);o=q?{i:d.i,t:q}:{i:d.i,m:1};L.push(o);if(L.length>60)rpJette(L.shift());}if(rpNet(d.q)!==rcQ(o)){toast('Cette réponse n’est pas pour cette idée. Je ne l’ai pas gardée.',4600);return;}rpJette({r:o.r});r.c=1;r.s=d.s;o.r=r;mjAmp();mjFl=4;save(true);rpVoir('Une réponse !','Le créateur du jeu a répondu à ton idée !');}
 const rpJette=o=>{for(const v of [o.v,o.r&&o.r.v])if(v)mjBase('delete',v).catch(()=>{});};
-const rpCherche=s=>{const m=/#(idee|reponse)=([\w-]+)/.exec(s||'');return m?[m[1],rpLit(m[2])]:null;};
+const rpCherche=s=>{const m=/#(idee|reponse|createur)=([\w-]+)/.exec(s||'');return m?[m[1],m[1]==='createur'?m[2]:rpLit(m[2])]:null;};
 
 /* --- la page « Mes idées » : les miennes et celles que j'ai reçues --- */
-function rpBulle(d,o){const r=o.r;if(!r)return;const q=el_('div','');q.style.cssText='margin:8px 0;padding:10px 12px;border-radius:14px;background:#ffd23a;color:#2a2008;font-size:18px;font-weight:700;overflow-wrap:anywhere';q.append(el_('div','','Réponse'));q.firstChild.style.cssText='font-size:14px;opacity:.8';
+function rpBulle(d,o){const r=o.r;if(!r)return;const q=el_('div','');q.style.cssText='margin:8px 0;padding:10px 12px;border-radius:14px;background:#ffd23a;color:#2a2008;font-size:18px;font-weight:700;overflow-wrap:anywhere';if(r.c)q.append(rcBadge());else{q.append(el_('div','','Réponse'));q.firstChild.style.cssText='font-size:14px;opacity:.8';}
  if(r.k&&RPK[r.k]){const p=mjPhoto(RPK[r.k][0]);p.style.cssText='display:block;width:64px;margin:4px 0;padding:6px;border-radius:12px;background:#1c2740;pointer-events:none';q.append(p);}if(rpMot(r))q.append(el_('div','',esc(rpMot(r))));if(r.v){q.append(mjVe('▶ Écouter',()=>mjEcoute(r.v)));q.lastChild.style.minHeight='48px';}if(r.m)q.append(el_('div','','C’est un message vocal. Écoute-le là où tu as reçu le lien.'));d.append(q);}
 function rpCarte(b,o,re){const L=re?rpRe():mjIdees(),c=el_('div','mjC');c.style.setProperty('--c',re?'#5adf8a':mjCol(o));c.style.alignItems='flex-start';const p=el_('div',''),d=el_('div','');d.style.cssText='flex:1;min-width:0';p.style.flexBasis='72px';p.append(mjPhoto(re?'lettre':o.v||o.m?'micro':'crayon'));
- if(o.v){d.append(el_('b','','Mon message'),mjVe('▶ Écouter',()=>mjEcoute(o.v)));d.lastChild.style.minHeight='52px';}else{const q=el_('p','',o.t?esc(o.t):re?'Un message vocal. Écoute-le là où tu l’as reçu, puis réponds !':'Mon message vocal');q.style.cssText='font-size:18px;font-weight:700;overflow-wrap:anywhere';d.append(q);}
- rpBulle(d,o);const B=[pcBtn(o.r?'Changer la réponse':'Répondre',()=>rpRepond(o,re),!o.r)];if(re&&o.r)B.unshift(pcBtn('Envoyer ma réponse',()=>rpEnvoieR(o),1));if(!re&&!o.m)B.push(pcBtn('Envoyer',()=>mjEnvoie(o)));
+ if(o.v){d.append(el_('b','','Mon message'),mjVe('▶ Écouter',()=>mjEcoute(o.v)));d.lastChild.style.minHeight='52px';}else{const q=el_('p','',o.t?esc(o.t):re?'Un message vocal. Écoute-le là où tu l’as reçu.':'Mon message vocal');q.style.cssText='font-size:18px;font-weight:700;overflow-wrap:anywhere';d.append(q);}
+ rpBulle(d,o);const B=rcOn?[pcBtn(o.r?'Changer la réponse':'Répondre',()=>rpRepond(o,re),!o.r)]:[];if(rcOn&&re&&o.r)B.unshift(pcBtn('Envoyer ma réponse',()=>rpEnvoieR(o),1));if(!re&&!o.m)B.push(pcBtn('Envoyer',()=>mjEnvoie(o)));
  B.push(pcBtn(o.x?'Vraiment ?':'Jeter',()=>{if(!o.x){o.x=1;pcRefresh();setTimeout(()=>{delete o.x;},4000);return;}const i=L.indexOf(o);if(i>=0)L.splice(i,1);rpJette(o);mjAmp();save(true);pcRefresh();}));for(const q of B)q.style.cssText='min-height:46px;font-size:16px';pcRow(d,...B);d.lastChild.style.flexWrap='wrap';c.append(p,d);b.append(c);}
 mjMes=function(b){const L=mjIdees(),R=rpRe(),v=mjVe('J’ai reçu un message',()=>{mjI={e:'colle',t:''};mjVa('colle');});v.style.background='#5ad8ff';v.style.boxShadow='0 5px 0 #2a8ab0';b.append(v);
  if(R.length){b.append(el_('div','mjT','Idées reçues'));[...R].reverse().forEach(o=>rpCarte(b,o,1));}
  b.append(el_('div','mjT','Mes idées'));if(!L.length)mjPet(b,'Pas encore d’idée ici. Appuie sur le gros bouton vert !');else [...L].reverse().forEach(o=>rpCarte(b,o));
+ if(rcOn){const w=el_('div','');w.style.cssText='text-align:center;margin:14px 0';w.append(rcBadge(),el_('p','pc-p','Tu as le badge sur cet appareil.'));let x=0;const e=pcBtn('Enlever le badge d’ici',()=>{if(!x){x=1;e.textContent='Vraiment ?';return;}rcOublie();pcRefresh();});e.style.minHeight='46px';w.append(e);b.append(w);}
  mjPet(b,'Tout reste sur cet appareil. Pour donner une idée ou une réponse à quelqu’un, appuie sur « Envoyer » avec un grand.');};
 const rpEnvoieR=o=>{const t=rpTxtR(o);save(true);return rpPart(t,o.r.v,'ma-reponse');};
 
 /* --- répondre : une image, la voix, ou des mots --- */
-function rpRepond(o,re){mjTais();mjI={e:'choix',t:'',rep:o,re};mjVa('choix');tone(700,.07,'triangle',.05);}
-function rpFini(r){const I=mjI,o=I.rep;rpJette({r:o.r});o.r=r;rpId(o);mjTais();mjAmp();mjFl=4;save(true);initAudio();f9N([523,659,784,1046],.07,90);if(I.re)mjVa('envoi');else{mjI=null;mjOng='mes';pcRefresh();$('#pcBody').scrollTop=0;toast('Ta réponse est écrite sous l’idée !',3600,true);}}
+function rpRepond(o,re){if(!rcOn){toast('Seul le créateur du jeu peut répondre aux idées.',3600);return;}mjTais();mjI={e:'choix',t:'',rep:o,re};mjVa('choix');tone(700,.07,'triangle',.05);}
+async function rpFini(r){const I=mjI,o=I.rep;if(I.fi)return;I.fi=1;const av=o.r;o.r=r;rpId(o);await rcSigne(o);rpJette({r:av});if(mjI!==I){mjAmp();save(true);return;}mjTais();mjAmp();mjFl=4;save(true);initAudio();f9N([523,659,784,1046],.07,90);if(I.re)mjVa('envoi');else{mjI=null;mjOng='mes';pcRefresh();$('#pcBody').scrollTop=0;toast('Ta réponse est écrite sous l’idée !',3600,true);}}
 {const f=mjFini;mjFini=async function(){const I=mjI;if(!I||!I.rep)return f.apply(this,arguments);if(I.ok)return;if(I.e==='ecoute'){I.ok=1;const v='r'+rpNew();try{await mjBase('put',v,{b:await I.B.arrayBuffer(),y:I.B.type});}catch(e){console.error('voix',e);I.ok=0;toast('Je n’arrive pas à garder ton message. Il n’y a peut-être plus de place.',5000);return;}if(mjI!==I){mjBase('delete',v).catch(()=>{});return;}rpFini({v});return;}
   const t=rpNet(I.t);if(!t){toast('Écris d’abord un petit mot !',2600);return;}rpFini({t});};
  const e=mjEtape;mjEtape=function(b){const I=mjI,o=I.rep;
@@ -24169,17 +24172,35 @@ function rpFini(r){const I=mjI,o=I.rep;rpJette({r:o.r});o.r=r;rpId(o);mjTais();m
    b.append(mjVe('Ouvrir',()=>{const t=i.value,q=rpCherche(t);if(q){if(!rpRecoit(q[0],q[1]))toast('Ce lien est abîmé. Demande qu’on te le renvoie !',4200);return;}const x=rpNet(t.replace(/^\s*Mon idée pour Chantier Orbital\s*:?/i,''));if(!x){toast('Colle d’abord le message !',2800);return;}rpRecoit('idee',{i:rpNew(),t:x});}),mjVe('C’est un message vocal',()=>rpRecoit('idee',{i:rpNew(),m:1}),1),mjVe('Retour',()=>{mjI=null;pcRefresh();},1));return;}
   if(!o)return e.apply(this,arguments);
   if(I.e==='envoi'){b.append(el_('div','mjT','Ta réponse est prête !'));const d=el_('div','');rpBulle(d,o);b.append(d,mjVe('Envoyer ma réponse',()=>rpEnvoieR(o)));if(o.r.v){mjPet(b,'Si le lien n’est pas parti avec ta voix, envoie-le ici.');b.append(mjVe('Envoyer le lien',()=>rpPart(rpTxtR(o)),1));}else mjPet(b,'Avec un grand, envoie-la à la personne qui a eu l’idée.');b.append(mjVe('Plus tard',()=>{mjI=null;mjOng='mes';pcRefresh();},1));return;}
-  if(I.e==='choix'){b.append(el_('div','mjT','Que veux-tu répondre ?'));mjPet(b,o.t?'« '+esc(o.t)+' »':'Un message vocal');const g=mjGr(b,3,Object.keys(RPK).map(k=>mjBt(RPK[k][0],RPK[k][1],()=>rpFini({k}),RPK[k][2])));for(const q of g.children){q.style.minHeight='150px';q.style.fontSize='16px';}
+  if(I.e==='choix'){b.append(el_('div','mjT','Que veux-tu répondre ?'));mjPet(b,o.t?'« '+esc(o.t)+' »':'Un message vocal');if(rcOn){const w=el_('div','');w.style.textAlign='center';w.append(rcBadge());b.append(w);}const g=mjGr(b,3,Object.keys(RPK).map(k=>mjBt(RPK[k][0],RPK[k][1],()=>rpFini({k}),RPK[k][2])));for(const q of g.children){q.style.minHeight='150px';q.style.fontSize='16px';}
    const h=mjGr(b,2,[mjBt('micro','Parler',mjMicro,'#ff5a7a'),mjBt('crayon','Écrire',()=>mjVa('ecrit'),'#5ad8ff')]);for(const q of h.children)q.style.fontSize='20px';b.append(mjVe('Retour',()=>{mjI=null;mjOng='mes';pcRefresh();},1));return;}
   e.apply(this,arguments);for(const q of b.querySelectorAll('.mjV'))if(/Donner mon idée/.test(q.textContent))q.textContent='C’est ma réponse !';const t=b.querySelector('.mjT'),x=b.querySelector('.mjX');if(x){t.textContent='Écris ta réponse';x.placeholder='Merci pour ton idée !';x.setAttribute('aria-label','Ta réponse');}};}
 
 /* --- dans la Grande Ampoule, une idée qui a reçu une réponse porte une étoile --- */
-const RPG=[new THREE.BoxGeometry(1.5,.2,.2),new THREE.BoxGeometry(.2,1.5,.2),new THREE.BoxGeometry(.2,.2,1.5)],RPM=new THREE.MeshBasicMaterial({color:'#fff2a0'});
-{const a=mjAmp;mjAmp=function(){a.apply(this,arguments);if(!mjG)return;const U=mjG.userData;mjIdees().slice(-60).forEach((o,i)=>{if(o.r&&U.id[i])for(const g of RPG)U.id[i].add(new THREE.Mesh(g,RPM));});};
- const t=talkSay;talkSay=function(){const r=t.apply(this,arguments),n=talkNpc,box=$('#talkActs');if(!n||n.d.id!=='mjeur'||!box||box.querySelector('[data-a="rp"]'))return r;const b=document.createElement('button');b.type='button';b.className='btn small primary';b.dataset.a='rp';b.style.minHeight='48px';b.textContent='Répondre à une idée';b.addEventListener('click',()=>{closeTalk();mjOuvre('mes');});box.append(b);return r;};
+const RPG=[new THREE.BoxGeometry(1.5,.2,.2),new THREE.BoxGeometry(.2,1.5,.2),new THREE.BoxGeometry(.2,.2,1.5)],RPM=new THREE.MeshBasicMaterial({color:'#fff2a0'}),RPN=new THREE.MeshBasicMaterial({color:'#ffb81a'});
+{const a=mjAmp;mjAmp=function(){a.apply(this,arguments);if(!mjG)return;const U=mjG.userData;mjIdees().slice(-60).forEach((o,i)=>{if(o.r&&U.id[i])for(const g of RPG){const m=new THREE.Mesh(g,o.r.c?RPN:RPM);if(o.r.c)m.scale.setScalar(1.5);U.id[i].add(m);}});};
+ const t=talkSay;talkSay=function(){const r=t.apply(this,arguments),n=talkNpc,box=$('#talkActs');if(!n||n.d.id!=='mjeur'||!box||box.querySelector('[data-a="rp"]'))return r;const b=document.createElement('button');b.type='button';b.className='btn small primary';b.dataset.a='rp';b.style.minHeight='48px';b.textContent=rcOn?'Répondre à une idée':'Voir les réponses';b.addEventListener('click',()=>{closeTalk();mjOuvre('mes');});box.append(b);return r;};
  // un lien ouvert : on le garde jusqu'à ce que la partie commence
  let att=null;const prend=()=>{const q=rpCherche(location.hash);if(!q)return;att=q;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}},livre=()=>{if(!att||!S||!S.stats)return;const q=att;att=null;if(!rpRecoit(q[0],q[1]))toast('Ce lien est abîmé. Demande qu’on te le renvoie !',4200);};
  prend();const o=startPlay;startPlay=function(){const r=o.apply(this,arguments);if(att)setTimeout(livre,1100);return r;};window.addEventListener('hashchange',()=>{prend();if(att&&playing)livre();});}
+
+/* ================= Version 137 : le badge « Créateur du jeu ». Seule la clé secrète peut signer ; le jeu ne contient que la clé publique ================= */
+let RCP=['76N853Bt4BCt-bZ5mjo_aCY4cZhqfXUBBLvNiIafPAMh-D6aLkffvPQIwzrpcsrV','PO1ypDf-1LQLt5jBSCFuo6Ty0M1kTYrJiPuJlYQjGgYOjTeT0T-DgSb3O9l9jKUw'];const RCK='chantier-createur';
+MJI.couronne=T=>{T.b(1.9,.5,1.1,'#ffc21a',0,-.5,0);for(const [x,h] of [[-.75,.9],[0,1.25],[.75,.9]]){T.b(.42,h,1,'#ffd23a',x,-.5+h/2,0);T.b(.3,.3,.3,'#fff2a0',x,-.4+h,0);}for(const [x,c] of [[-.6,'#ff4a7a'],[0,'#5ad8ff'],[.6,'#5adf8a']])T.b(.26,.26,.14,c,x,-.5,.56);};
+const rcB=b=>{let s='';for(const c of new Uint8Array(b))s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');},rcD=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),
+ rcAlg={name:'ECDSA',namedCurve:'P-384'},rcSig={name:'ECDSA',hash:'SHA-384'},rcPeut=()=>!!(window.crypto&&crypto.subtle),
+ // ce qui est signé : l'idée et la réponse ensemble, pour qu'on ne puisse pas recoller une réponse ailleurs
+ rcMot=(i,q,r)=>new TextEncoder().encode(['reponse1',i,q||'',r.k||'',r.k?'':r.t||'',!r.k&&!r.t?1:''].join('\n')),rcQ=o=>(o.t||'').slice(0,200);
+let rcCle=null,rcOn=false;
+const rcPriv=d=>crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-384',d,x:RCP[0],y:RCP[1],ext:false},rcAlg,false,['sign']),rcPub=()=>crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-384',x:RCP[0],y:RCP[1]},rcAlg,false,['verify']);
+async function rcVerif(i,q,r,s){try{return rcPeut()&&typeof s==='string'&&/^[\w-]{120,132}$/.test(s)&&await crypto.subtle.verify(rcSig,await rcPub(),rcD(s),rcMot(i,q,r));}catch(e){return false;}}
+async function rcSigne(o){const r=o.r;delete r.c;delete r.s;if(!rcCle)return;try{r.s=rcB(await crypto.subtle.sign(rcSig,rcCle,rcMot(rpId(o),rcQ(o),r)));r.c=1;}catch(e){console.error('badge',e);}}
+// une clé n'est gardée que si elle va vraiment avec celle du jeu
+async function rcOuvre(d){try{if(!rcPeut()||!/^[\w-]{64}$/.test(d||''))return false;const k=await rcPriv(d),r={k:'oui'},s=rcB(await crypto.subtle.sign(rcSig,k,rcMot('essai','',r)));if(!await rcVerif('essai','',r,s))return false;rcCle=k;rcOn=true;return true;}catch(e){return false;}}
+async function rcInstalle(d){if(!await rcOuvre(d)){toast(rcPeut()?'Cette clé n’est pas la bonne.':'La clé ne marche que sur le vrai site du jeu.',4600);return false;}try{localStorage.setItem(RCK,d);}catch(e){}for(const o of [...rpRe(),...mjIdees().filter(o=>o.r&&!o.r.s)])if(o.r)await rcSigne(o);mjAmp();save(true);rpVoir('Badge activé !','Toi seul peux répondre aux idées !');confetti(pos.x,pos.y+2,pos.z,60);return true;}
+function rcOublie(){rcCle=null;rcOn=false;try{localStorage.removeItem(RCK);}catch(e){}}
+{let d=null;try{d=localStorage.getItem(RCK);}catch(e){}if(d)rcOuvre(d);}
+const rcBadge=()=>{const p=el_('div','');p.className='rcBadge';p.style.cssText='display:inline-flex;align-items:center;gap:8px;margin:4px 0;padding:4px 14px 4px 6px;border-radius:999px;background:#2a1238;border:3px solid #ffd23a;color:#ffd23a;font:800 16px/1.2 system-ui,sans-serif;box-shadow:0 0 0 2px #fff';const c=mjPhoto('couronne');c.style.cssText='display:block;width:34px;pointer-events:none';p.append(c,el_('span','','Créateur du jeu'));return p;};
 
 /* ================= Version 119 : le mode se choisit au début du monde, et après on ne peut plus changer ================= */
 const modeOuvert=()=>!started&&!hasSave&&!(typeof NET!=='undefined'&&NET.visit);
