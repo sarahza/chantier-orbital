@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OeTRY8zyI5DmoaRcWiWeDn/CFlJ2g7SwaYv5tp0y9Bg=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gaWVLe1WWR1TsdEGlkw6gFMBSNTr3KfSPlNJeOSUS+U=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Chantier Orbital"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icone-192.png"><meta name="theme-color" content="#04060b">
 <title>Chantier Orbital</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12394,9 +12394,10 @@ async function pjJoin(code,pubN,nom){netClose();NET.role='ami';PJ.code=code||'';
   peer.on('open',()=>{if(NET.peer!==peer)return;const conn=peer.connect(id,{serialization:'raw',reliable:true});const a=pjDc(conn);
     a._pre=d=>{if(d==='#oui'){netStatus('C’est oui !');netWire(a);a.go();}else if(d==='#non')pjFail(pubN?'Le joueur a dit non. Choisis un autre monde !':'Ton ami a dit non. Demande-lui d’accepter, puis réessaie.');else if(d==='#occupe')pjFail(pubN?'Ce monde est déjà plein. Choisis-en un autre !':'Ton ami joue déjà avec quelqu’un d’autre.');};
     a._fail=()=>{if(NET.peer===peer)pjFail('La connexion s’est arrêtée. Réessaie.');};
-    conn.on('open',()=>{if(NET.peer!==peer)return;try{conn.send('#entrer');}catch(e){}netStatus(pubN?'J’ai trouvé le monde ! Le joueur doit cliquer sur « Accepter »…':'J’ai trouvé ton ami ! Il doit cliquer sur « Accepter »…');});});
+    conn.on('open',()=>{if(NET.peer!==peer)return;try{conn.send('#entrer');}catch(e){}netStatus(pubN?'J’ai trouvé le monde ! Le joueur doit dire oui…':'J’ai trouvé ton ami ! Il doit dire oui…');});});
   peer.on('error',e=>{if(NET.peer!==peer||NET.ok)return;pjFail(e&&e.type==='peer-unavailable'&&pubN?'Ce monde n’est plus public. Cherche à nouveau !':pjErr(e));});}
 function pjAsk(){nwStep='pjDemande';if(playing)pause();netRender();NW.hidden=false;netStatus('');tone(880,.12,'triangle',.06);toast('Quelqu’un veut entrer dans ton monde !',5000,true);}
+let pjEntre=()=>pjAccept();
 function pjAccept(){const conn=PJ.req;if(!conn)return;PJ.req=null;nwStep='pjHote';try{conn.send('#oui');}catch(e){}const a=pjDc(conn);netWire(a);a.go();}
 function pjRefuse(){const conn=PJ.req;PJ.req=null;nwStep='pjHote';if(conn){try{conn.send('#non');}catch(e){}setTimeout(()=>{try{conn.close();}catch(e){}},800);}netRender();netStatus('Tu as dit non. Personne n’est entré.');}
 /* --- fermer aussi le point de rendez-vous --- */
@@ -12410,7 +12411,7 @@ const _nr64=netRender;netRender=function(){if(NET.ok||NET.visit||!PJ_STEPS.inclu
   if(nwStep!=='menu'&&!NET.peer)nwStep='menu';
   const H=t=>B.appendChild(nwE('div','font-weight:bold;font-size:17px;margin:16px 0 2px;border-top:1px solid #3a3450;padding-top:10px',t));
   if(nwStep==='menu'){B.appendChild(nwE('div','font-weight:bold;font-size:17px;margin:8px 0 2px','Les mondes publics'));
-    P('Visite le monde d’un autre joueur, ou rends ton monde public pour que les autres puissent venir. Personne n’entre sans l’accord du joueur : il clique sur « Accepter » ou « Refuser ».');
+    P('Visite le monde d’un autre joueur, ou rends ton monde public pour que les autres puissent venir. Personne n’entre sans l’accord du joueur : il choisit « Oui » ou « Non ».');
     const r0=row();r0.append(nwBtn(PJ.scan?'Je cherche…':'Voir les mondes publics',()=>{if(!PJ.scan)pjScan();},true),nwBtn('Rendre mon monde public',()=>{mondePubSet(mondeCur(),true);pjPublic();}));
     if(PJ.list&&PJ.list.length){for(const w of PJ.list){const r=row();r.style.alignItems='center';r.append(nwE('span','flex:1;min-width:140px;font-weight:bold',w.nom+(w.deux?' (déjà 2 joueurs)':'')));
       r.append(nwBtn('Entrer',()=>pjJoin('',w.n,w.nom),!w.deux));}}
@@ -12425,11 +12426,11 @@ const _nr64=netRender;netRender=function(){if(NET.ok||NET.visit||!PJ_STEPS.inclu
     const r2=row();r2.append(nwBtn('Inviter (long code)',async()=>{nwStep='hote';netRender();netStatus('Je prépare le code…');try{await netHost();netStatus('');}catch(e){netStatus('Oups : '+e.message,true);}netRender();}),
       nwBtn('Rejoindre (long code)',()=>{nwStep='ami';netStatus('');netRender();}));return;}
   if(nwStep==='pjHote'){if(PJ.pub){P('Ton monde « '+pjInfo().nom+' » est public !','font-size:18px;font-weight:bold');
-      P('Les autres joueurs le voient dans la liste des mondes publics. Quand quelqu’un veut entrer, tu choisis « Accepter » ou « Refuser ».');}
-    else{P('Ton code :');B.append(nwCode(PJ.code));P('Dis ce code à ton ami. Sur son appareil, il clique sur « Multijoueur », tape '+PJ.code+' et clique sur « Rejoindre avec ce code ». Tu pourras accepter ou refuser.');}
+      P('Les autres joueurs le voient dans la liste des mondes publics. Quand quelqu’un veut entrer, tu dis oui ou non, et tu choisis s’il peut construire ou seulement regarder.');}
+    else{P('Ton code :');B.append(nwCode(PJ.code));P('Dis ce code à ton ami. Sur son appareil, il clique sur « Multijoueur », tape '+PJ.code+' et clique sur « Rejoindre avec ce code ». Tu pourras dire oui ou non.');}
     const r=row();r.append(nwBtn('Jouer en attendant',()=>{NW.hidden=true;if(!ovP.disabled)startPlay();},true),nwBtn(PJ.pub?'Ne plus être public':'Annuler',()=>{if(PJ.pub)mondePubSet(mondeCur(),false);netClose();PJ.pub=false;nwStep='menu';netStatus('');netRender();}));return;}
   if(nwStep==='pjDemande'){P(PJ.pub?'Un joueur veut entrer dans ton monde !':'Quelqu’un veut entrer dans ton monde avec le code '+PJ.code+' !','font-size:18px;font-weight:bold');
-    const r=row();r.append(nwBtn('Accepter',pjAccept,true),nwBtn('Refuser',pjRefuse));return;}
+    const r=row();r.append(nwBtn('Oui, pour regarder',()=>pjEntre(0),PJ.pub),nwBtn('Oui, pour construire avec moi',()=>pjEntre(1),!PJ.pub),nwBtn('Non',pjRefuse));return;}
   if(nwStep==='pjAmi'){P(PJ.pubNom?'Je vais dans le monde « '+PJ.pubNom+' »…':'Je cherche le monde de ton ami avec le code '+PJ.code+'…');const r=row();r.append(nwBtn('Annuler',()=>{netClose();nwStep='menu';netStatus('');netRender();}));}};
 /* --- la manette ferme aussi les fenêtres « Multijoueur » et « Mes mondes » --- */
 const _gp64=gpP1;gpP1=function(p,dt){const w=!NW.hidden?NW:(!MW.hidden?MW:null);
@@ -16693,7 +16694,7 @@ SITE_R.fete9feu=b=>{pcHead(b,'','Les feux d’artifice','Regarde en l’air !',N
 let f9LC=7;SITE_R.fete9lant=b=>{pcHead(b,'','Les lanternes à vœux','Fais un vœu dans ta tête. Chut, ne le dis pas !',NO);f9Rang(b,'Sa couleur',f9CN,f9LC,i=>{f9LC=i;});pcRow(b,pcBtn('La laisser s’envoler',()=>{closeTalk();yaw=Math.PI;pitch=.35;F9.voir=7;f9Lant(f9LC,78.5,108);for(let i=0;i<6;i++)setTimeout(()=>{if(f9Ici())f9Lant(Math.random()*8|0,72+Math.random()*14,109+Math.random()*7);},900+i*800);f9N([523,659,784,988,1175],.045,260);f9Ok('lanterne');_toast80('Ta lanterne s’envole… et les Ballis lâchent les leurs avec toi.',5000,true);},true));};
 
 /* ================= Version 91 : le jeu prévient quand une nouvelle version est en ligne ================= */
-const VERSION=138,VRS={dit:0,t:0};
+const VERSION=139,VRS={dit:0,t:0};
 const VRB=(()=>{const b=document.createElement('button');b.type='button';b.id='vrsBtn';b.hidden=true;b.textContent='Nouvelle version : recharger le jeu';
   b.style.cssText='position:fixed;top:calc(176px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;min-height:44px;width:max-content;max-width:92vw;padding:9px 18px;border-radius:999px;border:2px solid #ffd23a;background:rgba(30,60,40,.95);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation';
   for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());
@@ -24198,9 +24199,9 @@ async function rcVerif(i,q,r,s){try{return rcPeut()&&typeof s==='string'&&/^[\w-
 async function rcSigne(o){const r=o.r;delete r.c;delete r.s;if(!rcCle)return;try{r.s=rcB(await crypto.subtle.sign(rcSig,rcCle,rcMot(rpId(o),rcQ(o),r)));r.c=1;}catch(e){console.error('badge',e);}}
 // une clé n'est gardée que si elle va vraiment avec celle du jeu
 async function rcOuvre(d){try{if(!rcPeut()||!/^[\w-]{64}$/.test(d||''))return false;const k=await rcPriv(d),r={k:'oui'},s=rcB(await crypto.subtle.sign(rcSig,k,rcMot('essai','',r)));if(!await rcVerif('essai','',r,s))return false;rcCle=k;rcOn=true;return true;}catch(e){return false;}}
-async function rcInstalle(d){if(!await rcOuvre(d)){toast(rcPeut()?'Cette clé n’est pas la bonne.':'La clé ne marche que sur le vrai site du jeu.',4600);return false;}try{localStorage.setItem(RCK,d);}catch(e){}for(const o of [...rpRe(),...mjIdees().filter(o=>o.r&&!o.r.s)])if(o.r)await rcSigne(o);mjAmp();save(true);rpVoir('Badge activé !','Toi seul peux répondre aux idées !');confetti(pos.x,pos.y+2,pos.z,60);return true;}
+async function rcInstalle(d){if(!await rcOuvre(d)){toast(rcPeut()?'Cette clé n’est pas la bonne.':'La clé ne marche que sur le vrai site du jeu.',4600);return false;}if(!await rcRange())try{localStorage.setItem(RCK,d);}catch(e){}for(const o of [...rpRe(),...mjIdees().filter(o=>o.r&&!o.r.s)])if(o.r)await rcSigne(o);mjAmp();save(true);rpVoir('Badge activé !','Toi seul peux répondre aux idées !');confetti(pos.x,pos.y+2,pos.z,60);return true;}
 function rcOublie(){rcCle=null;rcOn=false;try{localStorage.removeItem(RCK);}catch(e){}}
-{let d=null;try{d=localStorage.getItem(RCK);}catch(e){}if(d)rcOuvre(d);}
+let rcRange=async()=>false; // le coffre arrive avec la version 139
 const rcBadge=()=>{const p=el_('div','');p.className='rcBadge';p.style.cssText='display:inline-flex;align-items:center;gap:8px;margin:4px 0;padding:4px 14px 4px 6px;border-radius:999px;background:#2a1238;border:3px solid #ffd23a;color:#ffd23a;font:800 16px/1.2 system-ui,sans-serif;box-shadow:0 0 0 2px #fff';const c=mjPhoto('couronne');c.style.cssText='display:block;width:34px;pointer-events:none';p.append(c,el_('span','','Créateur du jeu'));return p;};
 
 /* ================= Version 138 : la forteresse. Tout ce qui vient d'un autre joueur est vérifié avant d'entrer ================= */
@@ -24259,7 +24260,7 @@ function foRemet(){if(!FO.un||!FO.j.size||!S||NET.visit||DRM)return;const L=mqPl
  if(n&&![...FO.j.keys()].some(k=>k.startsWith(L))){save(true);toast(FO.j.size?'C’est réparé ici ! Le reste se répare quand tu iras sur les autres planètes.':'C’est réparé : ton monde est comme avant la visite.',5000,true);netRender();}if(!FO.j.size)FO.un=false;}
 (function foBoucle(){requestAnimationFrame(foBoucle);try{foRemet();}catch(e){FO.un=false;console.error('forteresse',e);}})();
 {const r=netRender;netRender=function(){r.apply(this,arguments);const B=NW.querySelector('#nwBody'),n=FO.j.size;if(!B||!n||NET.visit)return;const d=nwE('div','margin:0 0 14px;padding:12px;border-radius:12px;border:2px solid #ffd23a');
-  d.append(nwE('p','margin:0 0 8px;font-weight:bold',n>1?'Ton visiteur a changé '+n+' blocs.':'Ton visiteur a changé 1 bloc.'));if(FO.un)d.append(nwE('p','margin:0','Je répare…'));else d.append(nwBtn('Tout remettre comme avant',()=>{FO.un=true;netRender();if(!ovP.disabled){NW.hidden=true;startPlay();}},true),nwE('p','margin:8px 0 0;font-size:13px;opacity:.8','Fais-le avant de fermer le jeu : après, je ne m’en souviens plus.'));B.prepend(d);};
+  d.append(nwE('p','margin:0 0 8px;font-weight:bold',n>1?'Ton visiteur a changé '+n+' blocs.':'Ton visiteur a changé 1 bloc.'));if(FO.un)d.append(nwE('p','margin:0','Je répare…'));else d.append(nwBtn('Tout remettre comme avant',()=>{FO.un=true;netRender();if(!ovP.disabled){NW.hidden=true;startPlay();}},true));B.prepend(d);};
  const c=netClose;netClose=function(){const v=NET.ok&&NET.role==='hote';const q=c.apply(this,arguments);if(v)foBilan();return q;};}
 function foBilan(){const n=FO.j.size;if(n&&!FO.un)setTimeout(()=>toast('Ton visiteur a changé '+n+(n>1?' blocs':' bloc')+'. Pour tout remettre : Menu, puis « Multijoueur ».',9000,true),400);}
 {const w=netWire;netWire=function(dc){w.apply(this,arguments);dc.addEventListener('close',()=>{if(NET.role==='hote'&&NET.dc===dc)foBilan();});};}
@@ -24267,6 +24268,57 @@ function foBilan(){const n=FO.j.size;if(n&&!FO.un)setTimeout(()=>toast('Ton visi
 {const r=pjRefuse;pjRefuse=function(){PJ.calme=performance.now()+12000;return r.apply(this,arguments);};}
 /* --- la boîte à idées ne déborde plus, et ne jette plus les vraies idées --- */
 {const r=rpRecoit;rpRecoit=function(k,d){if(k==='idee'&&d&&S&&S.stats){const R=rpRe();if(R.length>=40&&!R.some(o=>o.i===d.i)&&!mjIdees().some(o=>o.i===d.i)){toast('Ta boîte à idées est pleine : jette d’abord quelques idées.',5200);return true;}}return r.apply(this,arguments);};}
+
+/* ================= Version 139 : la deuxième muraille ================= */
+/* --- le coffre : la clé du créateur y est rangée de façon que personne ne puisse la relire, même pas le jeu --- */
+const RCF='coffre-createur';
+async function rcCoffre(k){await mjBase('put',RCF,k);const q=await mjBase('get',RCF);if(!q||q.extractable!==false)throw new Error('coffre');const r={k:'oui'};if(!await rcVerif('essai','',r,rcB(await crypto.subtle.sign(rcSig,q,rcMot('essai','',r)))))throw new Error('coffre');return q;}
+// l'ancienne version gardait la clé en toutes lettres : on la range, puis on efface l'ancienne
+rcRange=async function(){if(!rcCle)return false;try{rcCle=await rcCoffre(rcCle);try{localStorage.removeItem(RCK);}catch(e){}return true;}catch(e){console.warn('coffre',e&&e.message);return false;}};
+{const o=rcOublie;rcOublie=function(){mjBase('delete',RCF).catch(()=>{});return o.apply(this,arguments);};}
+async function rcReveil(){let d=null;try{d=localStorage.getItem(RCK);}catch(e){}if(d&&await rcOuvre(d)){await rcRange();return true;}
+ try{const k=await mjBase('get',RCF);if(!k||rcOn)return rcOn;const r={k:'oui'};if(await rcVerif('essai','',r,rcB(await crypto.subtle.sign(rcSig,k,rcMot('essai','',r))))){rcCle=k;rcOn=true;}}catch(e){}return rcOn;}
+rcReveil();
+
+/* --- un monde reçu doit venir d'une vraie version du jeu --- */
+{const m=foMonde;foMonde=function(d){if(!foObj(d)||d.v!==9)throw new Error('version inconnue');for(const [k,a,b] of [['bnp',X68.p0,BASE_NP],['bns',X68.s0,BASE_NS],['bng',X68.g0,BASE_NG]])if(d[k]!=null&&!(Number.isInteger(d[k])&&d[k]>=a&&d[k]<=b))throw new Error('version inconnue');
+ d=m.call(this,d);if(d.mal&&!(foObj(d.mal)&&foA(MALS,d.mal.k)))d.mal=null;for(const k of ['colonies','beaten','pgen'])if(foObj(d[k]))for(const i of Object.keys(d[k]))if(!/^\d{1,5}$/.test(i)||d[k][i]==null||k==='colonies'&&!(foObj(d[k][i])&&PLANETS[d[k][i].from]))delete d[k][i];if(d.req&&!(foObj(d.req)&&typeof d.req.mom==='string'&&foA(NPC_BY,d.req.mom)))d.req=null;if(d.job&&!(foObj(d.job)&&(d.job.water?Array.isArray(d.job.left):typeof d.job.to==='string'&&foA(NPC_BY,d.job.to))))d.job=null;return d;};}
+/* --- le gardien : si le monde visité fait bugger le jeu, on rentre tout seul à la maison --- */
+let fgN=0;const FGM='co-gardien';
+addEventListener('error',()=>{if(!NET.visit)return;if(++fgN===20){try{sessionStorage.setItem(FGM,'1');}catch(e){}try{netClose();}catch(e){}location.reload();}});
+{const v=netVisit;netVisit=function(){fgN=0;return v.apply(this,arguments);};}
+try{if(sessionStorage.getItem(FGM)){sessionStorage.removeItem(FGM);setTimeout(()=>toast('Le monde que tu visitais faisait bugger le jeu. Je t’ai ramené chez toi !',8000,true),1200);}}catch(e){}
+
+/* --- ce qu'un visiteur a le droit de faire : regarder, ou construire --- */
+FO.droit=1;
+function foDroit(v){FO.droit=v?1:0;if(NET.ok)netSend({t:'droit',v:FO.droit});}
+pjEntre=function(v){FO.droit=v?1:0;pjAccept();};
+{const b=foBloc;foBloc=function(){return FO.droit?b.apply(this,arguments):false;};
+ const o=netOnMsg;netOnMsg=function(m){if(foObj(m)&&m.t==='droit'){if(NET.role==='ami'&&performance.now()-(FO.dr||-9e9)>900){FO.dr=performance.now();FO.vu=m.v?1:0;toast(FO.vu?'Tu peux construire dans ce monde !':'Ici, tu peux te promener et tout regarder, mais pas construire.',6000,true);}return;}return o.apply(this,arguments);};
+ const w=netWire;netWire=function(dc){const r=w.apply(this,arguments);if(NET.role==='hote'){foCopie('visite');dc.addEventListener('open',()=>netSend({t:'droit',v:FO.droit}));}return r;};
+ const c=netClose;netClose=function(){const r=c.apply(this,arguments);FO.droit=1;return r;};
+ const n=netRender;netRender=function(){n.apply(this,arguments);if(!NET.ok||NET.role!=='hote'||NET.visit)return;const B=NW.querySelector('#nwBody');if(!B)return;const d=nwE('div','margin:0 0 14px;padding:12px;border-radius:12px;border:2px solid #63f3ff');
+  d.append(nwE('p','margin:0 0 8px;font-weight:bold',FO.droit?'Ton visiteur peut construire et creuser.':'Ton visiteur peut seulement regarder.'),nwBtn(FO.droit?'Regarder seulement':'Le laisser construire',()=>{foDroit(!FO.droit);netRender();},true));B.prepend(d);};}
+
+/* --- le carnet des changements du visiteur reste, même si on ferme le jeu --- */
+const foJK=()=>'visite:'+SAVE_KEY;let foJN=-1,foJT=0,foNeuf=false;
+async function foJGarde(){const n=FO.j.size+(FO.un?.5:0);if(n===foJN||NET.visit)return;foJN=n;try{if(FO.j.size)await mjBase('put',foJK(),[...FO.j]);else await mjBase('delete',foJK());}catch(e){}}
+setTimeout(async()=>{try{const L=await mjBase('get',foJK());if(!foNeuf&&!FO.j.size&&!NET.ok&&Array.isArray(L)){for(const [k,v] of L)FO.j.set(k,v);foJN=FO.j.size;}}catch(e){}setInterval(foJGarde,3000);},300);
+/* --- les copies de secours : trois récentes, et une par jour pour les trois jours d'avant --- */
+const foCK=k=>'secours:'+(k||SAVE_KEY),FOP={jour:'Au début de la partie',temps:'Pendant la partie',visite:'Avant une visite',avant:'Avant de revenir en arrière',neuf:'Avant de recommencer'};let foFile=Promise.resolve();
+const foGarde=L=>{L.sort((a,b)=>b.d-a.d);const r=L.slice(0,3),J=new Set(r.map(c=>new Date(c.d).toDateString()));for(const c of L.slice(3)){const j=new Date(c.d).toDateString();if(r.length<6&&!J.has(j)){J.add(j);r.push(c);}}return r;};
+function foCopie(q,cle,txt){if(NET.visit)return foFile;const K=cle||SAVE_KEY;let s=txt;if(s==null)try{if(q!=='jour'&&K===SAVE_KEY&&S&&started&&!FO.gel)save(true);s=localStorage.getItem(K);}catch(e){}if(!s)return foFile;try{if(typeof JSON.parse(s).seed!=='number')return foFile;}catch(e){return foFile;}
+ return foFile=foFile.then(async()=>{const L=await mjBase('get',foCK(K))||[];if(L[0]&&L[0].s===s)return;L.push({d:Date.now(),q,s});await mjBase('put',foCK(K),foGarde(L));}).catch(e=>console.warn('copie',e&&e.message));}
+setTimeout(()=>foCopie('jour',SAVE_KEY),500);setInterval(()=>{if(started&&playing&&!NET.visit&&!DRM)foCopie('temps');},6e5);
+{const s=save;save=function(){if(FO.gel)return;return s.apply(this,arguments);};
+ const n=newGame;newGame=function(){if(S&&!NET.visit)foCopie('neuf',SAVE_KEY,(()=>{try{return localStorage.getItem(SAVE_KEY);}catch(e){return null;}})());FO.j.clear();FO.un=false;foNeuf=true;return n.apply(this,arguments);};
+ const d=mondeDelete;mondeDelete=function(id){const k=mondeKey(id),r=d.apply(this,arguments);if(r){mjBase('delete',foCK(k)).catch(()=>{});mjBase('delete','visite:'+k).catch(()=>{});}return r;};}
+async function foReviens(id,c){const K=mondeKey(id),ici=K===SAVE_KEY;await foCopie('avant',K);if(ici)FO.gel=true;try{localStorage.setItem(K,c.s);}catch(e){FO.gel=false;toast('Je n’arrive pas à remettre cette copie.',5000);return false;}await mjBase('delete','visite:'+K).catch(()=>{});if(ici){FO.j.clear();location.reload();}else{mondesRender();toast('C’est fait : ce monde est revenu comme avant.',5000,true);}return true;}
+const foQuand=d=>{const m=Math.round((Date.now()-d)/6e4),t=new Date(d),h=t.getHours()+' h '+String(t.getMinutes()).padStart(2,'0');if(m<1)return 'À l’instant';if(m<60)return 'Il y a '+m+(m>1?' minutes':' minute');return (t.toDateString()===new Date().toDateString()?'Aujourd’hui':t.toDateString()===new Date(Date.now()-864e5).toDateString()?'Hier':'Le '+t.getDate()+'/'+(t.getMonth()+1))+' à '+h;};
+async function foListe(id,r){const v=r.querySelector('.foL');if(v){v.remove();return;}const b=document.createElement('div');b.className='foL';b.style.cssText='margin-top:10px;padding:10px;border-radius:10px;border:1px solid #63f3ff;display:grid;gap:8px';r.append(b);let L=[];try{L=await mjBase('get',foCK(mondeKey(id)))||[];}catch(e){}
+ b.append(nwE('div','font-weight:bold',L.length?'Remettre ce monde comme il était :':'Pas encore de copie. Joue un peu, et j’en ferai une !'));
+ for(const c of L){const q=nwE('div','display:flex;flex-wrap:wrap;align-items:center;gap:8px');let ok=0;const t=nwBtn('Revenir là',()=>{if(!ok){ok=1;t.textContent='Vraiment ?';setTimeout(()=>{ok=0;t.textContent='Revenir là';},4000);return;}t.disabled=true;foReviens(id,c);});t.style.minHeight='44px';q.append(nwE('span','flex:1;min-width:130px',foQuand(c.d)+' · '+(FOP[c.q]||'')),t);b.append(q);}}
+{const r=mondesRender;mondesRender=function(){r.apply(this,arguments);const L=mondesGet();[...MW.querySelector('#mwList').children].forEach((e,i)=>{const m=L[i],w=e.querySelector('div[style*="flex-wrap"]');if(!m||!w)return;const b=document.createElement('button');b.type='button';b.className='btn small';b.textContent='Copies de secours';b.addEventListener('click',()=>foListe(m.id,e));w.append(b);});};}
 
 /* ================= Version 119 : le mode se choisit au début du monde, et après on ne peut plus changer ================= */
 const modeOuvert=()=>!started&&!hasSave&&!(typeof NET!=='undefined'&&NET.visit);
